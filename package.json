@@ -28,7 +28,7 @@
   "dependencies": {
     "@daytona/sdk": "0.227.3",
     "@libsql/client": "^0.18.0",
-    "@sparticuz/chromium": "^152.0.0",
+    "@sparticuz/chromium": "^158.0.0",
     "@vercel/blob": "^2.8.2",
     "@vercel/sandbox": "^3.9.1",
     "autoprefixer": "^10.4.20",
