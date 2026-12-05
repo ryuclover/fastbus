@@ -41,7 +41,7 @@ export class ProviderProxyPool {
           : undefined;
       url.username = "";
       url.password = "";
-      return new ProxyAgent({ uri: url.toString(), token });
+      return new ProxyAgent({ uri: url.toString(), token, proxyTunnel: true });
     });
   }
   /** One exit for the whole query; never change IP to retry a denied request. */
