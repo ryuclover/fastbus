@@ -60,7 +60,7 @@ lib/server/     banco (SQLite local, Turso na nuvem), criptografia, HTTP, jobs
 tests/          testes e fixtures
 scripts/        worker, administração, build e verificações (veja scripts/README.md)
 docs/           documentação
-.github/        CI, monitor de disponibilidade, Dependabot e modelos de issue/PR
+.github/        CI, monitor de disponibilidade e modelos de issue/PR
 ```
 
 ## Publicação
@@ -76,7 +76,7 @@ npm run build
 npm run test:e2e   # ponta a ponta contra o build, com banco temporário
 ```
 
-O CI roda `typecheck` e `test` a cada push. Um workflow separado verifica o site publicado a cada hora e o Dependabot abre PRs semanais de dependências.
+O CI roda `typecheck` e `test` a cada push. Um workflow separado verifica o site publicado a cada hora.
 
 ## Segurança
 
