@@ -150,6 +150,7 @@ export async function scrapeMobifacil(
         disponivel: false,
         vagasIdJovem: 0,
         // Guidance only: the source gives no online ID Jovem quota, so it is not "no seats".
+        error: "MANUAL_ONLY",
         outcome: "manual",
         detalhes:
           viagensConvencionais.length > 0

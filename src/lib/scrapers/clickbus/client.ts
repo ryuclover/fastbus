@@ -398,6 +398,7 @@ export class ClickBusSession {
     // A ClickBus não oferece API pública de horários e protege a busca contra automação, então o
     // FastBus não consulta as viagens: só orienta e abre a página oficial da rota.
     return {
+      error: "MANUAL_ONLY",
       outcome: "manual",
       disponivel: false,
       vagasIdJovem: 0,

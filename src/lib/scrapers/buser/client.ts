@@ -182,12 +182,34 @@ export class BuserSession {
       layoutChanged = parsed.detalhes;
     } catch (err: any) {
       const message = String(err?.message || err);
-      if (message === "PROVIDER_BLOCKED" || message === "PROVIDER_REQUEST_BUDGET")
-        return erroBuser(siteUrl, dataIso, "PROVIDER_BLOCKED", "Buser bloqueou ou limitou a consulta.");
-      if (err?.name === "AbortError" || err?.name === "TimeoutError" || /abort|timeout/i.test(message))
-        return erroBuser(siteUrl, dataIso, "PROVIDER_TIMEOUT", "Consulta da Buser atingiu o tempo limite.");
+      if (
+        message === "PROVIDER_BLOCKED" ||
+        message === "PROVIDER_REQUEST_BUDGET"
+      )
+        return erroBuser(
+          siteUrl,
+          dataIso,
+          "PROVIDER_BLOCKED",
+          "Buser bloqueou ou limitou a consulta.",
+        );
+      if (
+        err?.name === "AbortError" ||
+        err?.name === "TimeoutError" ||
+        /abort|timeout/i.test(message)
+      )
+        return erroBuser(
+          siteUrl,
+          dataIso,
+          "PROVIDER_TIMEOUT",
+          "Consulta da Buser atingiu o tempo limite.",
+        );
       if (message === "PROVIDER_INVALID_RESPONSE")
-        return erroBuser(siteUrl, dataIso, message, "Resposta inesperada da Buser.");
+        return erroBuser(
+          siteUrl,
+          dataIso,
+          message,
+          "Resposta inesperada da Buser.",
+        );
       console.warn("[Buser] Falha na consulta HTTP:", message);
     }
 

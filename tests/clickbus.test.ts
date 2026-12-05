@@ -147,3 +147,18 @@ test("ClickBus route page yields a reference price without inventing trips", asy
     null,
   );
 });
+
+test("through the provider contract ClickBus is reported as guidance only, never as empty", async () => {
+  const { adaptadoresProvedores } =
+    await import("../src/lib/services/provedores");
+  const result = await adaptadoresProvedores.ClickBus.consultar({
+    origem: "Rio de Janeiro",
+    origemUF: "RJ",
+    destino: "Sao Paulo",
+    destinoUF: "SP",
+    dataIso: "2026-12-20",
+    idJovem: false,
+  });
+  assert.equal(result.outcome, "manual");
+  assert.equal(result.error, "MANUAL_ONLY");
+});
