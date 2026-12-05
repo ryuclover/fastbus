@@ -46,7 +46,7 @@ A senha inicial só é mostrada na execução desse comando, fica armazenada com
 
 Na administração, clique em **Gerar QR Code do FastBus**. No celular do número remetente, abra WhatsApp → Aparelhos conectados → Conectar um aparelho e escaneie o QR. Apenas administradores que já trocaram a senha inicial podem acessar esse código e conectar/desconectar a sessão. O QR expira em um minuto e é renovado pelo WhatsApp Web. Não há disparo manual de texto livre nesta área.
 
-Cada usuário salva somente o próprio número de recebimento em formato internacional. O número é criptografado; o worker consulta se ele existe no WhatsApp e confere novamente o contato/consentimento antes de enviar. A ativação exige o código de quatro dígitos recebido no WhatsApp. Alterar o número exige nova confirmação. Números não registrados resultam em falha de envio, sem tentar encaminhar a grupos ou outros destinos.
+Cada usuário salva somente o próprio número de recebimento em formato internacional. O número é criptografado; o worker consulta se ele existe no WhatsApp e confere novamente o contato/consentimento antes de enviar. A ativação exige o código de seis dígitos recebido no WhatsApp. Alterar o número exige nova confirmação. Números não registrados resultam em falha de envio, sem tentar encaminhar a grupos ou outros destinos.
 
 A migração para esse modelo desativa as antigas sessões individuais e não as reutiliza como remetente do serviço. O administrador precisa parear o número central. A permissão administrativa é conferida no banco em cada requisição e o QR nunca é retornado pela API do usuário comum.
 
@@ -188,7 +188,7 @@ A configuração em nuvem usa Vercel e Turso, com Sandbox para buscas e opção 
 
 ### Confirmação de WhatsApp e datas móveis
 
-Ao informar o destinatário, solicite o código de quatro dígitos e digite no site o valor recebido no WhatsApp. Os avisos só ativam após confirmar. Código válido por dez minutos, até cinco tentativas e até três solicitações por hora por conta e número. Na Vercel, envios de confirmação usam execuções limitadas separadas (até dez inícios diários globais), sujeitos às cotas gratuitas. O remetente precisa estar pareado no painel administrativo.
+Ao informar o destinatário, solicite o código de seis dígitos e digite no site o valor recebido no WhatsApp. Os avisos só ativam após confirmar. Código válido por dez minutos, até cinco tentativas e até três solicitações por hora por conta e número. Na Vercel, envios de confirmação usam execuções limitadas separadas (até dez inícios diários globais), sujeitos às cotas gratuitas. O remetente precisa estar pareado no painel administrativo.
 
 Em Período de busca, escolha **Sempre os próximos 14 dias** para uma janela que avança diariamente e não encerra sozinha. Pausar ou excluir interrompe o monitoramento. A opção não muda a frequência do plano: no Hobby atual, há uma execução diária para uma combinação de fonte e data.
 

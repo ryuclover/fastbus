@@ -149,6 +149,8 @@ export async function scrapeMobifacil(
       return {
         disponivel: false,
         vagasIdJovem: 0,
+        // Guidance only: the source gives no online ID Jovem quota, so it is not "no seats".
+        outcome: "manual",
         detalhes:
           viagensConvencionais.length > 0
             ? `A Mobifácil possui ${viagensConvencionais.length} partida(s) convencional(is) nesta rota. Conforme a política oficial, gratuidades ID Jovem devem ser emitidas presencialmente em agências ou via chat oficial.`

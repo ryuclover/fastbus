@@ -53,7 +53,7 @@ Status consolidado: **Todos os guias (01 ao 13) concluídos localmente com suít
 - Máquina de estados durável de alertas (`pending` -> `in_flight` -> `sent` / `expired`) com persistência antes do transporte.
 - Deduplicação atômica por impressão digital por monitor (viagem, benefício, usuário).
 - Revalidação prévia de partidas: viagens partidas antes do envio ou com dados expirados não acionam o canal de mensagens.
-- Gerenciamento seguro de contatos com validação por código descartável de 4 dígitos em `src/lib/monitoring/contact-verification.ts`.
+- Gerenciamento seguro de contatos com validação por código descartável (hoje de 6 dígitos) em `src/lib/monitoring/contact-verification.ts`.
 - Testes validados em `tests/contact-verification.test.ts` e `tests/whatsapp-store.test.ts`.
 
 ---

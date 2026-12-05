@@ -44,7 +44,7 @@ export async function requestContact(
       "Aguarde uma hora antes de solicitar outro código (máximo de três envios).",
     );
   const id = randomUUID();
-  const code = String(randomInt(0, 10000)).padStart(4, "0");
+  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   const encryptedPhone = seal(phone, `contact:${userId}`);
   await transaction(async () => {
     await db()
@@ -192,7 +192,7 @@ export async function deliverVerification(transport: AlertTransport) {
     const code = unseal<string>(row.code, `verification:${row.id}`);
     await transport.sendMessage(
       recipient._serialized,
-      `FastBus • confirmação do seu WhatsApp\nSeu código é: ${code}\nDigite estes 4 dígitos no site para ativar seus avisos. Válido por 10 minutos. Não compartilhe este código. Se não solicitou, ignore esta mensagem.`,
+      `FastBus • confirmação do seu WhatsApp\nSeu código é: ${code}\nDigite estes 6 dígitos no site para ativar seus avisos. Válido por 10 minutos. Não compartilhe este código. Se não solicitou, ignore esta mensagem.`,
       { linkPreview: false, waitUntilMsgSent: true },
     );
     await db()

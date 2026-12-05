@@ -36,7 +36,8 @@ export async function POST(request: NextRequest) {
         })
         .strict(),
     );
-    if (!(await rateLimit(`admin-wa:${admin.id}`, 5, 15 * 60000)))
+    // Disconnecting is never throttled, so an admin can always cut the session in an emergency.
+    if (connect && !(await rateLimit(`admin-wa:${admin.id}`, 5, 15 * 60000)))
       throw new HttpError(429, "Aguarde 15 minutos para tentar novamente.");
     const existing = (await db()
       .prepare("SELECT desired,status,backup FROM whatsapp_service WHERE id=?")

@@ -51,13 +51,13 @@ async function sendCode() {
     await deliverVerification({
       getNumberId: async (number) => ({ _serialized: `${number}@c.us` }),
       sendMessage: async (_recipient, message) => {
-        code = message.match(/Seu código é: (\d{4})/)![1];
+        code = message.match(/Seu código é: (\d{6})/)![1];
         return {};
       },
     }),
     true,
   );
-  assert.match(code, /^\d{4}$/);
+  assert.match(code, /^\d{6}$/);
   return code;
 }
 
@@ -66,7 +66,7 @@ test("a contact activates only after receiving and confirming its private single
   const number = phone();
   await requestContact(id, number, true);
   assert.equal((await getContact(id)).enabled, false);
-  await assert.rejects(confirmContact(id, "1234"));
+  await assert.rejects(confirmContact(id, "123456"));
   const code = await sendCode();
   const stored = db()
     .prepare("SELECT code,code_hash FROM contact_verifications WHERE user_id=?")
@@ -89,7 +89,7 @@ test("wrong codes lock after five attempts, with no activation", async () => {
   const id = user();
   await requestContact(id, phone(), true);
   const code = await sendCode();
-  const wrong = code === "0000" ? "0001" : "0000";
+  const wrong = code === "000000" ? "000001" : "000000";
   for (let i = 0; i < 5; i++) await assert.rejects(confirmContact(id, wrong));
   await assert.rejects(confirmContact(id, code));
   assert.equal((await getContact(id)).enabled, false);

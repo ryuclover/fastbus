@@ -333,3 +333,14 @@ test("identical searches that arrive together share one provider request", async
   assert.equal(calls, 2);
   assert.ok(retry.checkedAt > 0);
 });
+
+test("a healthy straggler does not erase a cooldown set by a newer block", async () => {
+  const blockedUntil = Date.now() + 20 * 60000;
+  await health.recordProviderOutcome(
+    "Guanabara",
+    { ...base, error: "PROVIDER_BLOCKED" },
+    blockedUntil,
+  );
+  await health.recordProviderOutcome("Guanabara", okResult());
+  assert.equal(await health.providerBlockedUntil("Guanabara"), blockedUntil);
+});

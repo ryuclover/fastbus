@@ -10,10 +10,7 @@ import type { OfferStop, ResultItem } from "../types";
  * customer actually sees.
  */
 
-export type BuserParseOutcome =
-  | "trips"
-  | "empty"
-  | "layout_changed";
+export type BuserParseOutcome = "trips" | "empty" | "layout_changed";
 
 export interface BuserParseResult {
   outcome: BuserParseOutcome;
@@ -118,7 +115,11 @@ function clock(iso: string | undefined) {
 function inferYear(day: number, month: number, anchor: string) {
   const [year, anchorMonth] = anchor.split("-").map(Number);
   // A trip listed for 'anchor' may arrive in January when anchor is in December.
-  return month < anchorMonth - 6 ? year + 1 : month > anchorMonth + 6 ? year - 1 : year;
+  return month < anchorMonth - 6
+    ? year + 1
+    : month > anchorMonth + 6
+      ? year - 1
+      : year;
 }
 
 function isoFromCardDay(label: string | undefined, anchor: string) {
@@ -202,9 +203,9 @@ export function parseBuserHtml(
 
   opens.forEach((start, i) => {
     const card = html.slice(start, opens[i + 1] ?? html.length);
-    const horarios = [...card.matchAll(/ird-hora[^>]*>\s*(\d{2}:\d{2})\s*</g)].map(
-      (m) => m[1],
-    );
+    const horarios = [
+      ...card.matchAll(/ird-hora[^>]*>\s*(\d{2}:\d{2})\s*</g),
+    ].map((m) => m[1]);
     const dias = [
       ...card.matchAll(/ird-dia[^>]*>\s*(?:<span[^>]*>)?\s*([^<]*)</g),
     ].map((m) => decodeEntities(m[1]));
@@ -257,9 +258,10 @@ export function parseBuserHtml(
     const durationText = decodeEntities(
       card.match(/duracao-ida[^>]*>\s*(\d+h(?:\d+m(?:in)?)?)\s*</)?.[1] ?? "",
     );
-    const durationMinutes = Number.isFinite(durationMs) && durationMs > 0
-      ? Math.round(durationMs / 60000)
-      : 0;
+    const durationMinutes =
+      Number.isFinite(durationMs) && durationMs > 0
+        ? Math.round(durationMs / 60000)
+        : 0;
 
     const seats = Number(
       card.match(/(\d+)\s+vagas?\s+dispon[ií]veis/i)?.[1] ??
@@ -287,10 +289,10 @@ export function parseBuserHtml(
     if (trip?.company) enriched++;
 
     const departureAt = unambiguousId?.departureIso
-      ? Date.parse(unambiguousId.departureIso)
+      ? parseWithOffset(unambiguousId.departureIso)
       : undefined;
     const arrivalAt = unambiguousId?.arrivalIso
-      ? Date.parse(unambiguousId.arrivalIso)
+      ? parseWithOffset(unambiguousId.arrivalIso)
       : undefined;
     const key = [
       trip?.company,
@@ -325,7 +327,8 @@ export function parseBuserHtml(
       providerTripId: unambiguousId?.id,
       departureAt:
         departureAt && Number.isFinite(departureAt) ? departureAt : undefined,
-      arrivalAt: arrivalAt && Number.isFinite(arrivalAt) ? arrivalAt : undefined,
+      arrivalAt:
+        arrivalAt && Number.isFinite(arrivalAt) ? arrivalAt : undefined,
       originStop: stop(ctx.origem, originTerminal),
       destinationStop: stop(ctx.destino, destinationTerminal),
       origem,
@@ -354,4 +357,11 @@ export function parseBuserHtml(
     skipped,
     enriched,
   };
+}
+
+/** Instants without an explicit offset would be read in the server's zone, so they are ignored. */
+function parseWithOffset(iso: string) {
+  if (!/(Z|[+-]\d{2}:?\d{2})$/.test(iso)) return undefined;
+  const time = Date.parse(iso);
+  return Number.isFinite(time) ? time : undefined;
 }

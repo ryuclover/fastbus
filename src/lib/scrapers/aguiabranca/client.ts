@@ -1,6 +1,7 @@
 import { ScraperResult } from "../types";
 import { parseAguiaHtml } from "./parser";
 import { fetchWithRetry } from "../../http-client";
+import { blockMonitoringRequests } from "../../monitoring/request-budget";
 
 function normalizarSlugAguia(cidade: string, uf: string): string {
   const nomeLimpo = (cidade || "")
@@ -105,7 +106,10 @@ export async function scrapeAguiaBranca(
       // The site answers 200 with an empty "Ônibus de  para " page for cities it does not serve.
       return semCobertura(siteUrl, dataIso);
     }
-    if (parsed.outcome === "blocked") throw new Error("PROVIDER_BLOCKED");
+    if (parsed.outcome === "blocked") {
+      blockMonitoringRequests();
+      throw new Error("PROVIDER_BLOCKED");
+    }
     if (parsed.outcome === "layout_changed") {
       console.warn("[AguiaBranca] Layout não reconhecido:", parsed.detalhes);
       return {

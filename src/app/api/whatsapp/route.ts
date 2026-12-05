@@ -109,7 +109,7 @@ export async function PATCH(request: NextRequest) {
     const user = await requireUser(request);
     const input = await body(
       request,
-      z.object({ code: z.string().regex(/^\d{4}$/) }).strict(),
+      z.object({ code: z.string().regex(/^\d{6}$/) }).strict(),
     );
     await verificationAction(() => confirmContact(user.id, input.code));
     if (cloudMode())

@@ -25,6 +25,7 @@ import {
 import { runDiagnostic } from "../src/lib/monitoring/health-checks";
 import { runSearchJob } from "../src/lib/monitoring/manual-search";
 import { closeClickBusBrowser } from "../src/lib/scrapers/clickbus/browser";
+import { purgeExpired } from "../src/lib/server/maintenance";
 const owner = randomUUID();
 let stopping = false;
 async function main() {
@@ -67,15 +68,7 @@ async function main() {
         await drainAlerts(sendAlert);
         await drainEmailAlerts();
         await runOneQuery(queryProvider);
-        await db()
-          .prepare("DELETE FROM limits WHERE reset_at<?")
-          .run(Date.now());
-        await db()
-          .prepare("DELETE FROM outbound_gates WHERE next_at<?")
-          .run(Date.now() - 86400000);
-        await db()
-          .prepare("DELETE FROM sessions WHERE expires_at<?")
-          .run(Date.now());
+        await purgeExpired();
         await db()
           .prepare(
             "UPDATE alerts SET status='expired' WHERE status='pending' AND created_at<?",

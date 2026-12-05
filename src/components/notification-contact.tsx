@@ -46,7 +46,7 @@ export function NotificationContact({
           ? "Número confirmado. Os avisos estão ativados."
           : result.verificationRequired
             ? result.senderReady
-              ? "Código solicitado. Aguarde a mensagem no WhatsApp e digite os 4 dígitos abaixo."
+              ? "Código solicitado. Aguarde a mensagem no WhatsApp e digite os 6 dígitos abaixo."
               : "Número aguardando confirmação. O administrador precisa conectar o WhatsApp do FastBus para enviar o código."
             : method === "DELETE"
               ? "Número removido. Nenhum novo aviso será enviado."
@@ -157,9 +157,9 @@ export function NotificationContact({
               type="text"
               inputMode="numeric"
               autoComplete="one-time-code"
-              pattern="[0-9]{4}"
-              maxLength={4}
-              minLength={4}
+              pattern="[0-9]{6}"
+              maxLength={6}
+              minLength={6}
               required
               value={code}
               onChange={(event) =>

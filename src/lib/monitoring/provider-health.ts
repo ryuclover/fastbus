@@ -70,7 +70,11 @@ export async function recordProviderOutcome(
         healthy ? now : (row?.last_ok_at ?? null),
         healthy ? (row?.last_fail_at ?? null) : now,
         healthy ? null : (result.error || "PROVIDER_FAILED").slice(0, 80),
-        healthy ? 0 : blockedUntil,
+        // A straggler that succeeds must not erase a cooldown set by a newer block.
+        Math.max(
+          row && row.blocked_until > now ? row.blocked_until : 0,
+          healthy ? 0 : blockedUntil,
+        ),
         (reset ? 0 : (row?.ok_count ?? 0)) + (healthy ? 1 : 0),
         (reset ? 0 : (row?.fail_count ?? 0)) + (healthy ? 0 : 1),
         reset ? now : (row?.window_start ?? now),
