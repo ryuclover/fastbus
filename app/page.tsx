@@ -1,4 +1,5 @@
 "use client";
+import { ThemeToggle } from "@/components/theme-toggle";
 import {
   useCallback,
   useEffect,
@@ -409,6 +410,7 @@ export default function Home() {
           <nav className="hm-nav" aria-label="Principal">
             <a href="#buscar">Buscar</a>
             <a href="#provedores">Provedores</a>
+            <ThemeToggle />
             <a className="hm-nav-cta" href="/painel">
               <UserRound size={16} /> Alertas e conta
             </a>

@@ -42,7 +42,7 @@
 }
 .fb-header {
   border-bottom: 1px solid var(--fb-line);
-  background: #ffffffb8;
+  background: var(--fb-glass);
 }
 .fb-header-inner {
   height: 94px;
@@ -249,7 +249,7 @@
   font-size: 13px;
 }
 .fb-auth-tabs .selected {
-  background: white;
+  background: var(--fb-panel);
   color: var(--fb-ink);
   box-shadow: 0 2px 5px #0000000b;
   font-weight: 600;
@@ -267,7 +267,7 @@
   width: 100%;
   min-height: 46px;
   padding: 10px 12px;
-  background: #fcfdfb;
+  background: var(--fb-field);
   border: 1px solid var(--fb-line);
   border-radius: 9px;
   color: var(--fb-ink);
@@ -336,19 +336,19 @@
   margin: 15px 0 !important;
 }
 .fb-message.error {
-  background: #fff0ee;
-  color: #922e29;
-  border: 1px solid #f2c7c3;
+  background: var(--fb-red-bg);
+  color: var(--fb-red-ink);
+  border: 1px solid var(--fb-red-line);
 }
 .fb-message.success {
   background: var(--fb-mint);
-  border: 1px solid #c3dcc8;
+  border: 1px solid var(--fb-ok-line);
   color: var(--fb-green);
 }
 .fb-message.warning {
-  background: #fff9ea;
-  border: 1px solid #e8debf;
-  color: #736138;
+  background: var(--fb-warn-bg);
+  border: 1px solid var(--fb-warn-line);
+  color: var(--fb-warn-ink);
 }
 .fb-footer {
   display: flex;
@@ -410,7 +410,7 @@
   align-items: center;
   gap: 16px;
   padding: 22px 25px;
-  background: white;
+  background: var(--fb-panel);
   border: 1px solid var(--fb-line);
   border-radius: 14px;
 }
@@ -430,7 +430,7 @@
   font-size: 18px;
 }
 .fb-mini-icon.muted {
-  background: #eff0ed;
+  background: var(--fb-soft);
   color: var(--fb-muted);
 }
 .fb-content {
@@ -513,8 +513,8 @@
   color: var(--fb-green);
 }
 .fb-icon-button.danger:hover {
-  color: #ae302e;
-  background: #fff0ee;
+  color: var(--fb-red-ink);
+  background: var(--fb-red-bg);
 }
 .fb-actions {
   display: flex;
@@ -560,7 +560,7 @@
   font-size: 10px;
   padding: 3px 9px;
   border-radius: 5px;
-  background: #f0f2ef;
+  background: var(--fb-soft);
   color: var(--fb-muted);
   font-weight: 600;
 }
@@ -610,7 +610,7 @@
   gap: 7px;
   font-size: 11px;
   color: var(--fb-green);
-  border-top: 1px solid #edf0eb;
+  border-top: 1px solid var(--fb-line);
   padding-top: 13px;
   margin-top: 16px !important;
 }
@@ -651,7 +651,7 @@
   margin: 0 0 20px;
   border: 1px solid var(--fb-line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--fb-panel);
   padding: 8px;
 }
 .fb-qr img {
@@ -796,8 +796,8 @@
   margin-bottom: 18px;
 }
 .fb-danger-button {
-  color: #9c3832;
-  border-color: #e4bbb7;
+  color: var(--fb-red-ink);
+  border-color: var(--fb-red-line);
 }
 @media (min-width: 1450px) {
   .fb-auth-layout {
@@ -1081,7 +1081,7 @@
 }
 .fb-diagnostics-summary p,
 .fb-diagnostics-actions > div {
-  border: 1px solid var(--fb-border, #dce5de);
+  border: 1px solid var(--fb-border, var(--fb-line));
   border-radius: 12px;
   padding: 18px;
 }
@@ -1118,9 +1118,9 @@
   width: 100%;
   min-width: 0;
   padding: 10px;
-  border: 1px solid #dce5de;
+  border: 1px solid var(--fb-line);
   border-radius: 8px;
-  background: white;
+  background: var(--fb-panel);
   color: inherit;
 }
 .fb-diagnostics-table {
@@ -1137,7 +1137,7 @@
 .fb-diagnostics-table th,
 .fb-diagnostics-table td {
   padding: 12px;
-  border-bottom: 1px solid #dce5de;
+  border-bottom: 1px solid var(--fb-line);
   vertical-align: top;
   overflow-wrap: anywhere;
 }
@@ -1149,7 +1149,7 @@
 }
 .fb-diagnostics-history li {
   padding: 18px;
-  background: #f5f8f4;
+  background: var(--fb-soft);
   border-radius: 12px;
   overflow-wrap: anywhere;
 }
@@ -1186,4 +1186,34 @@
   .fb-whatsapp form > .fb-primary {
     width: 100%;
   }
+}
+
+html[data-theme="dark"] .fb-app {
+  --fb-bg: #0e1613;
+  --fb-panel: #16211d;
+  --fb-ink: #e6efe9;
+  --fb-muted: #98aba3;
+  --fb-line: #26352f;
+  --fb-green: #5fc9a4;
+  --fb-mint: #19302a;
+  --fb-glass: #0e1613d9;
+  --fb-field: #111b17;
+  --fb-soft: #1b2823;
+  --fb-red-bg: #3a1c19;
+  --fb-red-ink: #f0958c;
+  --fb-red-line: #5c2a26;
+  --fb-ok-line: #2c5a46;
+  --fb-warn-bg: #33280f;
+  --fb-warn-line: #5a4716;
+  --fb-warn-ink: #f0c36a;
+  color-scheme: dark;
+}
+html[data-theme="dark"] .fb-app .fb-primary,
+html[data-theme="dark"] .fb-app .fb-brand-icon {
+  background: #1d7a5f;
+  border-color: #1d7a5f;
+  color: #fff;
+}
+html[data-theme="dark"] .fb-app .fb-primary:hover {
+  background: #26906f;
 }

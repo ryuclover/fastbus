@@ -1,4 +1,5 @@
 "use client";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { BenefitTerms } from "../../components/benefit-terms";
 import { TerminalFields } from "../../components/terminal-fields";
 
@@ -279,6 +280,7 @@ export default function Home() {
         <div className="fb-wrap fb-header-inner">
           {brand}
           <div className="fb-header-right">
+            <ThemeToggle />
             <a className="fb-text-button" href="/">
               Buscar passagens
             </a>
