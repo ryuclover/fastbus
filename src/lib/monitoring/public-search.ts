@@ -188,6 +188,8 @@ function fromStale(stale: Cached | null, reason: PublicSearchResult) {
   } satisfies PublicSearchResult;
 }
 
+const inflight = new Map<string, Promise<PublicSearchResult>>();
+
 /** One provider and one date, no account. Cached, rate limited and block-aware. */
 export async function publicSearch(
   input: PublicSearchInput,
@@ -211,6 +213,22 @@ export async function publicSearch(
       "Muitas buscas em pouco tempo. Aguarde alguns minutos e tente novamente.",
     );
 
+  // Identical searches that arrive together share one provider request.
+  const running = inflight.get(cacheKey);
+  if (running) return { ...(await running) };
+  const job = refresh(input, cacheKey, cached, query).finally(() =>
+    inflight.delete(cacheKey),
+  );
+  inflight.set(cacheKey, job);
+  return job;
+}
+
+async function refresh(
+  input: PublicSearchInput,
+  cacheKey: string,
+  cached: Cached | null,
+  query: Query,
+): Promise<PublicSearchResult> {
   const unavailable = async (
     result: PublicSearchResult,
   ): Promise<PublicSearchResult> => {

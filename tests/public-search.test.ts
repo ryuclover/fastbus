@@ -309,3 +309,27 @@ test("the client key prefers the platform-set address over a spoofable header", 
     clientKey(new Headers({ "x-forwarded-for": "198.51.100.1" })),
   );
 });
+
+test("identical searches that arrive together share one provider request", async () => {
+  let calls = 0;
+  const query: Query = async () => {
+    calls++;
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    return { result: okResult() };
+  };
+  const results = await Promise.all(
+    ["c1", "c2", "c3"].map((client) => publicSearch(input(), client, query)),
+  );
+  assert.equal(calls, 1);
+  for (const r of results) assert.equal(r.state, "ok");
+  // A failed shared request is released, so the next search can try again.
+  const failing: Query = async () => {
+    throw new Error("boom");
+  };
+  await assert.rejects(
+    publicSearch(input({ provider: "Buser" }), "c4", failing),
+  );
+  const retry = await publicSearch(input({ provider: "Buser" }), "c4", query);
+  assert.equal(calls, 2);
+  assert.ok(retry.checkedAt > 0);
+});
