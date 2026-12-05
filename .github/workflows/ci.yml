@@ -15,5 +15,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium
+      - name: Permitir o sandbox do Chromium no Ubuntu 24
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: npm run typecheck
       - run: npm test
