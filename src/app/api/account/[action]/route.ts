@@ -25,7 +25,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const passwordSchema = z
   .string()
-  .min(12, "Use uma senha com pelo menos 12 caracteres.")
+  .min(1, "Informe uma senha.")
   .max(128);
 const credentials = z
   .object({

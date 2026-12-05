@@ -59,7 +59,7 @@ export async function PATCH(request: NextRequest) {
         .object({
           email,
           code: z.string().regex(/^\d{8}$/),
-          password: z.string().min(12).max(128),
+          password: z.string().min(1).max(128),
         })
         .strict(),
     );

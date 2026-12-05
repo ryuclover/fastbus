@@ -84,7 +84,7 @@ export function AccountRecovery() {
                   name="recoveryPassword"
                   type="password"
                   autoComplete="new-password"
-                  minLength={12}
+                  minLength={1}
                   maxLength={128}
                   required
                 />

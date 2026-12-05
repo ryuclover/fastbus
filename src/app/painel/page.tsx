@@ -428,10 +428,10 @@ export default function Home() {
                       ? "new-password"
                       : "current-password"
                   }
-                  minLength={12}
+                  minLength={1}
                   maxLength={128}
                   required
-                  placeholder="Pelo menos 12 caracteres"
+                  placeholder="Sua senha"
                 />
               </label>
               {error && (
@@ -1161,7 +1161,7 @@ export default function Home() {
                         name="newPassword"
                         type="password"
                         autoComplete="new-password"
-                        minLength={12}
+                        minLength={1}
                         maxLength={128}
                         required
                       />
