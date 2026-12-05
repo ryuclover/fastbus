@@ -344,3 +344,34 @@ test("a healthy straggler does not erase a cooldown set by a newer block", async
   await health.recordProviderOutcome("Guanabara", okResult());
   assert.equal(await health.providerBlockedUntil("Guanabara"), blockedUntil);
 });
+
+test("ClickBus guidance-only answers also carry the public route reference price", async () => {
+  const { readFileSync } = await import("node:fs");
+  const html = readFileSync(
+    "tests/fixtures/clickbus-route-product.html",
+    "utf8",
+  );
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => new Response(html, { status: 200 });
+  try {
+    const manual: Query = async () => ({
+      result: { ...base, error: "MANUAL_ONLY", outcome: "manual" },
+    });
+    const result = await publicSearch(
+      input({ provider: "ClickBus" }),
+      "c1",
+      manual,
+    );
+    assert.equal(result.state, "reference");
+    assert.ok(result.reference && result.reference.lowPriceMinor > 0);
+    // Other manual-only sources keep their plain guidance state.
+    const gontijo = await publicSearch(
+      input({ provider: "Gontijo" }),
+      "c1",
+      manual,
+    );
+    assert.equal(gontijo.state, "manual");
+  } finally {
+    globalThis.fetch = original;
+  }
+});

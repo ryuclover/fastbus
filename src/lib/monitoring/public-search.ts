@@ -323,6 +323,12 @@ async function refresh(
     if (!final.stale) await writeCache(cacheKey, final, FAILURE_MS, FAILURE_MS);
     return final;
   }
+  if (state === "manual" && input.provider === "ClickBus") {
+    // Guidance only: add the public route price so the screen still has something to show.
+    const final = await unavailable(output);
+    await writeCache(cacheKey, final, FRESH_MS, STALE_MS);
+    return final;
+  }
   await writeCache(cacheKey, output, FRESH_MS, STALE_MS);
   return output;
 }
