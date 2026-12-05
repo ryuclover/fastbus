@@ -109,8 +109,9 @@ function stateOf(
 
 export function clientKey(headers: Headers) {
   const ip =
-    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
     headers.get("x-real-ip") ||
+    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     "local";
   return digest(ip.slice(0, 64));
 }

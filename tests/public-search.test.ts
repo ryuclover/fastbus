@@ -13,6 +13,7 @@ process.env.APP_ORIGIN = "http://localhost:3000";
 delete process.env.FASTBUS_CLOUD_MODE;
 
 import {
+  clientKey,
   publicSearch,
   publicSearchSchema,
 } from "../src/lib/monitoring/public-search";
@@ -290,4 +291,21 @@ test("prewarm fills the cache for popular routes, skips blocked sources and resp
   db().prepare("DELETE FROM public_cache").run();
   const cut = await prewarmPopularRoutes(Date.now() - 1, query, 0);
   assert.equal(cut.complete, false);
+});
+
+test("the client key prefers the platform-set address over a spoofable header", () => {
+  const platform = clientKey(
+    new Headers({
+      "x-vercel-forwarded-for": "203.0.113.9",
+      "x-forwarded-for": "198.51.100.1, 203.0.113.9",
+    }),
+  );
+  assert.equal(
+    platform,
+    clientKey(new Headers({ "x-vercel-forwarded-for": "203.0.113.9" })),
+  );
+  assert.notEqual(
+    platform,
+    clientKey(new Headers({ "x-forwarded-for": "198.51.100.1" })),
+  );
 });

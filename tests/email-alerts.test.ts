@@ -183,3 +183,19 @@ test("alert e-mail carries the source link and a way to stop", () => {
   assert.match(message.text, /buser\.com\.br/);
   assert.match(message.text, /\/painel/);
 });
+
+test("parallel wrong guesses never exceed the attempt limit", async () => {
+  const u = user();
+  const box = outbox();
+  await requestEmailCode(u.id, u.email, box.send);
+  const results = await Promise.allSettled(
+    Array.from({ length: 12 }, () => confirmEmailCode(u.id, u.email, "999999")),
+  );
+  const guessed = results.filter(
+    (r) =>
+      r.status === "rejected" &&
+      r.reason instanceof EmailError &&
+      r.reason.status === 400,
+  ).length;
+  assert.equal(guessed, 5);
+});

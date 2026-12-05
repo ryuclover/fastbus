@@ -194,11 +194,14 @@ export async function confirmEmailCode(
     row.expires_at <= Date.now()
   )
     throw new EmailError(400, "Código expirado. Peça um novo código.");
-  if (row.attempts >= 5)
-    throw new EmailError(429, "Muitas tentativas. Peça um novo código.");
-  await db()
-    .prepare("UPDATE email_contacts SET attempts=attempts+1 WHERE user_id=?")
+  // Conditional update: parallel guesses cannot all pass a read-then-write check.
+  const counted = await db()
+    .prepare(
+      "UPDATE email_contacts SET attempts=attempts+1 WHERE user_id=? AND attempts<5",
+    )
     .run(userId);
+  if (!counted.changes)
+    throw new EmailError(429, "Muitas tentativas. Peça um novo código.");
   const given = Buffer.from(codeHash(userId, email, code));
   const expected = Buffer.from(row.code_hash);
   if (given.length !== expected.length || !timingSafeEqual(given, expected))
