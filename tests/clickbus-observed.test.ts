@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 import {
   parseClickBusTripPage,
   parseClickBusQuotas,
-} from "../lib/scrapers/clickbus/benefits";
-import { converterTripsClickBus } from "../lib/scrapers/clickbus/client";
+} from "../src/lib/scrapers/clickbus/benefits";
+import { converterTripsClickBus } from "../src/lib/scrapers/clickbus/client";
 
 for (const name of [
   "2026-11-18-online",

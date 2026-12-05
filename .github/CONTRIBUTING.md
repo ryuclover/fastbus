@@ -28,19 +28,19 @@ O CI roda `typecheck` e `test` em todo push e PR.
 |---|---|
 | `app/` | Páginas (`/` busca pública, `/painel` conta e alertas, `/admin`) e rotas de API |
 | `components/` | Componentes React |
-| `lib/scrapers/<fonte>/` | Um adaptador por provedor (cliente, parser, mapeador) |
-| `lib/monitoring/` | Busca pública, monitoramento, alertas, e-mail, WhatsApp, saúde das fontes |
-| `lib/server/` | Banco (SQLite local, Turso na nuvem), criptografia, HTTP, jobs |
+| `src/lib/scrapers/<fonte>/` | Um adaptador por provedor (cliente, parser, mapeador) |
+| `src/lib/monitoring/` | Busca pública, monitoramento, alertas, e-mail, WhatsApp, saúde das fontes |
+| `src/lib/server/` | Banco (SQLite local, Turso na nuvem), criptografia, HTTP, jobs |
 | `tests/` | Testes (`node:test` via `tsx`) e fixtures |
 | `docs/` | Documentação (comece por `docs/README.md`) |
 
 ## Regras para os provedores
 
-- Teste novos adaptadores **pelo pipeline real** (`adaptadoresProvedores` em `lib/services/provedores.ts`), que inclui a validação de contrato. Chamar só o scraper cru esconde erros.
+- Teste novos adaptadores **pelo pipeline real** (`adaptadoresProvedores` em `src/lib/services/provedores.ts`), que inclui a validação de contrato. Chamar só o scraper cru esconde erros.
 - Respeite `docs/provedores/cuidados-de-scraping.md`: poucas requisições, espaçadas, nada de burlar CAPTCHA, assinatura anti-abuso ou limite de taxa.
 - Rota que a fonte não atende deve virar `COVERAGE_NOT_IMPLEMENTED`, nunca bloqueio nem falha.
 - Use fixtures sanitizadas em `tests/fixtures/` em vez de chamar a rede nos testes.
 
 ## Segredos
 
-Nunca versione `.env*` (exceto `.env.example`), dados de `data/`, perfis de navegador ou capturas com dados reais. Veja `SECURITY.md`.
+Nunca versione `.env*` (exceto `.env.example`), dados de `data/`, perfis de navegador ou capturas com dados reais. Veja [SECURITY.md](SECURITY.md).

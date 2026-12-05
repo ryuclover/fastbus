@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { withDaytonaChannel } from "../lib/server/daytona-transport";
+import { withDaytonaChannel } from "../src/lib/server/daytona-transport";
 
 test("Daytona preserves active SSH workspaces, closes its own runtime on failure, and sends no database credentials", async () => {
   delete process.env.FASTBUS_DAYTONA_STOP_POLICY;

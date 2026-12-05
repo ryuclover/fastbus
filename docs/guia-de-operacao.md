@@ -141,7 +141,7 @@ Use um servidor persistente com disco local, HTTPS e gerenciamento de processos.
 
 Configure `APP_ORIGIN=https://seu-dominio`, feche o cadastro, execute como usuário sem privilégios e restrinja o acesso ao volume de dados. Use o sandbox padrão do Chrome; não é necessário `--no-sandbox`. Não exponha a porta de depuração do navegador. Faça backups consistentes do SQLite e guarde a chave separadamente. O banco usa WAL; copiar apenas o `.sqlite` em execução pode perder alterações.
 
-Veja [SECURITY.md](../SECURITY.md) para os limites conhecidos, incluindo a auditoria de dependências.
+Veja [SECURITY.md](../.github/SECURITY.md) para os limites conhecidos, incluindo a auditoria de dependências.
 
 ## Verificação
 

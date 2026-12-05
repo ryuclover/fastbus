@@ -3,9 +3,9 @@
 import { chromium } from "playwright";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { ClickBusSession } from "../lib/scrapers/clickbus/client.ts";
-import { withRequestBudget } from "../lib/monitoring/request-budget.ts";
-import { closeProviderProxies } from "../lib/monitoring/proxy.ts";
+import { ClickBusSession } from "../src/lib/scrapers/clickbus/client.ts";
+import { withRequestBudget } from "../src/lib/monitoring/request-budget.ts";
+import { closeProviderProxies } from "../src/lib/monitoring/proxy.ts";
 import { DatabaseSync } from "node:sqlite";
 import { existsSync } from "node:fs";
 

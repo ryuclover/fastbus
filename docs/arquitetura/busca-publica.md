@@ -19,11 +19,11 @@ A página inicial (`/`) busca passagens **sem login**. Esta página descreve com
 | Fonte bloqueada (401/403/429/5xx) | pausa de pelo menos 15 minutos, sem novas consultas |
 | Pré-aquecimento | cron diário (09:00 UTC) em 5 rotas populares × 2 datas × 4 fontes confiáveis, em sequência e com espaçamento |
 
-O arquivo central é `lib/monitoring/public-search.ts`; o pré-aquecimento está em `lib/monitoring/prewarm.ts`.
+O arquivo central é `src/lib/monitoring/public-search.ts`; o pré-aquecimento está em `src/lib/monitoring/prewarm.ts`.
 
 ## ClickBus: referência de rota
 
-A ClickBus recusa buscas automáticas por data (HTTP 403 com assinatura anti-abuso, e o `robots.txt` proíbe essas URLs). Quando isso acontece, a tela mostra o **menor preço listado para a rota**, lido do bloco `Product` (schema.org) da página pública da rota, que o site publica para buscadores. É uma referência, sem datas, horários ou preço por viagem, e só vale para passagem comum. Ver `lib/scrapers/clickbus/route-reference.ts`.
+A ClickBus recusa buscas automáticas por data (HTTP 403 com assinatura anti-abuso, e o `robots.txt` proíbe essas URLs). Quando isso acontece, a tela mostra o **menor preço listado para a rota**, lido do bloco `Product` (schema.org) da página pública da rota, que o site publica para buscadores. É uma referência, sem datas, horários ou preço por viagem, e só vale para passagem comum. Ver `src/lib/scrapers/clickbus/route-reference.ts`.
 
 ## Status dos provedores
 

@@ -4,21 +4,21 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { rmSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { NextRequest } from "next/server";
-import { db, closeDatabase } from "../lib/server/db";
-import { digest, seal } from "../lib/server/crypto";
-import { serviceId } from "../lib/server/whatsapp-service";
+import { db, closeDatabase } from "../src/lib/server/db";
+import { digest, seal } from "../src/lib/server/crypto";
+import { serviceId } from "../src/lib/server/whatsapp-service";
 import {
   diagnosticsStatus,
   enqueueDiagnostic,
   runDiagnostic,
-} from "../lib/monitoring/health-checks";
+} from "../src/lib/monitoring/health-checks";
 import {
   sendTestWithTransport,
   sendWithTransport,
-} from "../lib/monitoring/whatsapp";
-import { today, type MonitorConfig } from "../lib/monitoring/schema";
-import type { Query } from "../lib/monitoring/engine";
-import * as routes from "../app/api/admin/diagnostics/route";
+} from "../src/lib/monitoring/whatsapp";
+import { today, type MonitorConfig } from "../src/lib/monitoring/schema";
+import type { Query } from "../src/lib/monitoring/engine";
+import * as routes from "../src/app/api/admin/diagnostics/route";
 
 const root = resolve("data", `health-test-${randomUUID()}`);
 process.env.FASTBUS_DATA_DIR = root;

@@ -14,17 +14,17 @@ import { createServer as httpsServer } from "node:https";
 import { resolve, sep } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
-import { db, closeDatabase } from "../lib/server/db";
-import { seal } from "../lib/server/crypto";
-import { validateProviderResult } from "../lib/scrapers/result-contract";
-import { today } from "../lib/monitoring/schema";
-import { runOneQuery, deliverOne } from "../lib/monitoring/engine";
-import { sendWithTransport } from "../lib/monitoring/whatsapp";
-import { deliverVerification } from "../lib/monitoring/contact-verification";
-import { deliverRecovery } from "../lib/monitoring/account-recovery";
-import { serviceId } from "../lib/server/whatsapp-service";
-import { converterTripsClickBus } from "../lib/scrapers/clickbus/client";
-import { parseClickBusTripPage } from "../lib/scrapers/clickbus/benefits";
+import { db, closeDatabase } from "../src/lib/server/db";
+import { seal } from "../src/lib/server/crypto";
+import { validateProviderResult } from "../src/lib/scrapers/result-contract";
+import { today } from "../src/lib/monitoring/schema";
+import { runOneQuery, deliverOne } from "../src/lib/monitoring/engine";
+import { sendWithTransport } from "../src/lib/monitoring/whatsapp";
+import { deliverVerification } from "../src/lib/monitoring/contact-verification";
+import { deliverRecovery } from "../src/lib/monitoring/account-recovery";
+import { serviceId } from "../src/lib/server/whatsapp-service";
+import { converterTripsClickBus } from "../src/lib/scrapers/clickbus/client";
+import { parseClickBusTripPage } from "../src/lib/scrapers/clickbus/benefits";
 import { productionTraces, isPrivateBuildFile } from "./build-traces.mjs";
 
 // Real production HTTP/UI/database/worker code; only external providers and delivery are fixtures.

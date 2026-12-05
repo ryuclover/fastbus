@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { monitorSchema, today } from "../lib/monitoring/schema";
-import { matches, type AlertPayload } from "../lib/monitoring/engine";
-import { alertIsCurrent } from "../lib/monitoring/alert-validity";
-import { validateProviderResult } from "../lib/scrapers/result-contract";
+import { monitorSchema, today } from "../src/lib/monitoring/schema";
+import { matches, type AlertPayload } from "../src/lib/monitoring/engine";
+import { alertIsCurrent } from "../src/lib/monitoring/alert-validity";
+import { validateProviderResult } from "../src/lib/scrapers/result-contract";
 
 const cfg = {
   origin: "Manaus::AM",
@@ -101,7 +101,7 @@ test("arrival and departure use their respective zones and the date returned by 
     null,
   );
 });
-import { parseProviderMoney, formatMoneyBrl } from "../lib/money";
+import { parseProviderMoney, formatMoneyBrl } from "../src/lib/money";
 
 test("old pending alerts are rechecked at departure, after freshness expiry and when proof is missing", () => {
   const payload: AlertPayload = {

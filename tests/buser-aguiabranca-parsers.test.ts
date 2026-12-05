@@ -2,11 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseBuserHtml, seatKey } from "../lib/scrapers/buser/parser";
-import { parseAguiaHtml } from "../lib/scrapers/aguiabranca/parser";
-import { scrapeAguiaBranca } from "../lib/scrapers/aguiabranca/client";
-import { scrapeBuser } from "../lib/scrapers/buser/client";
-import { validateProviderResult } from "../lib/scrapers/result-contract";
+import { parseBuserHtml, seatKey } from "../src/lib/scrapers/buser/parser";
+import { parseAguiaHtml } from "../src/lib/scrapers/aguiabranca/parser";
+import { scrapeAguiaBranca } from "../src/lib/scrapers/aguiabranca/client";
+import { scrapeBuser } from "../src/lib/scrapers/buser/client";
+import { validateProviderResult } from "../src/lib/scrapers/result-contract";
 
 const fixture = (name: string) =>
   readFileSync(join(__dirname, "fixtures", name), "utf8");

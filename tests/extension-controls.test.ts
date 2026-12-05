@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { chromium } from "playwright";
-import { prepareExtensionControls } from "../lib/scrapers/clickbus/extension-controls";
+import { prepareExtensionControls } from "../src/lib/scrapers/clickbus/extension-controls";
 
 const executablePath =
   process.env.WHATSAPP_CHROME_PATH ||

@@ -4,17 +4,17 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { rmSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { NextRequest } from "next/server";
-import { db, closeDatabase } from "../lib/server/db";
-import { digest, seal } from "../lib/server/crypto";
+import { db, closeDatabase } from "../src/lib/server/db";
+import { digest, seal } from "../src/lib/server/crypto";
 import {
   enqueueSearch,
   listSearches,
   runSearchJob,
   finishSearch,
-} from "../lib/monitoring/manual-search";
-import { today, type MonitorConfig } from "../lib/monitoring/schema";
-import type { Query } from "../lib/monitoring/engine";
-import * as routes from "../app/api/search/route";
+} from "../src/lib/monitoring/manual-search";
+import { today, type MonitorConfig } from "../src/lib/monitoring/schema";
+import type { Query } from "../src/lib/monitoring/engine";
+import * as routes from "../src/app/api/search/route";
 
 const root = resolve("data", `search-test-${randomUUID()}`);
 process.env.FASTBUS_DATA_DIR = root;
@@ -262,7 +262,7 @@ test("a pause acquired after enqueue or lost worker lease prevents calling the s
 
 test("validated partial offers and counts survive encrypted persistence; valid empty stays empty", async () => {
   const { validateProviderResult } =
-    await import("../lib/scrapers/result-contract");
+    await import("../src/lib/scrapers/result-contract");
   const observed = Date.now();
   const a = fixture();
   const id = await enqueueSearch(a.id, { config: config() });

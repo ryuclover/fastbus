@@ -3,24 +3,24 @@ import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { mkdirSync, rmSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve, join, sep } from "node:path";
-import { db, closeDatabase } from "../lib/server/db";
-import { seal } from "../lib/server/crypto";
+import { db, closeDatabase } from "../src/lib/server/db";
+import { seal } from "../src/lib/server/crypto";
 import {
   serviceId,
   serviceStatus,
   finishWhatsAppExecution,
-} from "../lib/server/whatsapp-service";
+} from "../src/lib/server/whatsapp-service";
 import {
   archiveSessionProfile,
   assertSessionArchive,
   includeProfilePath,
-} from "../lib/monitoring/session-profile";
+} from "../src/lib/monitoring/session-profile";
 import {
   EncryptedWhatsAppStore,
   syncWhatsApp,
   createAuth,
   authSessionName,
-} from "../lib/monitoring/whatsapp";
+} from "../src/lib/monitoring/whatsapp";
 
 const root = resolve("data", `store-test-${randomUUID()}`);
 process.env.FASTBUS_DATA_DIR = root;

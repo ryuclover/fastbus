@@ -5,16 +5,16 @@ import {
   challengeResponse,
   isChallengeHtml,
   retryAfterMs,
-} from "../lib/monitoring/response-policy";
+} from "../src/lib/monitoring/response-policy";
 import {
   withRequestBudget,
   monitoredFetch,
-} from "../lib/monitoring/request-budget";
-import { freeBrowserEgress } from "../lib/monitoring/free-egress";
-import { LookupCache } from "../lib/monitoring/lookup-cache";
-import { publicBrowserEnvironment } from "../lib/monitoring/browser-environment";
-import { fetchGuanabaraDirect } from "../lib/scrapers/guanabara/client";
-import { scrapeMobifacil } from "../lib/scrapers/mobifacil/client";
+} from "../src/lib/monitoring/request-budget";
+import { freeBrowserEgress } from "../src/lib/monitoring/free-egress";
+import { LookupCache } from "../src/lib/monitoring/lookup-cache";
+import { publicBrowserEnvironment } from "../src/lib/monitoring/browser-environment";
+import { fetchGuanabaraDirect } from "../src/lib/scrapers/guanabara/client";
+import { scrapeMobifacil } from "../src/lib/scrapers/mobifacil/client";
 
 test("Retry-After handles seconds, HTTP dates, server clock skew and malformed values", () => {
   const now = Date.parse("2026-11-04T12:00:00Z");

@@ -33,7 +33,7 @@ Status consolidado: **Todos os guias (01 ao 13) concluídos localmente com suít
 ## Guia 10 concluído localmente
 
 - Estados canônicos de busca tipados com distinção entre vazio validado (`PROVIDER_EMPTY`), bloqueios (`outcome: "blocked"`), consulta orientativa manual (`outcome: "manual"`) e falha.
-- Polling otimizado em `app/buscar/page.tsx`: frequência rápida (3s) durante execução ativa e reduzida (30s) em repouso.
+- Polling otimizado em `src/app/buscar/page.tsx`: frequência rápida (3s) durante execução ativa e reduzida (30s) em repouso.
 - Pausa automática de polling quando a aba está em segundo plano (`document.hidden`) com reconciliação imediata em `visibilitychange`.
 - Desacoplamento claro entre critérios de busca persistidos e filtros visuais de tabela (empresa e turno), com aviso explícito ao usuário ao converter busca em alerta.
 
@@ -41,8 +41,8 @@ Status consolidado: **Todos os guias (01 ao 13) concluídos localmente com suít
 
 ## Guia 09 concluído localmente
 
-- Ciclo de vida da sessão e perfil do WhatsApp isolado em `lib/monitoring/session-profile.ts` com lock exclusivo e encerramento limpo sem logout acidental.
-- Protocolo do Daytona (`lib/server/daytona-transport.ts`) estritamente tipado por jobs RPC, sem exposição de comandos bash arbitrários.
+- Ciclo de vida da sessão e perfil do WhatsApp isolado em `src/lib/monitoring/session-profile.ts` com lock exclusivo e encerramento limpo sem logout acidental.
+- Protocolo do Daytona (`src/lib/server/daytona-transport.ts`) estritamente tipado por jobs RPC, sem exposição de comandos bash arbitrários.
 - Preservação de ambientes compartilhados (Olympus) respeitando ownership de processos.
 - Testes validados em `tests/admin-whatsapp.test.ts`, `tests/daytona-jobs.test.ts`, `tests/daytona-protocol.test.ts` e `tests/whatsapp-profile.test.ts`.
 
@@ -53,24 +53,24 @@ Status consolidado: **Todos os guias (01 ao 13) concluídos localmente com suít
 - Máquina de estados durável de alertas (`pending` -> `in_flight` -> `sent` / `expired`) com persistência antes do transporte.
 - Deduplicação atômica por impressão digital por monitor (viagem, benefício, usuário).
 - Revalidação prévia de partidas: viagens partidas antes do envio ou com dados expirados não acionam o canal de mensagens.
-- Gerenciamento seguro de contatos com validação por código descartável de 4 dígitos em `lib/monitoring/contact-verification.ts`.
+- Gerenciamento seguro de contatos com validação por código descartável de 4 dígitos em `src/lib/monitoring/contact-verification.ts`.
 - Testes validados em `tests/contact-verification.test.ts` e `tests/whatsapp-store.test.ts`.
 
 ---
 
 ## Guia 07 concluído localmente
 
-- Concorrência de workers coordenada por leases atômicas com verificação de dono (`claimWorker` e `releaseWorker` em `lib/monitoring/lease.ts`).
+- Concorrência de workers coordenada por leases atômicas com verificação de dono (`claimWorker` e `releaseWorker` em `src/lib/monitoring/lease.ts`).
 - Janela deslizante determinística de 14 dias para monitoramento contínuo sem estouro de capacidade.
-- Endpoint de cron (`app/api/cron/monitor/route.ts`) protegido com modelo fail-closed exigindo segredo `CRON_SECRET`.
+- Endpoint de cron (`src/app/api/cron/monitor/route.ts`) protegido com modelo fail-closed exigindo segredo `CRON_SECRET`.
 - Testes validados em `tests/cloud-database.test.ts` e `tests/operational-regressions.test.ts`.
 
 ---
 
 ## Guia 06 concluído localmente
 
-- Cache delimitado de metadados de localidade com TTL de 6h e política LRU (`lib/monitoring/lookup-cache.ts`).
-- Preservação e persistência imediata de resultados parciais em caso de interrupção ou falha de fontes subsequentes (`lib/monitoring/manual-search.ts`).
+- Cache delimitado de metadados de localidade com TTL de 6h e política LRU (`src/lib/monitoring/lookup-cache.ts`).
+- Preservação e persistência imediata de resultados parciais em caso de interrupção ou falha de fontes subsequentes (`src/lib/monitoring/manual-search.ts`).
 - Retomada de busca com controle de pausas (`nextAt`) e persistência segura em banco.
 - Testes validados em `tests/manual-search.test.ts` e `tests/location-store.test.ts`.
 
@@ -87,7 +87,7 @@ Status consolidado: **Todos os guias (01 ao 13) concluídos localmente com suít
 
 ## Guia 04 concluído localmente
 
-- Matriz formal de capacidades dos provedores implementada em `types/providers.ts` e exposta em `lib/services/provedores.ts` (`PROVIDER_CAPABILITIES`).
+- Matriz formal de capacidades dos provedores implementada em `src/types/providers.ts` e exposta em `src/lib/services/provedores.ts` (`PROVIDER_CAPABILITIES`).
 - Gontijo configurada honestamente como busca manual/orientativa (`outcome: "manual"`), sem prometer inventário automatizado inexistente.
 - Testes validados em `tests/providers.test.ts` (9/9 testes passando).
 
@@ -95,7 +95,7 @@ Status consolidado: **Todos os guias (01 ao 13) concluídos localmente com suít
 
 ## Guia 03 concluído localmente
 
-- Dinheiro em centavos padronizado por `parseProviderMoney` (`lib/money.ts`), com validação estrita de gramática monetária por fonte e rejeição de formatos ambíguos.
+- Dinheiro em centavos padronizado por `parseProviderMoney` (`src/lib/money.ts`), com validação estrita de gramática monetária por fonte e rejeição de formatos ambíguos.
 - Busca e envio revalidam a oferta de ID Jovem. A antecedência de reserva é apresentada na interface, e vagas remanescentes com evidência continuam elegíveis.
 - Cálculo de validade temporal delimitado por frescor, partida e prazo explícito da fonte.
 - Testes validados em `tests/price-validity.test.ts` (6/6 testes passando).

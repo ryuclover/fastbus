@@ -8,11 +8,11 @@ Sessão armazenada, processo ativo e mensagem recebida são fatos diferentes. O 
 
 Pontos de partida no código:
 
-- [`lib/monitoring/whatsapp.ts`](../../lib/monitoring/whatsapp.ts)
-- [`lib/monitoring/session-profile.ts`](../../lib/monitoring/session-profile.ts)
-- [`lib/server/daytona-transport.ts`](../../lib/server/daytona-transport.ts)
-- [`app/api/whatsapp/route.ts`](../../app/api/whatsapp/route.ts)
-- [`app/api/admin/whatsapp/route.ts`](../../app/api/admin/whatsapp/route.ts)
+- [`src/lib/monitoring/whatsapp.ts`](../../src/lib/monitoring/whatsapp.ts)
+- [`src/lib/monitoring/session-profile.ts`](../../src/lib/monitoring/session-profile.ts)
+- [`src/lib/server/daytona-transport.ts`](../../src/lib/server/daytona-transport.ts)
+- [`src/app/api/whatsapp/route.ts`](../../src/app/api/whatsapp/route.ts)
+- [`src/app/api/admin/whatsapp/route.ts`](../../src/app/api/admin/whatsapp/route.ts)
 - [`tests/admin-whatsapp.test.ts`](../../tests/admin-whatsapp.test.ts)
 - [`tests/daytona-jobs.test.ts`](../../tests/daytona-jobs.test.ts)
 - [`tests/daytona-protocol.test.ts`](../../tests/daytona-protocol.test.ts)
@@ -21,7 +21,7 @@ Pontos de partida no código:
 ## Implementação concluída
 
 1. **Ciclo de vida de sessão e perfil**:
-   - `lib/monitoring/session-profile.ts` gerencia estado de sessão, lock exclusivo e checkpoint de perfil persistente.
+   - `src/lib/monitoring/session-profile.ts` gerencia estado de sessão, lock exclusivo e checkpoint de perfil persistente.
    - Encerramento não chama `logout`, preservando tokens de autenticação sem forçar re-pareamento por QR Code a cada ciclo.
 
 2. **Diferenciação clara entre remetente e destinatário**:
@@ -29,7 +29,7 @@ Pontos de partida no código:
    - Remetente roda sob processo isolado do Daytona / worker com lease atômico.
 
 3. **Protocolo Daytona seguro e restrito**:
-   - `lib/server/daytona-transport.ts` encapsula a comunicação via jobs RPC tipados com schema estrito, impedindo execução arbitrária de comandos bash.
+   - `src/lib/server/daytona-transport.ts` encapsula a comunicação via jobs RPC tipados com schema estrito, impedindo execução arbitrária de comandos bash.
    - A API do Daytona usa `DAYTONA_API_KEY` no backend. O canal do job exige um segredo Bearer temporário e separado, gerado para aquela execução.
 
 4. **Preservação de co-locação (Olympus / Daytona)**:

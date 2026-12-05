@@ -10,7 +10,7 @@ let stage = "CONFIGURATION";
 async function main() {
   const bundle = await build({
     stdin: {
-      contents: `import { checkClickBusBrowser, closeClickBusBrowser } from './lib/scrapers/clickbus/browser'; import { freeBrowserEgress } from './lib/monitoring/free-egress'; import { diagnosticCode } from './lib/monitoring/diagnostics'; (async () => { try { await checkClickBusBrowser(); console.log('VPN_VERIFIED:' + freeBrowserEgress().code); } catch(e) { console.error(diagnosticCode(e)); if (process.env.FASTBUS_VPN_PROBE_VERBOSE === '1') console.error(String(e).slice(0,2500)); process.exitCode=1; } finally { await closeClickBusBrowser(); } })();`,
+      contents: `import { checkClickBusBrowser, closeClickBusBrowser } from './src/lib/scrapers/clickbus/browser'; import { freeBrowserEgress } from './src/lib/monitoring/free-egress'; import { diagnosticCode } from './src/lib/monitoring/diagnostics'; (async () => { try { await checkClickBusBrowser(); console.log('VPN_VERIFIED:' + freeBrowserEgress().code); } catch(e) { console.error(diagnosticCode(e)); if (process.env.FASTBUS_VPN_PROBE_VERBOSE === '1') console.error(String(e).slice(0,2500)); process.exitCode=1; } finally { await closeClickBusBrowser(); } })();`,
       resolveDir: process.cwd(),
       loader: "ts",
     },

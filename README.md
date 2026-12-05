@@ -52,15 +52,15 @@ A busca pública funciona logo de cara. Para alertas, rode o worker em outro ter
 ## Como é organizado
 
 ```
-app/            páginas (/ busca pública, /painel alertas e conta, /admin) e rotas de API
-components/     componentes React
-lib/scrapers/   um adaptador por provedor
-lib/monitoring/ busca pública, monitoramento, alertas, e-mail, WhatsApp, saúde das fontes
-lib/server/     banco (SQLite local, Turso na nuvem), criptografia, HTTP, jobs
-tests/          testes e fixtures
-scripts/        worker, administração, build e verificações (veja scripts/README.md)
-docs/           documentação
-.github/        CI, monitor de disponibilidade e modelos de issue/PR
+src/app/            páginas (/ busca pública, /painel alertas e conta, /admin) e rotas de API
+src/components/     componentes React
+src/lib/scrapers/   um adaptador por provedor
+src/lib/monitoring/ busca pública, monitoramento, alertas, e-mail, WhatsApp, saúde das fontes
+src/lib/server/     banco (SQLite local, Turso na nuvem), criptografia, HTTP, jobs
+tests/              testes e fixtures
+scripts/            worker, administração, build e verificações (veja scripts/README.md)
+docs/               documentação
+.github/            CI, monitor de disponibilidade, modelos de issue/PR, CONTRIBUTING e SECURITY
 ```
 
 ## Publicação
@@ -80,8 +80,8 @@ O CI roda `typecheck` e `test` a cada push. Um workflow separado verifica o site
 
 ## Segurança
 
-Dados pessoais e sessões são criptografados em repouso, o cookie de sessão é `HttpOnly` e `SameSite=Strict`, e as escritas validam a origem. Limites conhecidos e a auditoria de dependências estão em [SECURITY.md](SECURITY.md). O envio por WhatsApp usa uma biblioteca não oficial, o que traz risco de banimento do número; por isso existe o alerta por e-mail.
+Dados pessoais e sessões são criptografados em repouso, o cookie de sessão é `HttpOnly` e `SameSite=Strict`, e as escritas validam a origem. Limites conhecidos e a auditoria de dependências estão em [SECURITY.md](.github/SECURITY.md). O envio por WhatsApp usa uma biblioteca não oficial, o que traz risco de banimento do número; por isso existe o alerta por e-mail.
 
 ## Documentação
 
-[docs/README.md](docs/README.md) tem o índice: operação, arquitetura, provedores, auditorias e o plano de melhorias. Para contribuir, veja [CONTRIBUTING.md](CONTRIBUTING.md).
+[docs/README.md](docs/README.md) tem o índice: operação, arquitetura, provedores, auditorias e o plano de melhorias. Para contribuir, veja [CONTRIBUTING.md](.github/CONTRIBUTING.md).

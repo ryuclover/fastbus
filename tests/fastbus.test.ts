@@ -4,14 +4,14 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { mkdirSync, rmSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { NextRequest } from "next/server";
-import { db, closeDatabase, rateLimit } from "../lib/server/db";
-import { seal, unseal, digest } from "../lib/server/crypto";
+import { db, closeDatabase, rateLimit } from "../src/lib/server/db";
+import { seal, unseal, digest } from "../src/lib/server/crypto";
 import {
   monitorSchema,
   today,
   type MonitorConfig,
   type MonitorRow,
-} from "../lib/monitoring/schema";
+} from "../src/lib/monitoring/schema";
 import {
   recordResult,
   runOneQuery,
@@ -20,17 +20,17 @@ import {
   safePurchaseUrl,
   targetFor,
   type AlertPayload,
-} from "../lib/monitoring/engine";
+} from "../src/lib/monitoring/engine";
 import {
   monitoredFetch,
   withRequestBudget,
-} from "../lib/monitoring/request-budget";
-import * as account from "../app/api/account/[action]/route";
-import * as monitors from "../app/api/monitors/route";
-import * as monitor from "../app/api/monitors/[id]/route";
-import * as whatsapp from "../app/api/whatsapp/route";
-import * as alerts from "../app/api/alerts/route";
-import type { ScraperResult } from "../lib/scrapers/types";
+} from "../src/lib/monitoring/request-budget";
+import * as account from "../src/app/api/account/[action]/route";
+import * as monitors from "../src/app/api/monitors/route";
+import * as monitor from "../src/app/api/monitors/[id]/route";
+import * as whatsapp from "../src/app/api/whatsapp/route";
+import * as alerts from "../src/app/api/alerts/route";
+import type { ScraperResult } from "../src/lib/scrapers/types";
 const testRoot = resolve("data", `test-${randomUUID()}`);
 mkdirSync(testRoot, { recursive: true });
 process.env.FASTBUS_DATA_DIR = testRoot;

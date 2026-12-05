@@ -5,11 +5,11 @@ import {
   injectWhenReady,
   installNavigationRecovery,
   configureWhatsAppNavigation,
-} from "../lib/monitoring/navigation-recovery";
+} from "../src/lib/monitoring/navigation-recovery";
 import {
   connectionError,
   connectionMessages,
-} from "../lib/monitoring/connection-error";
+} from "../src/lib/monitoring/connection-error";
 
 test("WhatsApp injection waits for the new document and recovers from destroyed contexts", async () => {
   let waits = 0;

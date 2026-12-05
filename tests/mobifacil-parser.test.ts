@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import {
   mobifacilPrice,
   parseMobifacilServices,
-} from "../lib/scrapers/mobifacil/parser";
-import { scrapeMobifacil } from "../lib/scrapers/mobifacil/client";
+} from "../src/lib/scrapers/mobifacil/parser";
+import { scrapeMobifacil } from "../src/lib/scrapers/mobifacil/client";
 
 function html(items: unknown[]) {
   return `<div data-results="${JSON.stringify({ lsServicos: items }).replace(/"/g, "&quot;")}"></div>`;

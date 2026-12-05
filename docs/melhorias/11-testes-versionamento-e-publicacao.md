@@ -13,7 +13,7 @@ Pontos de partida no código:
 - [`scripts/build-traces.mjs`](../../scripts/build-traces.mjs)
 - [`tests/build-traces.test.ts`](../../tests/build-traces.test.ts)
 - [`package.json`](../../package.json)
-- [`SECURITY.md`](../../SECURITY.md)
+- [`SECURITY.md`](../../.github/SECURITY.md)
 
 ## Implementação concluída
 

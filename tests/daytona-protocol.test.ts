@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { randomBytes, randomUUID } from "node:crypto";
-import { daytonaHandler } from "../lib/monitoring/daytona-protocol";
+import { daytonaHandler } from "../src/lib/monitoring/daytona-protocol";
 
 test("WhatsApp channel authenticates every operation and never repeats an ambiguous send", async () => {
   const secret = randomBytes(32).toString("hex");

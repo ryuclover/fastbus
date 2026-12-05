@@ -1,4 +1,4 @@
-import { compararPrecosIntervalo } from "../lib/services/comparador-intervalo"
+import { compararPrecosIntervalo } from "../src/lib/services/comparador-intervalo"
 
 async function main() {
   console.log("==================================================================")

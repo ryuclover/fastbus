@@ -8,10 +8,10 @@ Busca com fontes falhas não pode ser sumarizada como concluída sem ressalvas; 
 
 Pontos de partida no código:
 
-- [`app/buscar/page.tsx`](../../app/buscar/page.tsx)
-- [`lib/monitoring/manual-search.ts`](../../lib/monitoring/manual-search.ts)
-- [`components/admin-diagnostics.tsx`](../../components/admin-diagnostics.tsx)
-- [`app/api/admin/diagnostics/route.ts`](../../app/api/admin/diagnostics/route.ts)
+- [`src/app/buscar/page.tsx`](../../src/app/buscar/page.tsx)
+- [`src/lib/monitoring/manual-search.ts`](../../src/lib/monitoring/manual-search.ts)
+- [`src/components/admin-diagnostics.tsx`](../../src/components/admin-diagnostics.tsx)
+- [`src/app/api/admin/diagnostics/route.ts`](../../src/app/api/admin/diagnostics/route.ts)
 - [`tests/api-client.test.ts`](../../tests/api-client.test.ts)
 
 ## Implementação concluída
@@ -22,7 +22,7 @@ Pontos de partida no código:
    - Outliers como Gontijo são rotulados explicitamente como `outcome: "manual"` e bloqueios de egress como `outcome: "blocked"`, sem confundir com vazio ou sucesso cego.
 
 2. **Polimento de atualização (polling e visibilidade)**:
-   - Polling adaptativo em `app/buscar/page.tsx`: 3000ms quando jobs estão em execução (`running`), reduzindo para 30000ms quando ociosos.
+   - Polling adaptativo em `src/app/buscar/page.tsx`: 3000ms quando jobs estão em execução (`running`), reduzindo para 30000ms quando ociosos.
    - Pausa quando a aba está em segundo plano (`document.hidden`), com reconciliação imediata no evento `visibilitychange`.
    - Proteção de concorrência com `inFlight.current` ref, evitando requisições HTTP paralelas sobrepostas.
 

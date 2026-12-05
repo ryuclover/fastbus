@@ -6,12 +6,12 @@ import QRCode from "qrcode";
 import {
   daytonaHandler,
   type RemoteWhatsAppState,
-} from "../lib/monitoring/daytona-protocol";
-import { connectionError } from "../lib/monitoring/connection-error";
+} from "../src/lib/monitoring/daytona-protocol";
+import { connectionError } from "../src/lib/monitoring/connection-error";
 import {
   configureWhatsAppNavigation,
   installNavigationRecovery,
-} from "../lib/monitoring/navigation-recovery";
+} from "../src/lib/monitoring/navigation-recovery";
 
 async function main() {
   const secret = process.env.FASTBUS_JOB_SECRET || "";

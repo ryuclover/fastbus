@@ -3,15 +3,15 @@ import assert from "node:assert/strict";
 import {
   processarTripsEmbarca,
   scrapeEmbarca,
-} from "../lib/scrapers/embarca/client";
-import { withRequestBudget } from "../lib/monitoring/request-budget";
-import { fetchGuanabaraDirect } from "../lib/scrapers/guanabara/client";
-import { scrapeAguiaBranca } from "../lib/scrapers/aguiabranca/client";
-import { scrapeGontijo } from "../lib/scrapers/gontijo/client";
-import { PROVIDER_CAPABILITIES } from "../types/providers";
-import { matches } from "../lib/monitoring/engine";
-import { today, type MonitorConfig } from "../lib/monitoring/schema";
-import { validateProviderResult } from "../lib/scrapers/result-contract";
+} from "../src/lib/scrapers/embarca/client";
+import { withRequestBudget } from "../src/lib/monitoring/request-budget";
+import { fetchGuanabaraDirect } from "../src/lib/scrapers/guanabara/client";
+import { scrapeAguiaBranca } from "../src/lib/scrapers/aguiabranca/client";
+import { scrapeGontijo } from "../src/lib/scrapers/gontijo/client";
+import { PROVIDER_CAPABILITIES } from "../src/types/providers";
+import { matches } from "../src/lib/monitoring/engine";
+import { today, type MonitorConfig } from "../src/lib/monitoring/schema";
+import { validateProviderResult } from "../src/lib/scrapers/result-contract";
 
 const config: MonitorConfig = {
   origin: "Rio de Janeiro::RJ",

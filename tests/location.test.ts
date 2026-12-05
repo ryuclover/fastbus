@@ -1,17 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveExactSlug } from "../lib/scrapers/location";
-import { resolverSlugClickBus } from "../lib/scrapers/clickbus/client";
-import { scrapeMobifacil } from "../lib/scrapers/mobifacil/client";
+import { resolveExactSlug } from "../src/lib/scrapers/location";
+import { resolverSlugClickBus } from "../src/lib/scrapers/clickbus/client";
+import { scrapeMobifacil } from "../src/lib/scrapers/mobifacil/client";
 import {
   canonicalCity,
   cityMatches,
   reportedDate,
   routeSlugParts,
-} from "../lib/scrapers/location";
-import { converterTripsClickBus } from "../lib/scrapers/clickbus/client";
-import { matches } from "../lib/monitoring/engine";
-import { monitorSchema, today } from "../lib/monitoring/schema";
+} from "../src/lib/scrapers/location";
+import { converterTripsClickBus } from "../src/lib/scrapers/clickbus/client";
+import { matches } from "../src/lib/monitoring/engine";
+import { monitorSchema, today } from "../src/lib/monitoring/schema";
 
 test("known cities, accented aliases and legacy slugs keep their city and state", () => {
   assert.equal(canonicalCity(" Niterói ", "rj").nome, "Niteroi");
@@ -211,7 +211,7 @@ test("locality resolution accepts the Mobifacil all-terminals slug and the expan
     ),
     "santos-todos-sp",
   );
-  const { cidadesSugeridas, valorCidade } = await import("../lib/cidades-sugeridas");
+  const { cidadesSugeridas, valorCidade } = await import("../src/lib/cidades-sugeridas");
   const values = cidadesSugeridas.map(valorCidade);
   assert.equal(new Set(values).size, values.length);
   assert.ok(cidadesSugeridas.length >= 70);

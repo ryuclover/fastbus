@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { setImmediate } from "node:timers/promises";
-import { ClickBusSession } from "../lib/scrapers/clickbus/client";
+import { ClickBusSession } from "../src/lib/scrapers/clickbus/client";
 import {
   parseClickBusQuotas,
   parseClickBusQuotasHtml,
-} from "../lib/scrapers/clickbus/benefits";
-import { withRequestBudget } from "../lib/monitoring/request-budget";
+} from "../src/lib/scrapers/clickbus/benefits";
+import { withRequestBudget } from "../src/lib/monitoring/request-budget";
 
 const quota = {
   youngIdFullPrice: { amount: 2, price: 0 },
@@ -324,7 +324,7 @@ test("ClickBus unexpected payload is an error, while a confirmed empty trip arra
 test("ClickBus route page yields a reference price without inventing trips", async () => {
   const { readFileSync } = await import("node:fs");
   const { parseRouteReference } =
-    await import("../lib/scrapers/clickbus/route-reference");
+    await import("../src/lib/scrapers/clickbus/route-reference");
   const html = readFileSync(
     "tests/fixtures/clickbus-route-product.html",
     "utf8",

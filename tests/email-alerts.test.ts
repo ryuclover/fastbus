@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { rmSync } from "node:fs";
 import { resolve, sep } from "node:path";
-import { db, closeDatabase } from "../lib/server/db";
-import { seal } from "../lib/server/crypto";
+import { db, closeDatabase } from "../src/lib/server/db";
+import { seal } from "../src/lib/server/crypto";
 import {
   EmailError,
   alertEmail,
@@ -14,8 +14,8 @@ import {
   requestEmailCode,
   setEmailEnabled,
   type EmailMessage,
-} from "../lib/monitoring/email";
-import type { AlertPayload } from "../lib/monitoring/engine";
+} from "../src/lib/monitoring/email";
+import type { AlertPayload } from "../src/lib/monitoring/engine";
 
 const root = resolve("data", `email-test-${randomUUID()}`);
 process.env.FASTBUS_DATA_DIR = root;

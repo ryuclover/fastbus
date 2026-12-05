@@ -67,10 +67,10 @@ Foi testada uma alternativa HTTP direta ao BFF v6, incluindo cookies, `x-custome
 
 ### Código relacionado
 
-- Cliente: `lib/scrapers/clickbus/client.ts`
-- Mapeador de rede: `lib/scrapers/clickbus/mapper.ts`
-- Amostra do mapeamento: `lib/scrapers/clickbus/mapped-api.json`
-- Link de compra: `lib/utils/formatters.ts`
+- Cliente: `src/lib/scrapers/clickbus/client.ts`
+- Mapeador de rede: `src/lib/scrapers/clickbus/mapper.ts`
+- Amostra do mapeamento: `src/lib/scrapers/clickbus/mapped-api.json`
+- Link de compra: `src/lib/utils/formatters.ts`
 
 ### Checklist de diagnóstico
 
@@ -105,8 +105,8 @@ https://www.buser.com.br/onibus/rio-de-janeiro-rj/salvador-ba?ida=2026-09-11
 
 ### Código relacionado
 
-- Cliente: `lib/scrapers/buser/client.ts`
-- Orquestração: `lib/services/comparador-intervalo.ts`
+- Cliente: `src/lib/scrapers/buser/client.ts`
+- Orquestração: `src/lib/services/comparador-intervalo.ts`
 
 ### Implementação serverless
 
@@ -130,8 +130,8 @@ O catálogo `GET /api/cities/available/` responde `200` e contém Rio de Janeiro
 
 ### Código relacionado
 
-- Cliente: `lib/scrapers/guanabara/client.ts`
-- Cliente HTTP e retry: `lib/http-client.ts`
+- Cliente: `src/lib/scrapers/guanabara/client.ts`
+- Cliente HTTP e retry: `src/lib/http-client.ts`
 
 ### Próxima investigação
 
@@ -166,7 +166,7 @@ https://www.aguiabranca.com.br/onibus/rio-de-janeiro-rj/salvador-ba?Ida=11-09-20
 
 ### Código relacionado
 
-- Cliente: `lib/scrapers/aguiabranca/client.ts`
+- Cliente: `src/lib/scrapers/aguiabranca/client.ts`
 
 ## Embarca.ai
 
@@ -185,7 +185,7 @@ https://www.embarca.ai/passagem-de-onibus/rio-de-janeiro-rj-todos/salvador-ba?de
 
 ### Código relacionado
 
-- Cliente: `lib/scrapers/embarca/client.ts`
+- Cliente: `src/lib/scrapers/embarca/client.ts`
 
 ## Gontijo
 
@@ -203,7 +203,7 @@ Para garantir transparência ao usuário e direcionamento legal correto para o I
 
 ### Código relacionado
 
-- Cliente: `lib/scrapers/gontijo/client.ts`
+- Cliente: `src/lib/scrapers/gontijo/client.ts`
 
 ## Interpretação dos resultados
 

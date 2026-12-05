@@ -1,21 +1,21 @@
-import { offerEvidence } from "../lib/scrapers/offer-evidence";
+import { offerEvidence } from "../src/lib/scrapers/offer-evidence";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID, randomBytes } from "node:crypto";
 import { mkdirSync, rmSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { NextRequest } from "next/server";
-import { db, closeDatabase } from "../lib/server/db";
-import { seal } from "../lib/server/crypto";
-import { serviceId } from "../lib/server/whatsapp-service";
+import { db, closeDatabase } from "../src/lib/server/db";
+import { seal } from "../src/lib/server/crypto";
+import { serviceId } from "../src/lib/server/whatsapp-service";
 import {
   sendWithTransport,
   type AlertTransport,
-} from "../lib/monitoring/whatsapp";
-import type { AlertPayload } from "../lib/monitoring/engine";
-import * as account from "../app/api/account/[action]/route";
-import * as contact from "../app/api/whatsapp/route";
-import * as admin from "../app/api/admin/whatsapp/route";
+} from "../src/lib/monitoring/whatsapp";
+import type { AlertPayload } from "../src/lib/monitoring/engine";
+import * as account from "../src/app/api/account/[action]/route";
+import * as contact from "../src/app/api/whatsapp/route";
+import * as admin from "../src/app/api/admin/whatsapp/route";
 
 const root = resolve("data", `admin-test-${randomUUID()}`);
 process.env.FASTBUS_DATA_DIR = root;

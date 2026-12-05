@@ -14,9 +14,9 @@ Este guia complementa os passos funcionais dos guias 01–11 e define os padrõe
 
 ## Organização e limites de responsabilidade
 
-1. **Parsing e normalização:** contidos em funções puras nos adaptadores das fontes (`lib/scrapers/`), livres de chamadas diretas de rede ou banco.
-2. **Domínio e regras:** centralizados em `lib/monitoring/` (validação de preços em centavos, cotas, validade das ofertas e deduplicação de alertas).
-3. **Persistência e segurança:** executadas no servidor (`lib/server/`), com transações curtas fora de chamadas de rede e isolamento criptográfico por usuário.
+1. **Parsing e normalização:** contidos em funções puras nos adaptadores das fontes (`src/lib/scrapers/`), livres de chamadas diretas de rede ou banco.
+2. **Domínio e regras:** centralizados em `src/lib/monitoring/` (validação de preços em centavos, cotas, validade das ofertas e deduplicação de alertas).
+3. **Persistência e segurança:** executadas no servidor (`src/lib/server/`), com transações curtas fora de chamadas de rede e isolamento criptográfico por usuário.
 4. **Injeção de dependências:** relógios, transportes e parâmetros são injetáveis nas funções de domínio, permitindo testar fronteiras temporais com horários fixos.
 5. **Nomenclatura explícita:** convenções estritas indicando unidades e intenção (`fareMinor`, `totalMinor`, `departureAt`, `observedAt`).
 

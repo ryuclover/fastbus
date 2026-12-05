@@ -3,16 +3,16 @@ config({ path: ".env.local", quiet: true });
 config({ quiet: true });
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
-import { db } from "../lib/server/database";
-import { seal } from "../lib/server/crypto";
-import { runOneQuery, drainAlerts } from "../lib/monitoring/engine";
-import { drainEmailAlerts } from "../lib/monitoring/email";
-import { queryProvider } from "../lib/monitoring/query-provider";
-import { claimWorker, releaseWorker } from "../lib/monitoring/lease";
+import { db } from "../src/lib/server/database";
+import { seal } from "../src/lib/server/crypto";
+import { runOneQuery, drainAlerts } from "../src/lib/monitoring/engine";
+import { drainEmailAlerts } from "../src/lib/monitoring/email";
+import { queryProvider } from "../src/lib/monitoring/query-provider";
+import { claimWorker, releaseWorker } from "../src/lib/monitoring/lease";
 import {
   providerProxyPool,
   closeProviderProxies,
-} from "../lib/monitoring/proxy";
+} from "../src/lib/monitoring/proxy";
 import {
   syncWhatsApp,
   sendAlert,
@@ -21,10 +21,10 @@ import {
   sendDiagnosticMessage,
   whatsAppReady,
   checkpointWhatsApp,
-} from "../lib/monitoring/whatsapp";
-import { runDiagnostic } from "../lib/monitoring/health-checks";
-import { runSearchJob } from "../lib/monitoring/manual-search";
-import { closeClickBusBrowser } from "../lib/scrapers/clickbus/browser";
+} from "../src/lib/monitoring/whatsapp";
+import { runDiagnostic } from "../src/lib/monitoring/health-checks";
+import { runSearchJob } from "../src/lib/monitoring/manual-search";
+import { closeClickBusBrowser } from "../src/lib/scrapers/clickbus/browser";
 const owner = randomUUID();
 let stopping = false;
 async function main() {

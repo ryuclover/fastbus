@@ -7,7 +7,7 @@
     "scripts/prepare-cloud.ts",
     "scripts/admin.ts",
     "scripts/verify-e2e.ts",
-    "lib/**/*.ts",
+    "src/lib/**/*.ts",
     "tests/**/*.test.ts"
   ],
   "exclude": ["node_modules", "scratch"]

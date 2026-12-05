@@ -28,7 +28,7 @@ O teste de persistência usa banco SQLite temporário, fecha a conexão e reabre
 
 Os resolvers podem usar a primeira sugestão sem correspondência suficiente. O ClickBus compara nomes por inclusão e usa parts[0] para vários campos. Isso cria risco de rota errada ou tratamento incompleto de conexões.
 
-Pontos de partida no código: `lib/scrapers/clickbus/client.ts:112`, `lib/scrapers/mobifacil/client.ts:68`. As linhas são referências da revisão de 04/11/2026 e podem mudar.
+Pontos de partida no código: `src/lib/scrapers/clickbus/client.ts:112`, `src/lib/scrapers/mobifacil/client.ts:68`. As linhas são referências da revisão de 04/11/2026 e podem mudar.
 
 ## Implementação passo a passo
 

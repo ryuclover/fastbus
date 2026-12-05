@@ -3,21 +3,21 @@ import assert from "node:assert/strict";
 import { randomUUID, randomBytes } from "node:crypto";
 import { resolve, sep } from "node:path";
 import { rmSync } from "node:fs";
-import { db, closeDatabase } from "../lib/server/db";
+import { db, closeDatabase } from "../src/lib/server/db";
 import {
   requestContact,
   confirmContact,
   deliverVerification,
-} from "../lib/monitoring/contact-verification";
-import { getContact } from "../lib/monitoring/contact";
-import { serviceId } from "../lib/server/whatsapp-service";
-import { seal } from "../lib/server/crypto";
-import { targetFor } from "../lib/monitoring/engine";
+} from "../src/lib/monitoring/contact-verification";
+import { getContact } from "../src/lib/monitoring/contact";
+import { serviceId } from "../src/lib/server/whatsapp-service";
+import { seal } from "../src/lib/server/crypto";
+import { targetFor } from "../src/lib/monitoring/engine";
 import {
   monitorSchema,
   today,
   type MonitorConfig,
-} from "../lib/monitoring/schema";
+} from "../src/lib/monitoring/schema";
 
 const root = resolve("data", `verification-test-${randomUUID()}`);
 process.env.FASTBUS_DATA_DIR = root;

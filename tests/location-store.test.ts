@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { db, closeDatabase } from "../lib/server/db";
+import { db, closeDatabase } from "../src/lib/server/db";
 import {
   mappedCity,
   withLocationMappings,
-} from "../lib/server/location-mappings";
+} from "../src/lib/server/location-mappings";
 
 test("verified aliases survive reopening SQLite, isolate providers and refresh after expiry", async () => {
   const dir = mkdtempSync(join(tmpdir(), "fastbus-location-"));

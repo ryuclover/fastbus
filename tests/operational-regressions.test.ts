@@ -1,28 +1,28 @@
 import { test, after } from "node:test";
-import { runOneQuery } from "../lib/monitoring/engine";
-import { diagnosticCode } from "../lib/monitoring/diagnostics";
+import { runOneQuery } from "../src/lib/monitoring/engine";
+import { diagnosticCode } from "../src/lib/monitoring/diagnostics";
 import assert from "node:assert/strict";
 import { randomUUID, randomBytes } from "node:crypto";
 import { resolve, sep } from "node:path";
 import { rmSync } from "node:fs";
-import { db, closeDatabase } from "../lib/server/db";
-import { seal, emailIndex, verifyPassword } from "../lib/server/crypto";
+import { db, closeDatabase } from "../src/lib/server/db";
+import { seal, emailIndex, verifyPassword } from "../src/lib/server/crypto";
 import {
   drainAlerts,
   targetFor,
   type AlertPayload,
-} from "../lib/monitoring/engine";
+} from "../src/lib/monitoring/engine";
 import {
   today,
   monitorSchema,
   type MonitorConfig,
-} from "../lib/monitoring/schema";
+} from "../src/lib/monitoring/schema";
 import {
   requestRecovery,
   resetPassword,
   deliverRecovery,
-} from "../lib/monitoring/account-recovery";
-import { serviceId } from "../lib/server/whatsapp-service";
+} from "../src/lib/monitoring/account-recovery";
+import { serviceId } from "../src/lib/server/whatsapp-service";
 const root = resolve("data", `operational-test-${randomUUID()}`);
 process.env.FASTBUS_DATA_DIR = root;
 process.env.FASTBUS_DATA_KEY = randomBytes(32).toString("hex");

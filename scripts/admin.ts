@@ -3,8 +3,8 @@ config({ path: ".env.local", quiet: true });
 config({ quiet: true });
 import { randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
-import { db, closeDatabase, transaction } from "../lib/server/database";
-import { emailIndex, hashPassword, seal } from "../lib/server/crypto";
+import { db, closeDatabase, transaction } from "../src/lib/server/database";
+import { emailIndex, hashPassword, seal } from "../src/lib/server/crypto";
 async function main() {
   const email = z
     .string()
