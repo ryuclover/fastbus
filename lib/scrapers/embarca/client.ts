@@ -1,12 +1,8 @@
 import { reportedDate } from "../location";
 import { embarcaTrip, parseRows } from "../raw-contracts";
-import {
-  monitoredFetch,
-  currentMonitoringBudget,
-} from "../../monitoring/request-budget";
+import { monitoredFetch } from "../../monitoring/request-budget";
 import { diagnosticCode } from "../../monitoring/diagnostics";
 import { ResultItem, ScraperResult } from "../types";
-import { fetchWithRetry } from "../../http-client";
 
 function normalizarTexto(texto: string): string {
   return texto
@@ -22,6 +18,9 @@ function montarSlugEmbarca(cidade: string, uf: string): string {
   const ufLimpa = uf.toLowerCase().trim();
 
   // Polos metropolitanos com múltiplos terminais mapeados com sufixo -todos pela Embarca.ai
+  if (nomeLimpo === "belo-horizonte" && ufLimpa === "mg") {
+    return "belo-horizonte-todos";
+  }
   const polosComTodos = new Set(["rio-de-janeiro", "sao-paulo"]);
   if (polosComTodos.has(nomeLimpo)) {
     return `${nomeLimpo}-${ufLimpa}-todos`;
@@ -30,54 +29,36 @@ function montarSlugEmbarca(cidade: string, uf: string): string {
   return `${nomeLimpo}-${ufLimpa}`;
 }
 
-function extrairInitialTripsJson(html: string): any[] | null {
-  const keyIdx = html.indexOf("initialTrips");
-  if (keyIdx === -1) return null;
-
-  const jsonStart = html.indexOf("[", keyIdx);
-  if (jsonStart === -1 || jsonStart - keyIdx > 50) return null;
-
-  let depth = 0;
-  let inString = false;
-  let escape = false;
-  let jsonEnd = -1;
-
-  for (let i = jsonStart; i < html.length; i++) {
-    const c = html[i];
-    if (escape) {
-      escape = false;
-      continue;
-    }
-    if (c === "\\") {
-      escape = true;
-      continue;
-    }
-    if (c === '"') {
-      inString = !inString;
-      continue;
-    }
-    if (!inString) {
-      if (c === "[") depth++;
-      else if (c === "]") {
-        depth--;
-        if (depth === 0) {
-          jsonEnd = i + 1;
-          break;
-        }
-      }
-    }
+/**
+ * A API atual (/api/trips) devolve { trips: [...] } com nomes novos
+ * (seats_available, duration_minutes, gratuityTypes). Normaliza para o formato
+ * que o contrato e o parser ja conhecem, sem sobrescrever campos legados.
+ */
+export function normalizarTripEmbarca(raw: any): any {
+  if (!raw || typeof raw !== "object") return raw;
+  const t = { ...raw };
+  if (t.available_seats === undefined && t.seats_available !== undefined) {
+    t.available_seats = t.seats_available;
   }
-
-  if (jsonEnd === -1) return null;
-
-  try {
-    const rawSlice = html.slice(jsonStart, jsonEnd);
-    const cleanJson = rawSlice.replace(/\\"/g, '"').replace(/\\\\/g, "\\");
-    const parsed = JSON.parse(cleanJson);
-    return Array.isArray(parsed) ? parsed : null;
-  } catch {
-    return null;
+  if (t.gratuity_types === undefined && t.gratuityTypes !== undefined) {
+    // Entradas sinteticas (category_id "generated_gratuity") quebrariam o contrato.
+    t.gratuity_types = Array.isArray(t.gratuityTypes)
+      ? t.gratuityTypes.filter(
+          (g: any) => !g || typeof g.category_id !== "string",
+        )
+      : t.gratuityTypes;
   }
+  if (
+    t.hours === undefined &&
+    typeof t.duration_minutes === "number" &&
+    t.duration_minutes >= 0
+  ) {
+    const h = Math.floor(t.duration_minutes / 60);
+    const m = t.duration_minutes % 60;
+    t.hours = `${h}h`;
+    if (m) t.minutes = `${m}min`;
+  }
+  return t;
 }
 
 export function processarTripsEmbarca(
@@ -281,93 +262,26 @@ export async function scrapeEmbarca(
   const origemSlug = montarSlugEmbarca(origem, origemUF);
   const destinoSlug = montarSlugEmbarca(destino, destinoUF);
   const siteUrl = `https://www.embarca.ai/passagem-de-onibus/${origemSlug}/${destinoSlug}?departure_at=${dataIso}&round_trip=`;
-  const apiUrl = `https://www.embarca.ai/api/v1/trips/${origemSlug}/${destinoSlug}?departure_at=${dataIso}${idJovem ? "&gratuity=true" : ""}&web_request=true`;
+  const apiUrl = `https://www.embarca.ai/api/trips?origin=${encodeURIComponent(origemSlug)}&destination=${encodeURIComponent(destinoSlug)}&date=${encodeURIComponent(dataIso)}`;
 
   try {
-    let trips: any[] | null = null;
-    let failure: unknown;
-
-    // 1. Consulta prioritária via API oficial JSON da Embarca.ai (fornece cotas dinâmicas g.available)
-    try {
-      const apiResponse = await monitoredFetch(apiUrl, {
-        headers: {
-          "User-Agent":
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-          Accept: "application/json, text/plain, */*",
-          Referer: "https://www.embarca.ai/",
-          "Accept-Language": "pt-BR,pt;q=0.9",
-        },
-        timeoutMs: 8500,
-      });
-
-      if (apiResponse.status === 404) {
-        return {
-          disponivel: false,
-          vagasIdJovem: 0,
-          detalhes: "Rota não operada ou sem cadastro na Embarca.ai",
-          siteUrl,
-          empresa: "Embarca.ai",
-          provedor: "Embarca",
-          dataConsultada: dataIso,
-          resultados: [],
-          error: "COVERAGE_NOT_IMPLEMENTED",
-        };
-      }
-
-      if (apiResponse.ok) {
-        const json = await apiResponse.json();
-        if (Array.isArray(json)) {
-          trips = json;
-        } else throw new Error("PROVIDER_INVALID_RESPONSE");
-      } else throw new Error(`HTTP_${apiResponse.status}`);
-    } catch (error) {
-      failure = error;
-      if (currentMonitoringBudget()?.blockedUntil) throw error;
-      // Fallback para SSR se a API falhar
-    }
-
-    // 2. Fallback via SSR da página pública
-    if (trips === null) {
-      try {
-        const response = await fetchWithRetry(
-          siteUrl,
-          {
-            headers: {
-              "User-Agent":
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-              Accept:
-                "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-              "Accept-Language": "pt-BR,pt;q=0.9",
-            },
-            timeoutMs: 8000,
-          },
-          1,
-        );
-
-        if (response.status === 404) {
-          return {
-            disponivel: false,
-            vagasIdJovem: 0,
-            detalhes: "Rota não operada ou sem cadastro na Embarca.ai",
-            siteUrl,
-            empresa: "Embarca.ai",
-            provedor: "Embarca",
-            dataConsultada: dataIso,
-            resultados: [],
-            error: "COVERAGE_NOT_IMPLEMENTED",
-          };
-        }
-
-        if (response.ok) {
-          const html = await response.text();
-          trips = extrairInitialTripsJson(html);
-          if (trips === null) throw new Error("PROVIDER_INVALID_RESPONSE");
-        } else throw new Error(`HTTP_${response.status}`);
-      } catch (error) {
-        failure = error;
-      }
-    }
-    if (trips === null) throw failure || new Error("PROVIDER_INVALID_RESPONSE");
+    // API JSON publica usada pela propria pagina de busca (/api/trips).
+    // Slug desconhecido responde 200 com { trips: [] } (sem 404).
+    const apiResponse = await monitoredFetch(apiUrl, {
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        Accept: "application/json, text/plain, */*",
+        Referer: siteUrl,
+        "Accept-Language": "pt-BR,pt;q=0.9",
+      },
+      timeoutMs: 9000,
+    });
+    if (!apiResponse.ok) throw new Error(`HTTP_${apiResponse.status}`);
+    const json: any = await apiResponse.json();
+    const rawTrips: unknown = Array.isArray(json) ? json : json?.trips;
+    if (!Array.isArray(rawTrips)) throw new Error("PROVIDER_INVALID_RESPONSE");
+    const trips = rawTrips.map(normalizarTripEmbarca);
 
     const { rows, rejected } = parseRows(trips, embarcaTrip);
     const resultados = processarTripsEmbarca(

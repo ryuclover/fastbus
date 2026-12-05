@@ -11,6 +11,7 @@ import { scrapeGontijo } from "../lib/scrapers/gontijo/client";
 import { PROVIDER_CAPABILITIES } from "../types/providers";
 import { matches } from "../lib/monitoring/engine";
 import { today, type MonitorConfig } from "../lib/monitoring/schema";
+import { validateProviderResult } from "../lib/scrapers/result-contract";
 
 const config: MonitorConfig = {
   origin: "Rio de Janeiro::RJ",
@@ -60,6 +61,51 @@ test("Embarca reports invalid payloads as failures and stops on a monitored bloc
     assert.equal(empty.error, undefined);
     assert.equal(empty.resultados.length, 0);
     assert.equal(calls, 1);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+test("Embarca consumes the /api/trips shape ({ trips }, seats_available, duration_minutes)", async () => {
+  const original = globalThis.fetch;
+  let url = "";
+  try {
+    globalThis.fetch = async (input) => {
+      url = String(input);
+      return Response.json({
+        trips: [
+          {
+            id: "1",
+            price: 179.99,
+            operator_name: "Expresso do Sul",
+            seat_class: "SEMILEITO",
+            departure_at: "2030-12-01T00:05:00.000-03:00",
+            arrival_at: "2030-12-01T06:35:00.000-03:00",
+            duration_minutes: 390,
+            seats_available: 37,
+            gratuityTypes: [{ category_id: "generated_gratuity" }],
+          },
+        ],
+        nextDates: [],
+      });
+    };
+    const r = await scrapeEmbarca(
+      "Belo Horizonte",
+      "MG",
+      "Sao Paulo",
+      "SP",
+      today(),
+    );
+    assert.match(
+      url,
+      /\/api\/trips\?origin=belo-horizonte-todos&destination=sao-paulo-sp-todos&date=/,
+    );
+    assert.equal(r.error, undefined);
+    assert.equal(r.resultados.length, 1);
+    assert.equal(r.resultados[0].valorNumerico, 179.99);
+    assert.equal(r.resultados[0].poltronasLivres, 37);
+    assert.equal(r.resultados[0].duracao, "6h 30min");
+    assert.equal(r.resultados[0].horario, "00:05");
+    assert.equal(r.coverage?.partial, false);
   } finally {
     globalThis.fetch = original;
   }
@@ -160,6 +206,26 @@ test("Guanabara requires a real price and confirmed seat quota instead of guesse
     globalThis.fetch = original;
   }
 });
+test("Guanabara maps unknown-route HTTP statuses to coverage, not failure", async () => {
+  const original = globalThis.fetch;
+  try {
+    for (const status of [400, 404, 422]) {
+      globalThis.fetch = async () => new Response("{}", { status });
+      const result = await fetchGuanabaraDirect(
+        "Curitiba",
+        "PR",
+        "Florianopolis",
+        "SC",
+        today(),
+        false,
+      );
+      assert.equal(result.error, "COVERAGE_NOT_IMPLEMENTED");
+    }
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
 test("Guanabara positive fare without fee fields cannot become a free fare", async () => {
   const original = globalThis.fetch;
   globalThis.fetch = async (input) =>
@@ -363,4 +429,88 @@ test("Provider capabilities matrix correctly discriminates real adapter abilitie
   assert.equal(PROVIDER_CAPABILITIES.Gontijo.isManualGuidanceOnly, true);
   assert.equal(PROVIDER_CAPABILITIES.Gontijo.hasCommercialInventory, false);
   assert.equal(PROVIDER_CAPABILITIES.Buser.supportsIdJovemSearch, false);
+});
+
+test("Guanabara HTTP 500 'Failed to load services' is missing coverage and does not pause the source", async () => {
+  const original = globalThis.fetch;
+  try {
+    globalThis.fetch = async () =>
+      Response.json({ error: "Failed to load services" }, { status: 500 });
+    const { result, budget } = await withRequestBudget(() =>
+      fetchGuanabaraDirect(
+        "Curitiba",
+        "PR",
+        "Florianopolis",
+        "SC",
+        today(),
+        false,
+      ),
+    );
+    assert.equal(result.error, "COVERAGE_NOT_IMPLEMENTED");
+    assert.equal(budget.blockedUntil, 0);
+    // Any other 500 is still treated as a failure, not as missing coverage.
+    globalThis.fetch = async () => new Response("boom", { status: 500 });
+    const other = await withRequestBudget(() =>
+      fetchGuanabaraDirect(
+        "Curitiba",
+        "PR",
+        "Florianopolis",
+        "SC",
+        today(),
+        false,
+      ),
+    );
+    assert.equal(other.result.error, "HTTP_500");
+    assert.equal(other.budget.blockedUntil, 0);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("Guanabara totals with extra fees satisfy the offer contract (fare + fees == total)", async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = async () =>
+    Response.json({
+      trips: [
+        {
+          trip_id: 7,
+          fare: 294.77,
+          boarding_fee: 10.13,
+          total: 337.32,
+          company: "SAMPAIO",
+          class_of_service: "LEITO",
+          route_duration: "07h 25m",
+          origin: {
+            date_time: `${today()}T07:30:00-03:00`,
+            location: "RIO DE JANEIRO - RJ",
+          },
+          destination: {
+            date_time: `${today()}T14:55:00-03:00`,
+            location: "GUARULHOS - SP",
+          },
+          routes: [{ available_seats: 3 }],
+        },
+      ],
+    });
+  try {
+    const raw = await fetchGuanabaraDirect(
+      "Rio de Janeiro",
+      "RJ",
+      "Sao Paulo",
+      "SP",
+      today(),
+      false,
+    );
+    const validated = validateProviderResult(
+      raw,
+      "Guanabara",
+      today(),
+      Date.now(),
+      { origin: "Rio de Janeiro::RJ", destination: "Sao Paulo::SP" },
+    );
+    assert.equal(validated.resultados.length, 1);
+    assert.equal(validated.validation?.rejected, 0);
+  } finally {
+    globalThis.fetch = original;
+  }
 });

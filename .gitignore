@@ -25,3 +25,5 @@ RemoteAuth-*.zip
 test-results/
 .env*
 .fastbus-cloud/
+
+!.env.example

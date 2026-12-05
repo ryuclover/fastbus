@@ -193,9 +193,30 @@ test("provider resolvers do not query an unrelated suggested locality", async ()
       "RJ",
       "2026-12-01",
     );
-    assert.equal(result.error, "LOCATION_NOT_FOUND");
+    assert.equal(result.error, "COVERAGE_NOT_IMPLEMENTED");
     assert.equal(calls, 1);
   } finally {
     globalThis.fetch = original;
+  }
+});
+
+test("locality resolution accepts the Mobifacil all-terminals slug and the expanded city list stays unique", async () => {
+  assert.equal(
+    resolveExactSlug(
+      [
+        { slug: "santos-todos-sp", uf: "SP" },
+        { slug: "santos-dumont-br040", uf: "MG" },
+      ],
+      "santos-sp",
+    ),
+    "santos-todos-sp",
+  );
+  const { cidadesSugeridas, valorCidade } = await import("../lib/cidades-sugeridas");
+  const values = cidadesSugeridas.map(valorCidade);
+  assert.equal(new Set(values).size, values.length);
+  assert.ok(cidadesSugeridas.length >= 70);
+  for (const c of cidadesSugeridas) {
+    assert.equal(c.nome, c.nome.normalize("NFD").replace(/[̀-ͯ]/g, ""));
+    assert.match(c.uf, /^[A-Z]{2}$/);
   }
 });

@@ -1,1251 +1,942 @@
 "use client";
-import { BenefitTerms } from "../components/benefit-terms";
-import { TerminalFields } from "../components/terminal-fields";
-
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type FormEvent,
 } from "react";
 import {
-  Bus,
+  ArrowLeftRight,
   Bell,
-  ArrowRight,
-  ShieldCheck,
-  LogOut,
-  Plus,
-  Pause,
-  Play,
-  Trash2,
-  Clock3,
+  Bus,
+  CheckCircle2,
+  CircleSlash,
+  ExternalLink,
+  Info,
+  Loader2,
   RefreshCw,
-  ArrowUpRight,
-  Settings,
-  Radio,
-  Pencil,
+  Search,
+  ShieldAlert,
+  Ticket,
+  TriangleAlert,
+  UserRound,
 } from "lucide-react";
 import { cidadesSugeridas, valorCidade } from "@/lib/cidades-sugeridas";
-import {
-  providerIds,
-  monitorSchema,
-  today,
-  type MonitorConfig,
-} from "@/lib/monitoring/schema";
-import type { AlertPayload } from "@/lib/monitoring/engine";
-import {
-  NotificationContact,
-  type ContactStatus,
-} from "@/components/notification-contact";
-import "./fastbus.css";
-import { api } from "@/lib/api-client";
-import type { User } from "@/types/account";
+import { today } from "@/lib/monitoring/schema";
 import { supportsMonitoring } from "@/lib/monitoring/capabilities";
-import { AccountRecovery } from "@/components/account-recovery";
+import {
+  PROVIDER_CAPABILITIES,
+  providerIds,
+  type ProvedorId,
+} from "@/types/providers";
+import type { ProviderStatus } from "@/lib/monitoring/provider-health";
+import type { PublicSearchResult } from "@/lib/monitoring/public-search";
+import type { SearchTrip } from "@/types/manual-search";
+import { api } from "@/lib/api-client";
+import "./home.css";
 
-type Monitor = MonitorConfig & {
-  id: string;
-  active: boolean;
-  status: string;
-  nextAt: number;
-  checkedAt: number | null;
-  lastSuccessAt?: number | null;
-  lastError?: string | null;
-  coverageChecked?: number;
-  coverageTotal?: number;
-};
-type Alert = AlertPayload & { id: string; status: string; createdAt: number };
-const money = (value: number) =>
-  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(
-    value,
-  );
-const dateTime = (value: number) =>
-  new Date(value).toLocaleString("pt-BR", {
-    timeZone: "America/Sao_Paulo",
+type Benefit = "any" | "id50" | "id100";
+type Slot = PublicSearchResult | { error: string };
+type Progress = Record<
+  string,
+  { loading: boolean; slots: Record<string, Slot> }
+>;
+
+const dailyCloud = process.env.NEXT_PUBLIC_FASTBUS_CLOUD_MODE === "daily";
+const cityLabel = (v: string) => v.replace("::", " / ");
+const money = (n: number) =>
+  n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const addDays = (iso: string, n: number) =>
+  new Date(Date.parse(`${iso}T12:00:00Z`) + n * 86400000)
+    .toISOString()
+    .slice(0, 10);
+const dayLabel = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString("pt-BR", {
+    weekday: "short",
     day: "2-digit",
-    month: "2-digit",
+    month: "short",
+    timeZone: "UTC",
+  });
+const clock = (n: number) =>
+  new Date(n).toLocaleTimeString("pt-BR", {
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "America/Sao_Paulo",
   });
-const cityLabel = (value: string) => value.replace("::", " / ");
-const dailyCloud = process.env.NEXT_PUBLIC_FASTBUS_CLOUD_MODE === "daily";
-const emptyForm = (): MonitorConfig => ({
-  origin: "Rio de Janeiro::RJ",
-  destination: "Sao Paulo::SP",
-  startDate: today(),
-  endDate: today(),
-  maxPrice: 150,
-  intervalMinutes: dailyCloud ? 1440 : 60,
-  benefit: "any",
-  providers: ["Guanabara"],
-});
-const alertLabels: Record<string, string> = {
-  pending: "Na fila de envio",
-  sent: "Enviado no WhatsApp",
-  in_flight: "Envio em andamento",
-  uncertain: "Envio sem confirmação. Confira o WhatsApp.",
-  failed: "Falha no envio",
-  expired: "Oportunidade expirada",
-  cancelled: "Cancelado",
+const ago = (ms: number) => {
+  const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
+  if (m < 1) return "agora há pouco";
+  if (m < 60) return `há ${m} min`;
+  const h = Math.round(m / 60);
+  return h < 24 ? `há ${h} h` : `há ${Math.round(h / 24)} d`;
+};
+const isResult = (slot: Slot | undefined): slot is PublicSearchResult =>
+  !!slot && !("error" in slot);
+
+const stateText: Record<string, string> = {
+  working: "Funcionando",
+  unstable: "Instável",
+  down: "Fora do ar",
+  blocked: "Em pausa",
+  manual: "Só orientação",
+  unknown: "Sem teste recente",
+};
+const benefitLabels: Record<Benefit, string> = {
+  any: "Passagem comum",
+  id50: "ID Jovem 50%",
+  id100: "ID Jovem 100%",
 };
 
+function slotSummary(slot: Slot | undefined) {
+  if (!slot) return { tone: "idle", text: "Aguardando" };
+  if (!isResult(slot)) return { tone: "bad", text: "Falhou. Tente de novo." };
+  switch (slot.state) {
+    case "ok":
+      return {
+        tone: "ok",
+        text: `${slot.trips.length} ${slot.trips.length === 1 ? "opção" : "opções"}${slot.partial ? " (parcial)" : ""}`,
+      };
+    case "empty":
+      return { tone: "idle", text: "Sem passagens" };
+    case "unsupported":
+      return { tone: "idle", text: "Não opera esta rota" };
+    case "manual":
+      return { tone: "info", text: "Consulte no site" };
+    case "reference":
+      return {
+        tone: "info",
+        text: slot.reference
+          ? `A partir de ${money(slot.reference.lowPriceMinor / 100)}`
+          : "Referência da rota",
+      };
+    case "blocked":
+      return {
+        tone: "warn",
+        text: slot.retryAt ? `Em pausa até ${clock(slot.retryAt)}` : "Em pausa",
+      };
+    default:
+      return { tone: "bad", text: "Falhou. Tente de novo." };
+  }
+}
+
 export default function Home() {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [origin, setOrigin] = useState("Rio de Janeiro::RJ");
+  const [destination, setDestination] = useState("Sao Paulo::SP");
+  const [date, setDate] = useState("");
+  const [minDate, setMinDate] = useState("");
+  const [flex, setFlex] = useState<number | "custom">(0);
+  const [endDate, setEndDate] = useState("");
+  const [benefit, setBenefit] = useState<Benefit>("any");
+  const [chosen, setChosen] = useState<ProvedorId[]>([...providerIds]);
+  const [statuses, setStatuses] = useState<ProviderStatus[]>([]);
+  const [progress, setProgress] = useState<Progress>({});
+  const [searched, setSearched] = useState<{
+    origin: string;
+    destination: string;
+    dates: string[];
+    benefit: Benefit;
+    providers: ProvedorId[];
+  } | null>(null);
+  const [sort, setSort] = useState<"price" | "time">("price");
+  const [onlyProvider, setOnlyProvider] = useState("");
+  const [onlyDate, setOnlyDate] = useState("");
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [monitors, setMonitors] = useState<Monitor[]>([]);
-  const [alerts, setAlerts] = useState<Alert[]>([]);
-  const [wa, setWa] = useState<ContactStatus>({
-    phone: "",
-    enabled: false,
-    senderReady: false,
-    workerOnline: false,
-  });
-  const [tab, setTab] = useState<"monitors" | "alerts" | "account">("monitors");
-  const [showForm, setShowForm] = useState(false);
-  const [editing, setEditing] = useState<string | null>(null);
-  const [form, setForm] = useState<MonitorConfig>(emptyForm);
-  const owner = useRef<string | null>(null);
-  owner.current = user?.id || null;
-  const clearAccount = useCallback(() => {
-    owner.current = null;
-    setUser(null);
-    setMonitors([]);
-    setAlerts([]);
-    setWa({
-      phone: "",
-      enabled: false,
-      senderReady: false,
-      workerOnline: false,
-    });
-    setTab("monitors");
-    setShowForm(false);
-    setEditing(null);
-    setForm(emptyForm());
+  const [checking, setChecking] = useState(false);
+  const [shown, setShown] = useState(20);
+  const run = useRef(0);
+
+  useEffect(() => {
+    setMinDate(today());
+    setDate(addDays(today(), 7));
   }, []);
-  const loadDashboard = useCallback(async () => {
-    const requestedOwner = owner.current;
-    if (!requestedOwner) return;
-    const [m, a, w] = await Promise.all([
-      api<{ monitors: Monitor[] }>("/api/monitors"),
-      api<{ alerts: Alert[] }>("/api/alerts"),
-      api<ContactStatus>("/api/whatsapp"),
-    ]);
-    // Ignore an old account's polling response after logout or account switching.
-    if (owner.current !== requestedOwner) return;
-    setMonitors(m.monitors);
-    setAlerts(a.alerts);
-    setWa(w);
+  const loadStatus = useCallback(async () => {
+    try {
+      const r = await api<{ providers: ProviderStatus[] }>(
+        "/api/public/providers",
+      );
+      setStatuses(r.providers);
+    } catch {
+      /* status is informative only */
+    }
   }, []);
   useEffect(() => {
-    void api<{ user: User | null }>("/api/account/me")
-      .then((value) => {
-        setUser(value.user);
-        if (value.user?.mustChangePassword) {
-          setTab("account");
-          setNotice(
-            "Troque sua senha inicial para liberar o acesso administrativo.",
-          );
-        }
-      })
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
-  }, []);
-  useEffect(() => {
-    if (!user) return;
-    if (
-      !user.mustChangePassword &&
-      new URLSearchParams(window.location.search).has("buscar")
-    ) {
-      window.location.assign("/buscar");
+    void loadStatus();
+    const t = setInterval(() => void loadStatus(), 60000);
+    return () => clearInterval(t);
+  }, [loadStatus]);
+
+  const statusOf = (id: string) => statuses.find((s) => s.id === id);
+  const available = (id: ProvedorId) =>
+    benefit === "any" || supportsMonitoring(id, benefit);
+  const active = chosen.filter(available);
+  const busy = Object.values(progress).some((p) => p.loading);
+
+  function toggle(id: ProvedorId) {
+    setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
+  }
+  function changeBenefit(next: Benefit) {
+    setBenefit(next);
+    if (next !== "any")
+      setChosen((c) => {
+        const keep = c.filter((id) => supportsMonitoring(id, next));
+        return keep.length
+          ? keep
+          : providerIds.filter((id) => supportsMonitoring(id, next));
+      });
+  }
+  function swap() {
+    setOrigin(destination);
+    setDestination(origin);
+  }
+
+  async function ask(
+    provider: ProvedorId,
+    day: string,
+    o: string,
+    d: string,
+    b: Benefit,
+  ): Promise<Slot> {
+    try {
+      return await api<PublicSearchResult>("/api/public/search", "POST", {
+        origin: o,
+        destination: d,
+        date: day,
+        provider,
+        benefit: b,
+      });
+    } catch (e) {
+      return { error: e instanceof Error ? e.message : "Falha na consulta." };
+    }
+  }
+
+  async function search(event?: FormEvent) {
+    event?.preventDefault();
+    setError("");
+    if (origin === destination) {
+      setError("Escolha origem e destino diferentes.");
+      return;
+    }
+    if (date < today()) {
+      setError("Escolha uma data a partir de hoje.");
       return;
     }
     if (
-      !user.mustChangePassword &&
-      new URLSearchParams(window.location.search).has("criar-alerta")
+      benefit !== "any" &&
+      origin.split("::")[1] === destination.split("::")[1]
     ) {
-      try {
-        const raw = sessionStorage.getItem("fastbus-monitor-draft");
-        const parsed = raw && monitorSchema.safeParse(JSON.parse(raw));
-        if (parsed && parsed.success) {
-          setForm(parsed.data);
-          setEditing(null);
-          setShowForm(true);
-          setTab("monitors");
-          setNotice(
-            "Revise os critérios da sua busca e salve para criar o alerta.",
-          );
-          sessionStorage.removeItem("fastbus-monitor-draft");
-          window.history.replaceState(null, "", "/");
-        } else if (raw) {
-          sessionStorage.removeItem("fastbus-monitor-draft");
-          setError(
-            "Os critérios da busca expiraram. Atualize as datas para criar um alerta.",
-          );
+      setError("Para ID Jovem, selecione cidades em estados diferentes.");
+      return;
+    }
+    if (!active.length) {
+      setError("Selecione ao menos uma fonte.");
+      return;
+    }
+    if (flex === "custom") {
+      if (!endDate || endDate < date) {
+        setError("Escolha uma data final igual ou posterior à da ida.");
+        return;
+      }
+      if (endDate > addDays(date, 6)) {
+        setError("O período pode ter no máximo 7 dias.");
+        return;
+      }
+    }
+    const id = ++run.current;
+    const span =
+      flex === "custom"
+        ? Math.round(
+            (Date.parse(`${endDate}T12:00:00Z`) -
+              Date.parse(`${date}T12:00:00Z`)) /
+              86400000,
+          )
+        : flex;
+    const dates = Array.from({ length: span + 1 }, (_, i) => addDays(date, i));
+    setSearched({
+      origin,
+      destination,
+      dates,
+      benefit,
+      providers: active,
+    });
+    setOnlyDate("");
+    setOnlyProvider("");
+    setShown(20);
+    setProgress(
+      Object.fromEntries(active.map((p) => [p, { loading: true, slots: {} }])),
+    );
+    setTimeout(
+      () =>
+        document
+          .getElementById("resultados")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      50,
+    );
+    await Promise.all(
+      active.map(async (provider) => {
+        // Guidance-only sources do not depend on the date: ask once.
+        const days = PROVIDER_CAPABILITIES[provider].isManualGuidanceOnly
+          ? dates.slice(0, 1)
+          : dates;
+        for (const day of days) {
+          if (run.current !== id) return;
+          const slot = await ask(provider, day, origin, destination, benefit);
+          if (run.current !== id) return;
+          setProgress((p) => ({
+            ...p,
+            [provider]: {
+              loading: true,
+              slots: { ...p[provider]?.slots, [day]: slot },
+            },
+          }));
         }
-      } catch {
-        setError("Não foi possível recuperar os critérios da busca.");
-      }
-    }
-  }, [user]);
-  useEffect(() => {
-    if (!user) return;
-    const refresh = () => {
-      void loadDashboard().catch((e) => {
-        if (owner.current !== user.id) return;
-        if (e.status === 401) clearAccount();
-        setError(e.message);
-      });
-    };
-    refresh();
-    const timer = setInterval(refresh, 10000);
-    return () => clearInterval(timer);
-  }, [user, loadDashboard, clearAccount]);
-  async function perform(fn: () => Promise<void>) {
-    setError("");
-    setNotice("");
-    setBusy(true);
-    try {
-      await fn();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Falha na operação.");
-    } finally {
-      setBusy(false);
-    }
+        setProgress((p) => ({
+          ...p,
+          [provider]: { loading: false, slots: p[provider]?.slots || {} },
+        }));
+      }),
+    );
+    if (run.current === id) void loadStatus();
   }
-  function authenticate(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    void perform(async () => {
-      await api(`/api/account/${authMode}`, "POST", {
-        email: data.get("email"),
-        password: data.get("password"),
-        ...(authMode === "register" ? { name: data.get("name") } : {}),
-      });
-      const result = await api<{ user: User }>("/api/account/me");
-      setUser(result.user);
-      if (result.user.mustChangePassword) {
-        setTab("account");
-        setNotice(
-          "Troque sua senha inicial para liberar o acesso administrativo.",
-        );
-      }
-    });
+
+  async function verifyProviders() {
+    setChecking(true);
+    const day = addDays(today(), 7);
+    await Promise.all(
+      providerIds.map((p) =>
+        ask(p, day, "Rio de Janeiro::RJ", "Sao Paulo::SP", "any"),
+      ),
+    );
+    await loadStatus();
+    setChecking(false);
   }
-  function saveMonitor(event: FormEvent) {
-    event.preventDefault();
-    void perform(async () => {
-      await api(
-        editing ? `/api/monitors/${editing}` : "/api/monitors",
-        editing ? "PUT" : "POST",
-        form,
+
+  const trips = useMemo(() => {
+    const all: SearchTrip[] = [];
+    for (const p of Object.values(progress))
+      for (const slot of Object.values(p.slots))
+        if (isResult(slot)) all.push(...slot.trips);
+    return all
+      .filter(
+        (t) =>
+          (!onlyProvider || t.provider === onlyProvider) &&
+          (!onlyDate || t.date === onlyDate),
+      )
+      .sort((a, b) =>
+        sort === "price"
+          ? a.price - b.price
+          : `${a.date} ${a.departure}`.localeCompare(
+              `${b.date} ${b.departure}`,
+            ),
       );
-      setShowForm(false);
-      setEditing(null);
-      setForm(emptyForm());
-      await loadDashboard();
-      setNotice(
-        dailyCloud
-          ? "Monitoramento salvo. A execução diária verifica uma combinação de rota, data e fonte por vez, alternando entre as rotas salvas."
-          : "Monitoramento salvo. As consultas continuam com o worker em execução, mesmo com esta página fechada.",
-      );
-    });
-  }
-  const logout = () =>
-    perform(async () => {
-      await api("/api/account/logout", "POST");
-      clearAccount();
-    });
-  const brand = (
-    <a className="fb-brand" href="/" aria-label="FastBus início">
-      <span className="fb-brand-icon">
-        <Bus size={23} />
-      </span>
-      <span>
-        fast<span className="fb-accent">bus</span>
-        <small>SUA PRÓXIMA VIAGEM, NO RADAR.</small>
-      </span>
-    </a>
+  }, [progress, sort, onlyProvider, onlyDate]);
+  const everyTrip = useMemo(
+    () =>
+      Object.values(progress).flatMap((p) =>
+        Object.values(p.slots).flatMap((s) => (isResult(s) ? s.trips : [])),
+      ),
+    [progress],
+  );
+  const cheapest = everyTrip.length
+    ? Math.min(...everyTrip.map((t) => t.price))
+    : null;
+  const manualLinks = Object.entries(progress).flatMap(([id, p]) =>
+    Object.values(p.slots).flatMap((s) =>
+      isResult(s) &&
+      (s.state === "manual" || s.state === "blocked") &&
+      s.siteUrl
+        ? [{ id, url: s.siteUrl }]
+        : [],
+    ),
   );
 
+  const slotResults = Object.values(progress).flatMap((p) =>
+    Object.values(p.slots).filter(isResult),
+  );
+  const references = [
+    ...new Map(
+      slotResults
+        .filter((s) => s.state === "reference" && s.reference)
+        .map((s) => [s.provider, s]),
+    ).values(),
+  ];
+  const staleCount = slotResults.filter((s) => s.stale).length;
+  const oldest = slotResults.length
+    ? Math.min(...slotResults.map((s) => s.checkedAt))
+    : null;
+
+  function createAlert() {
+    if (!searched) return;
+    const providers = searched.providers.filter((p) =>
+      supportsMonitoring(p, searched.benefit),
+    );
+    const config = {
+      origin: searched.origin,
+      destination: searched.destination,
+      startDate: searched.dates[0],
+      endDate: searched.dates[searched.dates.length - 1],
+      maxPrice: cheapest ? Math.ceil(cheapest) : 150,
+      intervalMinutes: dailyCloud ? 1440 : 60,
+      benefit: searched.benefit,
+      providers: providers.length ? providers : ["Guanabara"],
+    };
+    try {
+      sessionStorage.setItem("fastbus-monitor-draft", JSON.stringify(config));
+    } catch {
+      /* the dashboard still opens */
+    }
+    window.location.assign("/painel?criar-alerta=1");
+  }
+
+  const working = statuses.filter((s) => s.state === "working").length;
+  const known = statuses.filter(
+    (s) => s.state !== "unknown" && s.state !== "manual",
+  ).length;
+
   return (
-    <div className="fb-app">
-      <header className="fb-header">
-        <div className="fb-wrap fb-header-inner">
-          {brand}
-          <div className="fb-header-right">
-            <a className="fb-text-button" href="/buscar">
-              Buscar passagens
-            </a>
-            {user?.role === "admin" && (
-              <a className="fb-text-button" href="/admin">
-                Administração
-              </a>
-            )}
-            <span className="fb-security">
-              <ShieldCheck size={15} /> Conta protegida
+    <div className="hm">
+      <header className="hm-header">
+        <div className="hm-wrap hm-header-in">
+          <a className="hm-brand" href="/" aria-label="FastBus início">
+            <span className="hm-logo">
+              <Bus size={22} />
             </span>
-            {user && (
-              <button
-                className="fb-icon-button"
-                aria-label="Sair da conta"
-                onClick={() => void logout()}
-                disabled={busy}
-              >
-                <LogOut size={19} />
-              </button>
-            )}
-          </div>
+            <span>
+              fast<b>bus</b>
+            </span>
+          </a>
+          <nav className="hm-nav" aria-label="Principal">
+            <a href="#buscar">Buscar</a>
+            <a href="#provedores">Provedores</a>
+            <a className="hm-nav-cta" href="/painel">
+              <UserRound size={16} /> Alertas e conta
+            </a>
+          </nav>
         </div>
       </header>
-      {loading ? (
-        <main className="fb-wrap fb-loading" role="status">
-          Carregando sua conta…
-        </main>
-      ) : !user ? (
-        <main className="fb-wrap fb-auth-layout">
-          <section className="fb-pitch">
-            <span className="fb-eyebrow">
-              <span className="fb-dot" /> SUA VIAGEM COMEÇA COM UM AVISO
-            </span>
+
+      <main>
+        <section className="hm-hero" id="buscar">
+          <div className="hm-wrap">
+            <p className="hm-eyebrow">Compare várias empresas de uma vez</p>
             <h1>
-              Você escolhe
-              <br />o destino.
-              <br />
-              <span>
-                A gente fica
-                <br />
-                de olho.
-              </span>
+              Passagem de ônibus pelo <em>melhor preço</em>, sem criar conta.
             </h1>
-            <p>
-              Conte para onde quer ir e quanto quer pagar. O FastBus acompanha
-              as passagens com calma e avisa no seu WhatsApp quando encontrar
-              uma oportunidade.
+            <p className="hm-lead">
+              Escolha a rota e a data. O FastBus consulta as fontes ao vivo e
+              mostra tudo em uma lista só. Para ser avisado quando o preço cair,
+              crie um alerta depois.
             </p>
-            <div className="fb-steps">
-              <span>
-                <span>01</span> Salve sua rota
-              </span>
-              <ArrowRight size={16} />
-              <span>
-                <span>02</span> Informe seu WhatsApp
-              </span>
-              <ArrowRight size={16} />
-              <span>
-                <span>03</span> Receba o aviso
-              </span>
-            </div>
-            <a
-              className="fb-primary"
-              style={{ marginBottom: 26 }}
-              href="/buscar"
-            >
-              Buscar passagens agora <ArrowRight size={16} />
-            </a>
-            <div className="fb-benefit">
-              <Bell size={19} />
-              <div>
-                <strong>Menos buscas. Mais possibilidades.</strong>
-                <p>Alertas de preço e ID Jovem, com os seus critérios.</p>
-              </div>
-            </div>
-          </section>
-          <section className="fb-panel fb-auth">
-            <div className="fb-mini-icon">
-              <ShieldCheck size={23} />
-            </div>
-            <h2>
-              {authMode === "login"
-                ? "Seu próximo destino está aqui."
-                : "Comece a acompanhar sua viagem."}
-            </h2>
-            <p className="fb-muted">
-              {authMode === "login"
-                ? "Entre para cuidar dos seus monitoramentos."
-                : "Salvamos somente o necessário para sua conta e seus alertas."}
-            </p>
-            <div className="fb-auth-tabs">
-              <button
-                className={authMode === "login" ? "selected" : ""}
-                onClick={() => {
-                  setAuthMode("login");
-                  setError("");
-                }}
-              >
-                Entrar
-              </button>
-              <button
-                className={authMode === "register" ? "selected" : ""}
-                onClick={() => {
-                  setAuthMode("register");
-                  setError("");
-                }}
-              >
-                Criar conta
-              </button>
-            </div>
-            {notice && (
-              <p className="fb-message success" role="status">
-                {notice}
-              </p>
-            )}
-            <form onSubmit={authenticate}>
-              {authMode === "register" && (
-                <label>
-                  Como podemos te chamar?
+
+            <form className="hm-card" onSubmit={search}>
+              <div className={`hm-grid ${flex === "custom" ? "custom" : ""}`}>
+                <label className="hm-field">
+                  <span>Origem</span>
+                  <select
+                    value={origin}
+                    onChange={(e) => setOrigin(e.target.value)}
+                  >
+                    {cidadesSugeridas.map((c) => (
+                      <option key={valorCidade(c)} value={valorCidade(c)}>
+                        {cityLabel(valorCidade(c))}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  className="hm-swap"
+                  onClick={swap}
+                  aria-label="Inverter origem e destino"
+                >
+                  <ArrowLeftRight size={18} />
+                </button>
+                <label className="hm-field">
+                  <span>Destino</span>
+                  <select
+                    value={destination}
+                    onChange={(e) => setDestination(e.target.value)}
+                  >
+                    {cidadesSugeridas.map((c) => (
+                      <option key={valorCidade(c)} value={valorCidade(c)}>
+                        {cityLabel(valorCidade(c))}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="hm-field">
+                  <span>Data da ida</span>
                   <input
-                    name="name"
-                    autoComplete="name"
-                    minLength={2}
-                    maxLength={80}
+                    type="date"
+                    min={minDate || undefined}
+                    value={date}
+                    onChange={(e) => {
+                      setDate(e.target.value);
+                      if (endDate && endDate < e.target.value)
+                        setEndDate(e.target.value);
+                    }}
                     required
-                    placeholder="Seu nome"
                   />
                 </label>
-              )}
-              <label>
-                E-mail
-                <input
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  maxLength={254}
-                  placeholder="voce@exemplo.com"
-                />
-              </label>
-              <label>
-                Senha
-                <input
-                  name="password"
-                  type="password"
-                  autoComplete={
-                    authMode === "register"
-                      ? "new-password"
-                      : "current-password"
-                  }
-                  minLength={12}
-                  maxLength={128}
-                  required
-                  placeholder="Pelo menos 12 caracteres"
-                />
-              </label>
-              {error && (
-                <p className="fb-message error" role="alert">
-                  {error}
+                <label className="hm-field">
+                  <span>Flexibilidade</span>
+                  <select
+                    value={flex}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      if (value === "custom") {
+                        setFlex("custom");
+                        setEndDate((d) => d || addDays(date, 1));
+                      } else setFlex(Number(value));
+                    }}
+                  >
+                    <option value={0}>Só neste dia</option>
+                    <option value={1}>Este dia e o seguinte</option>
+                    <option value={2}>Este dia e +2 dias</option>
+                    <option value={3}>Este dia e +3 dias</option>
+                    <option value="custom">Escolher data final…</option>
+                  </select>
+                </label>
+                {flex === "custom" && (
+                  <label className="hm-field">
+                    <span>Até (máx. 7 dias)</span>
+                    <input
+                      type="date"
+                      min={date || minDate || undefined}
+                      max={date ? addDays(date, 6) : undefined}
+                      value={endDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                      required
+                    />
+                  </label>
+                )}
+              </div>
+
+              <div className="hm-row">
+                <div
+                  className="hm-seg"
+                  role="radiogroup"
+                  aria-label="Tipo de passagem"
+                >
+                  {(Object.keys(benefitLabels) as Benefit[]).map((b) => (
+                    <button
+                      type="button"
+                      key={b}
+                      role="radio"
+                      aria-checked={benefit === b}
+                      className={benefit === b ? "on" : ""}
+                      onClick={() => changeBenefit(b)}
+                    >
+                      {benefitLabels[b]}
+                    </button>
+                  ))}
+                </div>
+                <button className="hm-go" type="submit" disabled={busy}>
+                  {busy ? (
+                    <Loader2 size={18} className="hm-spin" />
+                  ) : (
+                    <Search size={18} />
+                  )}
+                  {busy ? "Buscando…" : "Buscar passagens"}
+                </button>
+              </div>
+
+              <fieldset className="hm-sources">
+                <legend>Fontes consultadas</legend>
+                <div className="hm-chips">
+                  {providerIds.map((id) => {
+                    const st = statusOf(id);
+                    const ok = available(id);
+                    const on = chosen.includes(id) && ok;
+                    return (
+                      <button
+                        type="button"
+                        key={id}
+                        disabled={!ok}
+                        aria-pressed={on}
+                        className={`hm-chip ${on ? "on" : ""}`}
+                        onClick={() => toggle(id)}
+                        title={
+                          ok
+                            ? `${PROVIDER_CAPABILITIES[id].name}: ${st ? stateText[st.state] : "carregando"}`
+                            : "Esta fonte não confirma ID Jovem automaticamente."
+                        }
+                      >
+                        <i className={`hm-dot ${st?.state || "unknown"}`} />
+                        {PROVIDER_CAPABILITIES[id].name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+              {benefit !== "any" && (
+                <p className="hm-note">
+                  <Info size={15} /> ID Jovem depende das vagas da cota. Só
+                  mostramos ofertas em que a fonte confirma benefício, vagas e
+                  preço. Confira as regras na emissão.
                 </p>
               )}
-              <button className="fb-primary" disabled={busy}>
-                {busy
-                  ? "Aguarde…"
-                  : authMode === "login"
-                    ? "Entrar no FastBus"
-                    : "Criar minha conta"}
-                <ArrowRight size={18} />
-              </button>
+              {error && (
+                <p className="hm-error" role="alert">
+                  <TriangleAlert size={16} /> {error}
+                </p>
+              )}
             </form>
-            <p className="fb-fine">
-              <ShieldCheck size={14} /> Você não precisa informar CPF,
-              documentos ou dados bancários.
-            </p>
-            <AccountRecovery />
-          </section>
-        </main>
-      ) : (
-        <main className="fb-wrap fb-dashboard">
-          <section className="fb-welcome">
-            <div>
-              <span className="fb-eyebrow">SEU PAINEL DE VIAGENS</span>
-              <h1>
-                Olá, {user.name.split(" ")[0]}. <span>Para onde vamos?</span>
-              </h1>
-              <p className="fb-muted">
-                Sua próxima oportunidade pode aparecer enquanto você faz outras
-                coisas.
-              </p>
-            </div>
-            <button
-              className="fb-primary"
-              onClick={() => {
-                setTab("monitors");
-                setEditing(null);
-                setForm(emptyForm());
-                setShowForm(true);
-              }}
-            >
-              <Plus size={18} /> Novo monitoramento
-            </button>
-          </section>
-          {error && (
-            <p className="fb-message error" role="alert">
-              {error}
-            </p>
-          )}
-          {notice && (
-            <p className="fb-message success" role="status">
-              {notice}
-            </p>
-          )}
-          <section className="fb-stats">
-            <div>
-              <span className="fb-mini-icon">
-                <Radio size={20} />
-              </span>
-              <span>
-                <strong>{monitors.filter((m) => m.active).length}</strong>
-                <small>Rotas no radar</small>
-              </span>
-            </div>
-            <div>
-              <span className="fb-mini-icon">
-                <Bell size={20} />
-              </span>
-              <span>
-                <strong>{alerts.length}</strong>
-                <small>Oportunidades recentes</small>
-              </span>
-            </div>
-            <div>
-              <span
-                className={`fb-mini-icon ${wa.workerOnline ? "" : "muted"}`}
-              >
-                <Clock3 size={20} />
-              </span>
-              <span>
-                <strong className="fb-stat-word">
-                  {wa.workerOnline
-                    ? "Em execução"
-                    : dailyCloud
-                      ? "Diário"
-                      : "Offline"}
-                </strong>
-                <small>Processo de monitoramento</small>
-              </span>
-            </div>
-          </section>
-          {dailyCloud && (
-            <div className="fb-message" role="status">
-              Plano gratuito: uma execução diária, com uma combinação de rota,
-              data e fonte por vez. As rotas se alternam entre execuções. Avisos
-              são enviados após a consulta, se o WhatsApp estiver pareado. O
-              serviço pausa ao atingir as cotas gratuitas.
-            </div>
-          )}
-          {!dailyCloud && !wa.workerOnline && (
-            <div className="fb-message warning" role="status">
-              O processo de monitoramento está desligado. Suas rotas estão
-              salvas; novas consultas e envios começam quando o worker for
-              iniciado.
-            </div>
-          )}
-          <div className="fb-content">
-            <section className="fb-main-column">
-              <nav className="fb-tabs" aria-label="Seções do painel">
-                <button
-                  className={tab === "monitors" ? "selected" : ""}
-                  onClick={() => setTab("monitors")}
-                >
-                  <Radio size={16} /> Monitoramentos
-                </button>
-                <button
-                  className={tab === "alerts" ? "selected" : ""}
-                  onClick={() => setTab("alerts")}
-                >
-                  <Bell size={16} /> Alertas
-                </button>
-                <button
-                  className={tab === "account" ? "selected" : ""}
-                  onClick={() => setTab("account")}
-                >
-                  <Settings size={16} /> Conta
-                </button>
-              </nav>
-              {tab === "monitors" && (
-                <>
-                  {showForm && (
-                    <section className="fb-panel fb-create">
-                      <div className="fb-section-head">
-                        <h2>
-                          {editing
-                            ? "Editar monitoramento"
-                            : "Coloque uma rota no radar"}
-                        </h2>
-                        <button
-                          className="fb-text-button"
-                          onClick={() => {
-                            setShowForm(false);
-                            setEditing(null);
-                          }}
-                        >
-                          Cancelar
-                        </button>
-                      </div>
-                      <p className="fb-muted">
-                        Uma fonte e uma data por consulta. As combinações são
-                        consultadas em rodízio.
-                      </p>
-                      <form onSubmit={saveMonitor}>
-                        <div className="fb-form-grid">
-                          <label>
-                            Origem
-                            <select
-                              value={form.origin}
-                              onChange={(e) =>
-                                setForm({
-                                  ...form,
-                                  origin: e.target.value,
-                                  originTerminal: undefined,
-                                })
-                              }
-                            >
-                              {cidadesSugeridas.map((city) => (
-                                <option
-                                  key={valorCidade(city)}
-                                  value={valorCidade(city)}
-                                >
-                                  {city.nome} / {city.uf}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-                          <label>
-                            Destino
-                            <select
-                              value={form.destination}
-                              onChange={(e) =>
-                                setForm({
-                                  ...form,
-                                  destination: e.target.value,
-                                  destinationTerminal: undefined,
-                                })
-                              }
-                            >
-                              {cidadesSugeridas.map((city) => (
-                                <option
-                                  key={valorCidade(city)}
-                                  value={valorCidade(city)}
-                                >
-                                  {city.nome} / {city.uf}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-                          {form.benefit !== "any" && <BenefitTerms />}
-                          <TerminalFields form={form} onChange={setForm} />
-                          <label className="fb-full">
-                            Período de busca
-                            <select
-                              value={form.rollingWindow ? "rolling" : "fixed"}
-                              onChange={(event) =>
-                                setForm({
-                                  ...form,
-                                  rollingWindow:
-                                    event.target.value === "rolling"
-                                      ? 14
-                                      : undefined,
-                                  startDate: today(),
-                                  endDate:
-                                    event.target.value === "rolling"
-                                      ? new Date(
-                                          Date.parse(today()) + 13 * 86400000,
-                                        )
-                                          .toISOString()
-                                          .slice(0, 10)
-                                      : today(),
-                                })
-                              }
-                            >
-                              <option value="fixed">
-                                Datas específicas (até 7 dias)
-                              </option>
-                              <option value="rolling">
-                                Sempre os próximos 14 dias
-                              </option>
-                            </select>
-                          </label>
-                          {form.rollingWindow ? (
-                            <p className="fb-fine fb-full">
-                              A janela avança automaticamente todos os dias.
-                              Continua procurando até você pausar ou excluir. A
-                              frequência de consulta permanece a do plano.
-                            </p>
-                          ) : (
-                            <>
-                              <label>
-                                De
-                                <input
-                                  type="date"
-                                  required
-                                  min={today()}
-                                  value={form.startDate}
-                                  onChange={(e) =>
-                                    setForm({
-                                      ...form,
-                                      startDate: e.target.value,
-                                    })
-                                  }
-                                />
-                              </label>
-                              <label>
-                                Até
-                                <input
-                                  type="date"
-                                  required
-                                  min={form.startDate}
-                                  value={form.endDate}
-                                  onChange={(e) =>
-                                    setForm({
-                                      ...form,
-                                      endDate: e.target.value,
-                                    })
-                                  }
-                                />
-                              </label>
-                            </>
-                          )}
-                          <label>
-                            Preço máximo (R$) · total informado ou cotação se o
-                            total estiver pendente
-                            <input
-                              type="number"
-                              min="0"
-                              max="10000"
-                              step="0.01"
-                              required
-                              value={form.maxPrice}
-                              onChange={(e) =>
-                                setForm({
-                                  ...form,
-                                  maxPrice: Number(e.target.value),
-                                })
-                              }
-                            />
-                            {form.providers.includes("ClickBus") &&
-                              form.benefit !== "any" && (
-                                <small>
-                                  No ClickBus, o limite considera a tarifa do
-                                  benefício. Taxas e valor final são confirmados
-                                  na emissão.
-                                </small>
-                              )}
-                          </label>
-                          <label>
-                            Intervalo entre consultas
-                            <select
-                              value={form.intervalMinutes}
-                              onChange={(e) =>
-                                setForm({
-                                  ...form,
-                                  intervalMinutes: Number(e.target.value),
-                                })
-                              }
-                            >
-                              {!dailyCloud && (
-                                <>
-                                  <option value={30}>30 minutos</option>
-                                  <option value={60}>1 hora</option>
-                                  <option value={180}>3 horas</option>
-                                  <option value={360}>6 horas</option>
-                                  <option value={720}>12 horas</option>
-                                </>
-                              )}
-                              <option value={1440}>24 horas</option>
-                            </select>
-                          </label>
-                          <label className="fb-full">
-                            Benefício
-                            <select
-                              value={form.benefit}
-                              onChange={(e) => {
-                                const benefit = e.target
-                                  .value as MonitorConfig["benefit"];
-                                setForm({
-                                  ...form,
-                                  benefit,
-                                  providers: form.providers.filter((p) =>
-                                    supportsMonitoring(p, benefit),
-                                  ),
-                                });
-                              }}
-                            >
-                              <option value="any">
-                                Qualquer passagem no meu preço
-                              </option>
-                              <option value="id50">
-                                ID Jovem: 50% ou 100%
-                              </option>
-                              <option value="id100">
-                                Somente ID Jovem 100%
-                              </option>
-                            </select>
-                          </label>
-                        </div>
-                        <fieldset>
-                          <legend>Fontes para acompanhar</legend>
-                          <div className="fb-providers">
-                            {providerIds.map((provider) => (
-                              <label key={provider} className="fb-checkbox">
-                                <input
-                                  type="checkbox"
-                                  disabled={
-                                    !supportsMonitoring(provider, form.benefit)
-                                  }
-                                  checked={form.providers.includes(provider)}
-                                  onChange={(e) =>
-                                    setForm({
-                                      ...form,
-                                      providers: e.target.checked
-                                        ? [...form.providers, provider]
-                                        : form.providers.filter(
-                                            (p) => p !== provider,
-                                          ),
-                                    })
-                                  }
-                                />
-                                {provider === "AguiaBranca"
-                                  ? "Águia Branca"
-                                  : provider}
-                                {provider === "Gontijo" && (
-                                  <span title="Disponibilidade automática ainda não confirmada">
-                                    *
-                                  </span>
-                                )}
-                              </label>
-                            ))}
-                          </div>
-                          <p className="fb-fine">
-                            Datas fixas de até 7 dias ou janela móvel de 14
-                            dias. Fontes desabilitadas não confirmam este
-                            benefício automaticamente. Fontes podem ficar
-                            indisponíveis; nenhuma frequência garante acesso.
-                          </p>
-                        </fieldset>
-                        <button
-                          className="fb-primary"
-                          disabled={busy || form.providers.length === 0}
-                        >
-                          <Radio size={17} />
-                          {busy ? "Salvando…" : "Salvar monitoramento"}
-                        </button>
-                      </form>
-                    </section>
-                  )}
-                  <div className="fb-section-head">
-                    <h2>
-                      Suas rotas{" "}
-                      <span className="fb-count">{monitors.length}</span>
-                    </h2>
-                    <button
-                      className="fb-text-button"
-                      disabled={busy}
-                      onClick={() => void perform(loadDashboard)}
+          </div>
+        </section>
+
+        {searched && (
+          <section className="hm-results" id="resultados" aria-live="polite">
+            <div className="hm-wrap">
+              <div className="hm-results-head">
+                <div>
+                  <h2>
+                    {cityLabel(searched.origin)} →{" "}
+                    {cityLabel(searched.destination)}
+                  </h2>
+                  <p>
+                    {searched.dates.length === 1
+                      ? dayLabel(searched.dates[0])
+                      : `${dayLabel(searched.dates[0])} a ${dayLabel(searched.dates[searched.dates.length - 1])}`}{" "}
+                    · {benefitLabels[searched.benefit]}
+                    {oldest && !busy ? ` · consultado ${ago(oldest)}` : ""}
+                  </p>
+                </div>
+                {cheapest !== null && (
+                  <div className="hm-best">
+                    <span>Menor preço</span>
+                    <strong>{money(cheapest)}</strong>
+                  </div>
+                )}
+              </div>
+
+              <ul className="hm-runs">
+                {searched.providers.map((p) => {
+                  const entry = progress[p];
+                  const slots = Object.values(entry?.slots || {});
+                  const finished = !entry?.loading;
+                  const trouble = slots.find(
+                    (s) =>
+                      !isResult(s) ||
+                      s.state === "failed" ||
+                      s.state === "blocked",
+                  );
+                  const best =
+                    slots.find(isResult) &&
+                    slots
+                      .filter(isResult)
+                      .sort((a, b) => b.trips.length - a.trips.length)[0];
+                  const summary =
+                    entry?.loading && !slots.length
+                      ? { tone: "load", text: "Consultando…" }
+                      : slotSummary(
+                          slots.filter(isResult).find((s) => s.trips.length) ||
+                            trouble ||
+                            best ||
+                            slots[0],
+                        );
+                  const total = slots
+                    .filter(isResult)
+                    .reduce((n, s) => n + s.trips.length, 0);
+                  return (
+                    <li key={p} className={`hm-run ${summary.tone}`}>
+                      <span className="hm-run-ic">
+                        {entry?.loading ? (
+                          <Loader2 size={16} className="hm-spin" />
+                        ) : summary.tone === "ok" ? (
+                          <CheckCircle2 size={16} />
+                        ) : summary.tone === "bad" ||
+                          summary.tone === "warn" ? (
+                          <ShieldAlert size={16} />
+                        ) : (
+                          <CircleSlash size={16} />
+                        )}
+                      </span>
+                      <span>
+                        <b>{PROVIDER_CAPABILITIES[p].name}</b>
+                        <small>
+                          {finished && total
+                            ? `${total} ${total === 1 ? "opção" : "opções"}`
+                            : summary.text}
+                        </small>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {references.map((r) => (
+                <p className="hm-note hm-ref" key={r.provider}>
+                  <Info size={15} />
+                  <span>
+                    <b>{PROVIDER_CAPABILITIES[r.provider].name}</b> não permite
+                    consulta automática de horários. Menor preço listado para a
+                    rota: <b>{money(r.reference!.lowPriceMinor / 100)}</b>
+                    {r.reference!.offers
+                      ? ` · ${r.reference!.offers} ofertas`
+                      : ""}
+                    {r.reference!.duration
+                      ? ` · duração média ${r.reference!.duration}`
+                      : ""}
+                    . Veja datas e horários{" "}
+                    <a
+                      href={r.reference!.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
                     >
-                      <RefreshCw size={14} /> Atualizar
-                    </button>
-                  </div>
-                  {monitors.length === 0 ? (
-                    <section className="fb-panel fb-empty">
-                      <div className="fb-mini-icon">
-                        <Bus size={30} />
-                      </div>
-                      <h3>Uma viagem começa com uma ideia.</h3>
-                      <p>
-                        Salve uma rota e deixe as próximas consultas com o
-                        FastBus.
-                      </p>
+                      no site
+                    </a>
+                    .
+                  </span>
+                </p>
+              ))}
+              {staleCount > 0 && (
+                <p className="hm-note">
+                  <TriangleAlert size={15} />
+                  <span>
+                    {staleCount === 1
+                      ? "Uma consulta"
+                      : `${staleCount} consultas`}{" "}
+                    não respondeu agora; mostramos a última resposta válida.
+                    Confira o preço na fonte.
+                  </span>
+                </p>
+              )}
+
+              {manualLinks.length > 0 && (
+                <p className="hm-note">
+                  <Info size={15} />
+                  <span>
+                    Estas fontes não entregam preços ao FastBus agora. Consulte
+                    direto:{" "}
+                    {manualLinks.map((l, i) => (
+                      <span key={l.id}>
+                        {i > 0 ? ", " : ""}
+                        <a
+                          href={l.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {PROVIDER_CAPABILITIES[l.id as ProvedorId].name}
+                        </a>
+                      </span>
+                    ))}
+                    .
+                  </span>
+                </p>
+              )}
+
+              {everyTrip.length > 0 && (
+                <div className="hm-toolbar">
+                  <div
+                    className="hm-seg small"
+                    role="radiogroup"
+                    aria-label="Ordenar"
+                  >
+                    {(
+                      [
+                        ["price", "Menor preço"],
+                        ["time", "Horário"],
+                      ] as const
+                    ).map(([k, label]) => (
                       <button
-                        className="fb-secondary"
-                        onClick={() => setShowForm(true)}
+                        type="button"
+                        key={k}
+                        role="radio"
+                        aria-checked={sort === k}
+                        className={sort === k ? "on" : ""}
+                        onClick={() => setSort(k)}
                       >
-                        <Plus size={16} /> Criar primeiro monitoramento
+                        {label}
                       </button>
-                    </section>
-                  ) : (
-                    monitors.map((monitor) => (
-                      <article className="fb-panel fb-route" key={monitor.id}>
-                        <div className="fb-section-head">
-                          <span
-                            className={`fb-badge ${monitor.active ? "active" : ""}`}
-                          >
-                            <span className="fb-dot" />
-                            {monitor.active ? "No radar" : "Pausado"}
-                          </span>
-                          <div className="fb-actions">
-                            <button
-                              className="fb-icon-button"
-                              aria-label="Editar rota"
-                              onClick={() => {
-                                const {
-                                  origin,
-                                  destination,
-                                  startDate,
-                                  endDate,
-                                  rollingWindow,
-                                  maxPrice,
-                                  intervalMinutes,
-                                  benefit,
-                                  providers,
-                                } = monitor;
-                                setForm({
-                                  originTerminal: monitor.originTerminal,
-                                  destinationTerminal:
-                                    monitor.destinationTerminal,
-                                  origin,
-                                  destination,
-                                  startDate,
-                                  endDate,
-                                  rollingWindow,
-                                  maxPrice,
-                                  intervalMinutes,
-                                  benefit,
-                                  providers: providers.filter((p) =>
-                                    supportsMonitoring(p, benefit),
-                                  ),
-                                });
-                                setEditing(monitor.id);
-                                setShowForm(true);
-                              }}
-                            >
-                              <Pencil size={16} />
-                            </button>
-                            <button
-                              className="fb-icon-button"
-                              disabled={busy}
-                              aria-label={
-                                monitor.active ? "Pausar rota" : "Retomar rota"
-                              }
-                              onClick={() =>
-                                void perform(async () => {
-                                  await api(
-                                    `/api/monitors/${monitor.id}`,
-                                    "PATCH",
-                                    { active: !monitor.active },
-                                  );
-                                  await loadDashboard();
-                                })
-                              }
-                            >
-                              {monitor.active ? (
-                                <Pause size={16} />
-                              ) : (
-                                <Play size={16} />
-                              )}
-                            </button>
-                            <button
-                              className="fb-icon-button danger"
-                              disabled={busy}
-                              aria-label="Excluir rota"
-                              onClick={() => {
-                                if (
-                                  window.confirm(
-                                    "Excluir este monitoramento e seu histórico de alertas?",
-                                  )
-                                )
-                                  void perform(async () => {
-                                    await api(
-                                      `/api/monitors/${monitor.id}`,
-                                      "DELETE",
-                                    );
-                                    await loadDashboard();
-                                  });
-                              }}
-                            >
-                              <Trash2 size={16} />
-                            </button>
-                          </div>
-                        </div>
-                        <div className="fb-route-cities">
-                          <strong>{cityLabel(monitor.origin)}</strong>
-                          <ArrowRight size={21} />
-                          <strong>{cityLabel(monitor.destination)}</strong>
-                        </div>
-                        <div className="fb-route-info">
-                          <span>
-                            {monitor.rollingWindow ? (
-                              "Sempre os próximos 14 dias · sem data final"
-                            ) : (
-                              <>
-                                {monitor.startDate
-                                  .split("-")
-                                  .reverse()
-                                  .join("/")}{" "}
-                                —{" "}
-                                {monitor.endDate.split("-").reverse().join("/")}
-                              </>
-                            )}
-                          </span>
-                          <span>
-                            Até <b>{money(monitor.maxPrice)}</b>
-                          </span>
-                          {monitor.benefit !== "any" && (
-                            <span className="fb-accent">
-                              ID Jovem{" "}
-                              {monitor.benefit === "id100"
-                                ? "100%"
-                                : "50% / 100%"}
-                            </span>
-                          )}
-                        </div>
-                        <div className="fb-source-list">
-                          {monitor.providers.map((p) => (
-                            <span key={p}>{p}</span>
-                          ))}
-                        </div>
-                        <p className="fb-route-status">
-                          <Clock3 size={14} />
-                          {monitor.status}
-                        </p>
-                        <p className="fb-fine">
-                          {monitor.checkedAt
-                            ? `Última tentativa: ${dateTime(monitor.checkedAt)}. `
-                            : ""}
-                          {monitor.active
-                            ? `Próxima tentativa a partir de ${dateTime(monitor.nextAt)} · intervalo de ${monitor.intervalMinutes} min entre combinações.`
-                            : "Consultas e envios desta rota estão pausados."}
-                        </p>
-                        <p className="fb-fine">
-                          {monitor.lastSuccessAt
-                            ? `Última consulta concluída: ${dateTime(monitor.lastSuccessAt)}.`
-                            : "Ainda não há uma consulta concluída confirmada."}
-                          {monitor.lastError
-                            ? ` Diagnóstico: ${monitor.lastError}.`
-                            : ""}
-                        </p>
-                        <p className="fb-fine">
-                          Cobertura nas últimas 24 horas:{" "}
-                          {monitor.coverageChecked || 0} de{" "}
-                          {monitor.coverageTotal || 0} combinações de fonte e
-                          data da janela atual.
-                        </p>
-                      </article>
-                    ))
-                  )}
-                </>
-              )}
-              {tab === "alerts" && (
-                <>
-                  <div className="fb-section-head">
-                    <h2>Oportunidades encontradas</h2>
+                    ))}
                   </div>
-                  <p className="fb-muted">
-                    Últimos 50 alertas. A disponibilidade pode mudar após a
-                    consulta.
-                  </p>
-                  {alerts.length === 0 ? (
-                    <section className="fb-panel fb-empty">
-                      <Bell size={30} />
-                      <h3>Nenhum aviso por enquanto.</h3>
-                      <p>
-                        Quando uma passagem atender aos seus critérios, ela
-                        aparece aqui.
-                      </p>
-                    </section>
-                  ) : (
-                    alerts.map((alert) => (
-                      <article key={alert.id} className="fb-panel fb-alert">
-                        <div className="fb-section-head">
-                          <span className="fb-badge">
-                            {alertLabels[alert.status] || alert.status}
-                          </span>
-                          <strong className="fb-price">
-                            {alert.provider === "ClickBus" &&
-                            alert.benefit.startsWith("id_jovem_")
-                              ? "Tarifa "
-                              : ""}
-                            {money(alert.price)}
-                          </strong>
-                        </div>
-                        <h3>
-                          {cityLabel(alert.origin)} <ArrowRight size={16} />{" "}
-                          {cityLabel(alert.destination)}
-                        </h3>
-                        <p>
-                          {alert.date.split("-").reverse().join("/")} às{" "}
-                          {alert.departure} · {alert.company}
-                        </p>
-                        {alert.provider === "ClickBus" &&
-                          alert.benefit.startsWith("id_jovem_") && (
-                            <p className="fb-fine">
-                              Taxas e valor final a confirmar no ClickBus.
-                            </p>
-                          )}
-                        <p className="fb-fine">
-                          {alert.provider} · Consultado em{" "}
-                          {dateTime(alert.observedAt)}
-                          {alert.benefit !== "nenhuma"
-                            ? ` · ${alert.benefit === "id_jovem_100" ? "ID Jovem 100%" : "ID Jovem 50%"}`
-                            : ""}
-                        </p>
-                        <div className="fb-actions">
-                          <a
-                            className="fb-text-button"
-                            href={alert.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            Conferir na fonte <ArrowUpRight size={15} />
-                          </a>
-                          {alert.status === "failed" && (
-                            <button
-                              className="fb-text-button"
-                              disabled={busy}
-                              onClick={() =>
-                                void perform(async () => {
-                                  await api("/api/alerts", "POST", {
-                                    id: alert.id,
-                                  });
-                                  await loadDashboard();
-                                })
-                              }
-                            >
-                              Tentar envio novamente
-                            </button>
-                          )}
-                        </div>
-                      </article>
-                    ))
+                  <select
+                    aria-label="Filtrar por fonte"
+                    value={onlyProvider}
+                    onChange={(e) => setOnlyProvider(e.target.value)}
+                  >
+                    <option value="">Todas as fontes</option>
+                    {[...new Set(everyTrip.map((t) => t.provider))].map((p) => (
+                      <option key={p} value={p}>
+                        {PROVIDER_CAPABILITIES[p].name}
+                      </option>
+                    ))}
+                  </select>
+                  {searched.dates.length > 1 && (
+                    <select
+                      aria-label="Filtrar por dia"
+                      value={onlyDate}
+                      onChange={(e) => setOnlyDate(e.target.value)}
+                    >
+                      <option value="">Todos os dias</option>
+                      {searched.dates.map((d) => (
+                        <option key={d} value={d}>
+                          {dayLabel(d)}
+                        </option>
+                      ))}
+                    </select>
                   )}
-                </>
+                  <span className="hm-count">
+                    {trips.length} {trips.length === 1 ? "viagem" : "viagens"}
+                  </span>
+                </div>
               )}
-              {tab === "account" && (
-                <section className="fb-panel fb-account">
-                  <h2>Sua conta, seus dados.</h2>
-                  <p className="fb-muted">
-                    {user.name} · {user.email}
+
+              <ul className="hm-trips">
+                {trips.slice(0, shown).map((t) => (
+                  <li key={t.id} className="hm-trip">
+                    <div className="hm-when">
+                      <strong>{t.departure || "--:--"}</strong>
+                      <span>{t.arrival ? `→ ${t.arrival}` : ""}</span>
+                      {searched.dates.length > 1 && (
+                        <small>{dayLabel(t.date)}</small>
+                      )}
+                    </div>
+                    <div className="hm-what">
+                      <b>{t.company}</b>
+                      <span>
+                        {[t.cabin, t.duration].filter(Boolean).join(" · ") ||
+                          "Serviço não informado"}
+                      </span>
+                      <span className="hm-tags">
+                        <em>{PROVIDER_CAPABILITIES[t.provider].name}</em>
+                        {t.benefit !== "nenhuma" && (
+                          <em className="gift">
+                            <Ticket size={12} />{" "}
+                            {t.benefit === "id_jovem_100"
+                              ? "ID Jovem 100%"
+                              : "ID Jovem 50%"}
+                            {t.seats ? ` · ${t.seats} vagas` : ""}
+                          </em>
+                        )}
+                      </span>
+                    </div>
+                    <div className="hm-buy">
+                      <strong>{money(t.price)}</strong>
+                      <a href={t.url} target="_blank" rel="noopener noreferrer">
+                        Ver na fonte <ExternalLink size={14} />
+                      </a>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              {trips.length > shown && (
+                <button
+                  type="button"
+                  className="hm-more"
+                  onClick={() => setShown((n) => n + 20)}
+                >
+                  Mostrar mais {Math.min(20, trips.length - shown)} de{" "}
+                  {trips.length - shown} restantes
+                </button>
+              )}
+
+              {!busy && everyTrip.length === 0 && (
+                <div className="hm-empty">
+                  <CircleSlash size={26} />
+                  <h3>Nenhuma passagem encontrada agora</h3>
+                  <p>
+                    Tente outra data ou marque mais fontes. Você também pode
+                    criar um alerta para ser avisado quando aparecer.
                   </p>
-                  <div className="fb-privacy">
-                    <ShieldCheck size={22} />
+                </div>
+              )}
+
+              {!busy && (
+                <div className="hm-alert">
+                  <Bell size={22} />
+                  <div>
+                    <b>Quer ser avisado quando o preço cair?</b>
                     <p>
-                      Guardamos seu nome, e-mail, critérios de viagem e
-                      histórico de alertas. Não solicitamos documentos ou dados
-                      de pagamento. O número de contato permite enviar avisos ao
-                      número escolhido por você.
+                      Salve esta busca como alerta. Você recebe no WhatsApp e
+                      não precisa ficar procurando. Pede conta só neste passo.
                     </p>
                   </div>
-                  <h3>Alterar senha</h3>
-                  <p className="fb-fine">
-                    A alteração encerra todas as sessões. Você precisará entrar
-                    novamente.
-                  </p>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const data = new FormData(e.currentTarget);
-                      void perform(async () => {
-                        await api("/api/account/password", "POST", {
-                          password: data.get("password"),
-                          newPassword: data.get("newPassword"),
-                        });
-                        clearAccount();
-                        setNotice("Senha alterada. Entre novamente.");
-                      });
-                    }}
-                  >
-                    <label>
-                      Senha atual
-                      <input
-                        name="password"
-                        type="password"
-                        autoComplete="current-password"
-                        maxLength={128}
-                        required
-                      />
-                    </label>
-                    <label>
-                      Nova senha
-                      <input
-                        name="newPassword"
-                        type="password"
-                        autoComplete="new-password"
-                        minLength={12}
-                        maxLength={128}
-                        required
-                      />
-                    </label>
-                    <button className="fb-secondary" disabled={busy}>
-                      Atualizar senha
-                    </button>
-                  </form>
-                  <hr />
-                  <h3>Excluir minha conta</h3>
-                  <p className="fb-muted">
-                    Remove seus dados, número de contato, monitoramentos e
-                    alertas. A conexão central do FastBus continua atendendo as
-                    outras contas.
-                  </p>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const data = new FormData(e.currentTarget);
-                      void perform(async () => {
-                        await api("/api/account/delete", "POST", {
-                          password: data.get("password"),
-                        });
-                        clearAccount();
-                        setNotice("Conta excluída.");
-                      });
-                    }}
-                  >
-                    <label>
-                      Confirme sua senha
-                      <input
-                        name="password"
-                        type="password"
-                        autoComplete="current-password"
-                        maxLength={128}
-                        required
-                      />
-                    </label>
-                    <label className="fb-checkbox">
-                      <input type="checkbox" required />
-                      Entendo que a exclusão é permanente.
-                    </label>
-                    <button
-                      className="fb-secondary fb-danger-button"
-                      disabled={busy}
-                    >
-                      Excluir conta e dados
-                    </button>
-                  </form>
-                </section>
+                  <button type="button" onClick={createAlert}>
+                    Criar alerta
+                  </button>
+                </div>
               )}
-            </section>
-            <aside className="fb-sidebar">
-              <NotificationContact
-                key={user.id}
-                contact={wa}
-                onSaved={loadDashboard}
-              />
-              <section className="fb-how">
-                <ShieldCheck size={18} />
-                <h3>No seu tempo. Com cuidado.</h3>
+              <p className="hm-fine">
+                Preços e vagas vêm das próprias fontes e podem mudar. Confirme
+                taxas e valor final no site de emissão.
+              </p>
+            </div>
+          </section>
+        )}
+
+        <section className="hm-status" id="provedores">
+          <div className="hm-wrap">
+            <div className="hm-status-head">
+              <div>
+                <h2>Quais fontes estão funcionando</h2>
                 <p>
-                  Consultas espaçadas e pausas quando uma fonte falha. Sem
-                  mensagens quando não há uma nova oportunidade.
+                  {known
+                    ? `${working} de ${known} fontes verificadas respondem direito agora.`
+                    : "Ainda não há verificação recente. Use o botão para testar."}{" "}
+                  O estado vem das consultas reais das últimas 24 horas.
                 </p>
-                <a
-                  href="https://github.com/ryuclover/Fast-Travel"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Sobre o projeto <ArrowUpRight size={13} />
-                </a>
-              </section>
-            </aside>
+              </div>
+              <button
+                type="button"
+                className="hm-ghost"
+                onClick={() => void verifyProviders()}
+                disabled={checking}
+              >
+                <RefreshCw size={16} className={checking ? "hm-spin" : ""} />
+                {checking ? "Testando…" : "Testar agora"}
+              </button>
+            </div>
+            <ul className="hm-providers">
+              {(statuses.length
+                ? statuses
+                : providerIds.map((id) => ({
+                    id,
+                    name: PROVIDER_CAPABILITIES[id].name,
+                    state: "unknown" as const,
+                    label: "Carregando",
+                    description: PROVIDER_CAPABILITIES[id].description,
+                    lastOkAt: null,
+                    lastFailAt: null,
+                    blockedUntil: null,
+                    okCount: 0,
+                    failCount: 0,
+                  }))
+              ).map((s) => (
+                <li key={s.id} className={`hm-prov ${s.state}`}>
+                  <div className="hm-prov-top">
+                    <b>{s.name}</b>
+                    <span className={`hm-badge ${s.state}`}>
+                      <i className={`hm-dot ${s.state}`} />
+                      {stateText[s.state]}
+                    </span>
+                  </div>
+                  <p>{s.description}</p>
+                  <small>
+                    {s.state === "blocked" && s.blockedUntil
+                      ? `Em pausa até ${clock(s.blockedUntil)} para não sobrecarregar a fonte.`
+                      : s.lastOkAt
+                        ? `Última resposta válida ${ago(s.lastOkAt)}.`
+                        : s.lastFailAt
+                          ? `Última falha ${ago(s.lastFailAt)}.`
+                          : s.state === "manual"
+                            ? "Abre o site oficial já com a rota."
+                            : "Sem consulta nas últimas 24 h."}
+                  </small>
+                </li>
+              ))}
+            </ul>
           </div>
-        </main>
-      )}
-      <footer className="fb-wrap fb-footer">
-        <span>
-          fastbus{" "}
-          <span className="fb-muted">/ De olho na sua próxima viagem.</span>
-        </span>
-        <span>Feito para acompanhar, sem pressa.</span>
+        </section>
+      </main>
+      <footer className="hm-footer">
+        <div className="hm-wrap">
+          FastBus compara ofertas públicas e não vende passagens. A compra é
+          feita no site de cada empresa.
+        </div>
       </footer>
     </div>
   );

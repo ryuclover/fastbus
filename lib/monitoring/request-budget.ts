@@ -99,8 +99,13 @@ export function checkMonitoringResponse(
   status: number,
   retry: string | null,
   budget = budgets.getStore(),
-  metadata: { challenge?: string | null; serverDate?: string | null } = {},
+  metadata: {
+    challenge?: string | null;
+    serverDate?: string | null;
+    passthrough?: number[];
+  } = {},
 ) {
+  if (metadata.passthrough?.includes(status)) return;
   if (
     !budget ||
     (!(
@@ -117,10 +122,13 @@ export function checkMonitoringResponse(
 /** Every HTTP request made by a provider during monitoring passes through this queue. */
 export async function monitoredFetch(
   input: string | URL | Request,
-  options: RequestInit & { timeoutMs?: number } = {},
+  options: RequestInit & {
+    timeoutMs?: number;
+    passthroughStatuses?: number[];
+  } = {},
 ) {
   const budget = budgets.getStore();
-  const { timeoutMs, ...requestOptions } = options;
+  const { timeoutMs, passthroughStatuses, ...requestOptions } = options;
   const perform = (target = input, targetOptions = requestOptions) => {
     const signals = [
       targetOptions.signal,
@@ -151,6 +159,7 @@ export async function monitoredFetch(
           {
             challenge: response.headers.get("cf-mitigated"),
             serverDate: response.headers.get("date"),
+            passthrough: passthroughStatuses,
           },
         );
         if (await challengeResponse(response, budget.signal)) {

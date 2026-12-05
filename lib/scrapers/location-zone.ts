@@ -30,6 +30,9 @@ export function originZone(city: string | null) {
   const [name, uf] = city.split(/::| - /);
   if (uf === "AM" && name === "Manaus") return "America/Manaus";
   if (uf === "PE" && name === "Recife") return "America/Recife";
-  if (uf === "PA" && /^bel[eé]m$/i.test(name)) return "America/Belem";
+  if (uf === "PA" && /^(bel[eé]m|marab[aá])$/i.test(name))
+    return "America/Belem";
+  if (uf === "PE" && /^(petrolina|caruaru)$/i.test(name))
+    return "America/Recife";
   return zones[uf] ?? null;
 }

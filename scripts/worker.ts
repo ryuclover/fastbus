@@ -6,6 +6,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { db } from "../lib/server/database";
 import { seal } from "../lib/server/crypto";
 import { runOneQuery, drainAlerts } from "../lib/monitoring/engine";
+import { drainEmailAlerts } from "../lib/monitoring/email";
 import { queryProvider } from "../lib/monitoring/query-provider";
 import { claimWorker, releaseWorker } from "../lib/monitoring/lease";
 import {
@@ -64,6 +65,7 @@ async function main() {
           send: sendDiagnosticMessage,
         });
         await drainAlerts(sendAlert);
+        await drainEmailAlerts();
         await runOneQuery(queryProvider);
         await db()
           .prepare("DELETE FROM limits WHERE reset_at<?")

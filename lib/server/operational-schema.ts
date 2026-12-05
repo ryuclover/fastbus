@@ -29,4 +29,23 @@ CREATE INDEX IF NOT EXISTS query_runs_monitor ON query_runs(monitor_id,started_a
 CREATE TABLE IF NOT EXISTS password_recovery (
  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,id TEXT NOT NULL,phone TEXT NOT NULL,
  code_hash TEXT,code TEXT,status TEXT NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,expires_at INTEGER NOT NULL
-);`;
+);
+CREATE TABLE IF NOT EXISTS public_cache (
+ key TEXT PRIMARY KEY,payload TEXT NOT NULL,expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS public_cache_expiry ON public_cache(expires_at);
+CREATE TABLE IF NOT EXISTS provider_health (
+ id TEXT PRIMARY KEY,last_ok_at INTEGER,last_fail_at INTEGER,last_code TEXT,
+ blocked_until INTEGER NOT NULL DEFAULT 0,ok_count INTEGER NOT NULL DEFAULT 0,
+ fail_count INTEGER NOT NULL DEFAULT 0,window_start INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS email_contacts (
+ user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,email_hash TEXT NOT NULL,
+ code_hash TEXT,attempts INTEGER NOT NULL DEFAULT 0,expires_at INTEGER NOT NULL DEFAULT 0,
+ verified INTEGER NOT NULL DEFAULT 0,enabled INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS email_deliveries (
+ alert_id TEXT PRIMARY KEY REFERENCES alerts(id) ON DELETE CASCADE,user_id TEXT NOT NULL,
+ status TEXT NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,next_at INTEGER NOT NULL,sent_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS email_deliveries_pending ON email_deliveries(status,next_at);`;
