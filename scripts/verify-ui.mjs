@@ -226,9 +226,10 @@ if (process.env.FASTBUS_UI_ADMIN_ONLY === "true") {
 }
 try {
   await mkdir("docs/screenshots", { recursive: true });
-  await page.goto(process.env.FASTBUS_TEST_URL || "http://127.0.0.1:3000", {
-    waitUntil: "networkidle",
-  });
+  await page.goto(
+    (process.env.FASTBUS_TEST_URL || "http://127.0.0.1:3000") + "/painel",
+    { waitUntil: "networkidle" },
+  );
   await page.getByRole("button", { name: "Entrar no FastBus" }).waitFor();
   await page.screenshot({
     path: "docs/screenshots/fastbus-home.png",

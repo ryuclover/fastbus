@@ -1,0 +1,10 @@
+name: Ideia ou melhoria
+description: Sugestão de funcionalidade
+labels: [melhoria]
+body:
+  - type: textarea
+    id: ideia
+    attributes:
+      label: O que você gostaria de ver
+    validations:
+      required: true

@@ -69,8 +69,8 @@ export async function scrapeGontijo(
     disponivel: false,
     vagasIdJovem: 0,
     detalhes: idJovem
-      ? "A Gontijo atua nos estados informados. Consulte o portal oficial JVVN ou guichê para verificar se há linha direta operada e vagas ID Jovem."
-      : "A Gontijo atua nos estados informados. Consulte disponibilidade de horários e tarifas diretamente no portal oficial.",
+      ? "Consulta automática indisponível: a busca da Gontijo exige verificação interativa (Cloudflare Turnstile). Abra o portal oficial JVVN (origem, destino e data já preenchidos) ou o guichê para confirmar linha direta e vagas ID Jovem."
+      : "Consulta automática indisponível: a busca da Gontijo exige verificação interativa (Cloudflare Turnstile). Consulte horários e tarifas diretamente no portal oficial.",
     siteUrl,
     empresa: "Gontijo",
     provedor: "Gontijo",

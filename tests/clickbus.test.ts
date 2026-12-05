@@ -320,3 +320,28 @@ test("ClickBus unexpected payload is an error, while a confirmed empty trip arra
     globalThis.fetch = original;
   }
 });
+
+test("ClickBus route page yields a reference price without inventing trips", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { parseRouteReference } =
+    await import("../lib/scrapers/clickbus/route-reference");
+  const html = readFileSync(
+    "tests/fixtures/clickbus-route-product.html",
+    "utf8",
+  );
+  const reference = parseRouteReference(
+    html,
+    "https://www.clickbus.com.br/onibus/a/b",
+  );
+  assert.ok(reference);
+  assert.ok(reference.lowPriceMinor > 0 && reference.lowPriceMinor < 1_000_000);
+  assert.ok(reference.duration);
+  assert.equal(parseRouteReference("<html></html>", "https://x"), null);
+  assert.equal(
+    parseRouteReference(
+      '<script type="application/ld+json">{"@type":"Product","offers":{"lowPrice":"-3","priceCurrency":"BRL"}}</script>',
+      "https://x",
+    ),
+    null,
+  );
+});

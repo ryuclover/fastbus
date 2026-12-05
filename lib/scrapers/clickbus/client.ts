@@ -429,8 +429,25 @@ export class ClickBusSession {
     dataIso: string,
     idJovem = false,
   ): Promise<ScraperResult> {
-    const fromSlug = await resolverSlugClickBus(origem, origemUF);
-    const toSlug = await resolverSlugClickBus(destino, destinoUF);
+    let fromSlug: string, toSlug: string;
+    try {
+      fromSlug = await resolverSlugClickBus(origem, origemUF);
+      toSlug = await resolverSlugClickBus(destino, destinoUF);
+    } catch (err: any) {
+      // A city ClickBus does not list is a route it does not operate.
+      if (err?.message !== "LOCATION_NOT_FOUND") throw err;
+      return {
+        error: "COVERAGE_NOT_IMPLEMENTED",
+        disponivel: false,
+        vagasIdJovem: 0,
+        detalhes: "Cidade ou rota não atendida pela ClickBus.",
+        siteUrl: "https://www.clickbus.com.br/",
+        empresa: "ClickBus",
+        provedor: "ClickBus",
+        dataConsultada: dataIso,
+        resultados: [],
+      };
+    }
     const siteUrl = `https://www.clickbus.com.br/onibus/${fromSlug}/${toSlug}?departureDate=${dataIso}${idJovem ? "&gratuity=true" : ""}`;
 
     const relativeUrl = `/web/api/v6/trips?from=${fromSlug}&to=${toSlug}&departureDate=${dataIso}&clientId=2`;
@@ -531,7 +548,9 @@ export class ClickBusSession {
         disponivel: false,
         vagasIdJovem: 0,
         detalhes:
-          "Não foi possível confirmar disponibilidade; a consulta falhou. Acesse o portal oficial da ClickBus para disponibilidade nesta rota.",
+          err?.message === "PROVIDER_BLOCKED"
+            ? "A ClickBus recusou a consulta automática (HTTP 403, assinatura da busca rejeitada) e o FastBus não insiste. Abra o link oficial da ClickBus para ver horários e preços desta rota."
+            : "Não foi possível confirmar disponibilidade; a consulta falhou. Acesse o portal oficial da ClickBus para disponibilidade nesta rota.",
         siteUrl,
         empresa: "ClickBus",
         provedor: "ClickBus",

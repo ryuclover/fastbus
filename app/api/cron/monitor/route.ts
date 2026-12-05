@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { runCloudJob } from "@/lib/server/cloud-jobs";
 import { json } from "@/lib/server/http";
+import { drainEmailAlerts } from "@/lib/monitoring/email";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -16,7 +17,10 @@ export async function GET(request: Request) {
   )
     return json({ error: "Não autorizado." }, 401);
   try {
-    return json(await runCloudJob("monitor"));
+    const result = await runCloudJob("monitor");
+    // E-mail needs no browser, so it goes out straight from this function.
+    const emails = await drainEmailAlerts().catch(() => 0);
+    return json({ ...result, emails });
   } catch {
     return json(
       {

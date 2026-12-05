@@ -8,6 +8,25 @@ import {
   remainingMonitoringRequests,
 } from "../../monitoring/request-budget";
 
+/** 400/404/422 mean the origin/destination pair is unknown to Guanabara (not a block). */
+function isUnservedRouteStatus(status: number) {
+  return [400, 404, 422].includes(status);
+}
+/**
+ * Guanabara answers HTTP 500 {"error":"Failed to load services"} for a city pair it
+ * does not serve. That is missing coverage, not a block, so it must not pause the source.
+ */
+async function failureCode(resp: Response) {
+  if (isUnservedRouteStatus(resp.status)) return "COVERAGE_NOT_IMPLEMENTED";
+  if (resp.status === 500) {
+    const body = await resp.text().catch(() => "");
+    if (/Failed to load services/i.test(body))
+      return "COVERAGE_NOT_IMPLEMENTED";
+  }
+  return `HTTP_${resp.status}`;
+}
+const passthroughStatuses = [500];
+
 const seatCursors = new Map<string, number>();
 
 function formatarSlugGuanabara(cidade: string): string {
@@ -41,6 +60,23 @@ function departureInstant(raw: string | null | undefined) {
   if (!raw || !offsetTimestamp.safeParse(raw).success) return undefined;
   const milliseconds = Date.parse(raw);
   return Number.isFinite(milliseconds) ? milliseconds : undefined;
+}
+/**
+ * Everything charged on top of the fare (boarding fee, insurance, service fees).
+ * Guanabara's `total` includes more than `boarding_fee`, so deriving fees from
+ * the total keeps fare + fees == total, which the offer contract requires.
+ */
+function feesFor(t: {
+  fare?: number | null;
+  total?: number | null;
+  boarding_fee?: number | null;
+}) {
+  const fare = t.fare == null ? undefined : brlCents(t.fare);
+  const total = t.total == null ? undefined : brlCents(t.total);
+  if (fare != null && total != null && total >= fare) return total - fare;
+  return t.boarding_fee == null
+    ? undefined
+    : (brlCents(t.boarding_fee) ?? undefined);
 }
 const tripSchema = z.object({
   trip_id: z.number().int().positive().nullish(),
@@ -154,16 +190,11 @@ export async function fetchGuanabaraDirect(
         `https://viajeguanabara.com.br/api/search/services/?departure_date=${data}&destination=${encodeURIComponent(
           destinoApi,
         )}&origin=${encodeURIComponent(origemApi)}&passengers=13:1`,
-        { headers, timeoutMs: 6000 },
+        { headers, timeoutMs: 6000, passthroughStatuses },
         1,
       );
 
-      if (!resp.ok)
-        throw new Error(
-          resp.status === 404
-            ? "COVERAGE_NOT_IMPLEMENTED"
-            : `HTTP_${resp.status}`,
-        );
+      if (!resp.ok) throw new Error(await failureCode(resp));
 
       if (resp && resp.ok) {
         try {
@@ -356,10 +387,7 @@ export async function fetchGuanabaraDirect(
               },
               fareMinor:
                 t.fare == null ? undefined : (brlCents(t.fare) ?? undefined),
-              feesMinor:
-                t.boarding_fee == null
-                  ? undefined
-                  : (brlCents(t.boarding_fee) ?? undefined),
+              feesMinor: feesFor(t),
               totalMinor:
                 t.total == null ? undefined : (brlCents(t.total) ?? undefined),
               departureAt: departureInstant(t.origin?.date_time),
@@ -379,16 +407,11 @@ export async function fetchGuanabaraDirect(
         `https://viajeguanabara.com.br/api/search/services/?departure_date=${data}&destination=${encodeURIComponent(
           destinoApi,
         )}&origin=${encodeURIComponent(origemApi)}&passengers=1`,
-        { headers, timeoutMs: 5000 },
+        { headers, timeoutMs: 5000, passthroughStatuses },
         1,
       );
 
-      if (!resp.ok)
-        throw new Error(
-          resp.status === 404
-            ? "COVERAGE_NOT_IMPLEMENTED"
-            : `HTTP_${resp.status}`,
-        );
+      if (!resp.ok) throw new Error(await failureCode(resp));
 
       if (resp && resp.ok) {
         const parsed = parseTrips(await resp.json());
@@ -458,10 +481,7 @@ export async function fetchGuanabaraDirect(
             },
             fareMinor:
               t.fare == null ? undefined : (brlCents(t.fare) ?? undefined),
-            feesMinor:
-              t.boarding_fee == null
-                ? undefined
-                : (brlCents(t.boarding_fee) ?? undefined),
+            feesMinor: feesFor(t),
             totalMinor:
               t.total == null ? undefined : (brlCents(t.total) ?? undefined),
             departureAt: departureInstant(t.origin?.date_time),
