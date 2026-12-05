@@ -5,16 +5,13 @@ import {
   blockMonitoringRequests,
 } from "../../monitoring/request-budget";
 import { ResultItem, ScraperResult } from "../types";
-import { createHash, randomUUID } from "node:crypto";
-import { mappedCity } from "../../server/location-mappings";
-import { canonicalCity, cityMatches, resolveExactSlug } from "../location";
+import { canonicalCity, cityMatches } from "../location";
 import {
   parseClickBusTripPage,
   isClickBusChallengeHtml,
   type ClickBusQuotas,
 } from "./benefits";
 
-const CLICKBUS_SECRET = "2a8e4222-9c42-342e-efa5-9132c8ode00e";
 const DEFAULT_USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 
@@ -45,49 +42,13 @@ const METROPOLITAN_SLUGS: Record<string, string> = {
   "teresina-pi": "teresina-pi-todos",
 };
 
-function gerarSecureToken(
-  relativeUrl: string,
-  userAgent = DEFAULT_USER_AGENT,
-): string {
-  const payload = {
-    "fp-cb": "",
-    "user-agent": userAgent,
-  };
-  const obj = {
-    s: CLICKBUS_SECRET,
-    u: relativeUrl,
-    e: payload,
-  };
-  return createHash("sha1").update(JSON.stringify(obj)).digest("hex");
-}
-
+/** Slug da cidade na ClickBus, montado localmente (sem consultar a API deles). */
 export async function resolverSlugClickBus(
   cidade: string,
   uf: string,
 ): Promise<string> {
-  const { key: baseKey, nome } = canonicalCity(cidade, uf);
-  if (METROPOLITAN_SLUGS[baseKey]) {
-    return METROPOLITAN_SLUGS[baseKey];
-  }
-  return mappedCity("ClickBus", baseKey, async () => {
-    const relativeUrl = `/web/api/v4/places?name=${encodeURIComponent(nome)}&clientId=2`;
-    const token = gerarSecureToken(relativeUrl);
-    const response = await monitoredFetch(
-      `https://bff.clickbus.com${relativeUrl}`,
-      {
-        headers: {
-          "user-agent": DEFAULT_USER_AGENT,
-          "st-cb-px": token,
-          accept: "application/json",
-          referer: "https://www.clickbus.com.br/",
-        },
-        timeoutMs: 3500,
-      },
-    );
-
-    if (!response.ok) throw new Error("CLICKBUS_HTTP_" + response.status);
-    return resolveExactSlug(await response.json(), baseKey);
-  });
+  const { key } = canonicalCity(cidade, uf);
+  return METROPOLITAN_SLUGS[key] ?? key;
 }
 
 export function clickBusTripUrl(tripId: string, benefit = true) {
@@ -418,7 +379,7 @@ export async function converterTripsClickBus(
 
 export class ClickBusSession {
   async init() {
-    // Modo HTTP nativo com assinatura de Secure Token — sem necessidade de navegador
+    // Sem navegador e sem consulta à API da ClickBus: apenas orientação com link oficial.
   }
 
   async buscarData(
@@ -429,135 +390,25 @@ export class ClickBusSession {
     dataIso: string,
     idJovem = false,
   ): Promise<ScraperResult> {
-    let fromSlug: string, toSlug: string;
-    try {
-      fromSlug = await resolverSlugClickBus(origem, origemUF);
-      toSlug = await resolverSlugClickBus(destino, destinoUF);
-    } catch (err: any) {
-      // A city ClickBus does not list is a route it does not operate.
-      if (err?.message !== "LOCATION_NOT_FOUND") throw err;
-      return {
-        error: "COVERAGE_NOT_IMPLEMENTED",
-        disponivel: false,
-        vagasIdJovem: 0,
-        detalhes: "Cidade ou rota não atendida pela ClickBus.",
-        siteUrl: "https://www.clickbus.com.br/",
-        empresa: "ClickBus",
-        provedor: "ClickBus",
-        dataConsultada: dataIso,
-        resultados: [],
-      };
-    }
+    const [fromSlug, toSlug] = await Promise.all([
+      resolverSlugClickBus(origem, origemUF),
+      resolverSlugClickBus(destino, destinoUF),
+    ]);
     const siteUrl = `https://www.clickbus.com.br/onibus/${fromSlug}/${toSlug}?departureDate=${dataIso}${idJovem ? "&gratuity=true" : ""}`;
-
-    const relativeUrl = `/web/api/v6/trips?from=${fromSlug}&to=${toSlug}&departureDate=${dataIso}&clientId=2`;
-    const fullUrl = `https://bff.clickbus.com${relativeUrl}`;
-
-    try {
-      const token = gerarSecureToken(relativeUrl);
-      const response = await monitoredFetch(fullUrl, {
-        headers: {
-          "user-agent": DEFAULT_USER_AGENT,
-          "st-cb-px": token,
-          accept: "application/json, text/plain, */*",
-          referer: "https://www.clickbus.com.br/",
-          "cb-front-version": "0.15.108",
-          "content-type": "application/json",
-          "x-transaction-id": `SEARCH-MFE-${randomUUID()}`,
-          "x-customer-session-id": `Web-${randomUUID()}`,
-        },
-        timeoutMs: 6000,
-      });
-
-      if (!response.ok) {
-        console.warn(
-          `[ClickBus] Resposta HTTP ${response.status} para ${relativeUrl}`,
-        );
-        return {
-          error: `CLICKBUS_HTTP_${response.status}`,
-          disponivel: false,
-          vagasIdJovem: 0,
-          detalhes:
-            "Consulte o portal oficial da ClickBus para disponibilidade nesta rota.",
-          siteUrl,
-          empresa: "ClickBus",
-          provedor: "ClickBus",
-          dataConsultada: dataIso,
-          resultados: [],
-        };
-      }
-
-      const json = await response.json();
-      if (!json || !Array.isArray(json.trips))
-        throw new Error("CLICKBUS_INVALID_RESPONSE");
-      const trips = json.trips;
-
-      if (trips.length > 0) {
-        const converted = await converterTripsClickBus(
-          trips,
-          origem,
-          origemUF,
-          destino,
-          destinoUF,
-          dataIso,
-          siteUrl,
-          idJovem,
-        );
-
-        const { resultados, unconfirmed, partial } = converted;
-        return {
-          coverage: converted.coverage,
-          error:
-            !resultados.length && (unconfirmed || partial)
-              ? "ID_JOVEM_UNCONFIRMED"
-              : undefined,
-          disponivel: resultados.length > 0,
-          vagasIdJovem: resultados.reduce(
-            (total, item) => total + (item.vagasIdJovem || 0),
-            0,
-          ),
-          detalhes: `${resultados.length} oferta(s) confirmada(s) na ClickBus para ${dataIso}${unconfirmed || partial ? "; verificação parcial das cotas, demais viagens aguardam consulta futura" : ""}`,
-          siteUrl,
-          empresa: "ClickBus",
-          provedor: "ClickBus",
-          dataConsultada: dataIso,
-          resultados,
-        };
-      }
-
-      return {
-        disponivel: false,
-        vagasIdJovem: 0,
-        detalhes: "Nenhuma viagem disponível na ClickBus para esta data.",
-        siteUrl,
-        empresa: "ClickBus",
-        provedor: "ClickBus",
-        dataConsultada: dataIso,
-        resultados: [],
-      };
-    } catch (err: any) {
-      console.warn(
-        `[ClickBus] Erro ao consultar ${relativeUrl}:`,
-        err?.message || err,
-      );
-      return {
-        error:
-          err?.message === "PROVIDER_BLOCKED"
-            ? "PROVIDER_BLOCKED"
-            : "CLICKBUS_QUERY_FAILED",
-        disponivel: false,
-        vagasIdJovem: 0,
-        detalhes:
-          err?.message === "PROVIDER_BLOCKED"
-            ? "A ClickBus recusou a consulta automática (HTTP 403, assinatura da busca rejeitada) e o FastBus não insiste. Abra o link oficial da ClickBus para ver horários e preços desta rota."
-            : "Não foi possível confirmar disponibilidade; a consulta falhou. Acesse o portal oficial da ClickBus para disponibilidade nesta rota.",
-        siteUrl,
-        empresa: "ClickBus",
-        provedor: "ClickBus",
-        dataConsultada: dataIso,
-        resultados: [],
-      };
-    }
+    // A ClickBus não oferece API pública de horários e protege a busca contra automação, então o
+    // FastBus não consulta as viagens: só orienta e abre a página oficial da rota.
+    return {
+      outcome: "manual",
+      disponivel: false,
+      vagasIdJovem: 0,
+      detalhes:
+        "A ClickBus não permite consulta automática de horários. Abra o link oficial para ver datas, horários e preços desta rota.",
+      siteUrl,
+      empresa: "ClickBus",
+      provedor: "ClickBus",
+      dataConsultada: dataIso,
+      resultados: [],
+    };
   }
 
   async close() {

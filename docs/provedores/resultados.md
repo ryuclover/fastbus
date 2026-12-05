@@ -9,7 +9,7 @@
 | Águia Branca | Funciona (37 a 47 viagens em Rio→SP, <1 s) | HTML com `dataLayer` (`parser.ts`) | Viagens esgotadas são ocultadas. Mudança de layout vira `PROVIDER_INVALID_RESPONSE`. ID Jovem só orientativo. |
 | Guanabara | Funciona para viagens diretas (conexões são contadas como cobertura parcial) | API REST `/api/search/services/` | `total` inclui taxas além do embarque, então as taxas são derivadas como `total - tarifa`. HTTP 500 "Failed to load services" significa rota não atendida, não bloqueio. ID Jovem raramente tem vaga. |
 | Mobifácil | Funciona, mas o Cloudflare responde 429 com desafio após poucas consultas seguidas | HTML com parser `lsServicos` | Slugs de SP (`sao-paulo-todos-sp`) e BH (`belo-horizonte-todos-mg`) corrigidos. Entra em pausa quando limita. |
-| ClickBus | **Bloqueada**: HTTP 403 `ST: Forbidden request` | Exigiria o header assinado `st-cb-px` (o site mudou o esquema) | O `robots.txt` proíbe as URLs de busca com data. A tela mostra o menor preço da rota lido da página pública. Não há tentativa de contornar a assinatura. |
+| ClickBus | **Só orientação** | A busca de horários é protegida contra automação; o FastBus não a consulta nem imita a proteção | O `robots.txt` proíbe as URLs de busca com data. A tela mostra o menor preço da rota lido da página pública e o link oficial. |
 | Gontijo | Só orientação | Link parametrizado do portal JVVN | A busca está atrás do Cloudflare Turnstile. |
 
 ---

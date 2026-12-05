@@ -237,7 +237,9 @@ async function refresh(
     if (
       input.provider === "ClickBus" &&
       input.benefit === "any" &&
-      (result.state === "blocked" || result.state === "failed")
+      (result.state === "blocked" ||
+        result.state === "failed" ||
+        result.state === "manual")
     ) {
       const reference = await clickBusReference(input);
       if (reference)

@@ -32,7 +32,7 @@ Estado em 05/12/2026. Ele muda com o tempo; o painel da página mostra o estado 
 | Águia Branca | Funciona (ID Jovem só orientativo) |
 | Guanabara | Funciona para viagens diretas; ID Jovem quando há vaga |
 | Mobifácil | Funciona, mas o Cloudflare limita o volume e a fonte entra em pausa |
-| ClickBus | Bloqueia buscas automáticas; mostramos o menor preço listado para a rota |
+| ClickBus | Só orientação: não consultamos horários; mostramos o menor preço listado para a rota e o link oficial |
 | Gontijo | Só orientação (busca protegida por CAPTCHA); abre o portal com a rota |
 
 Detalhes e histórico em [docs/provedores/](docs/provedores/resultados.md). Ideias de integrações legítimas (afiliados, APIs de parceiros, dados abertos) em [docs/provedores/ideias-de-integracao.md](docs/provedores/ideias-de-integracao.md).

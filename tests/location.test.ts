@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { resolveExactSlug } from "../src/lib/scrapers/location";
-import { resolverSlugClickBus } from "../src/lib/scrapers/clickbus/client";
 import { scrapeMobifacil } from "../src/lib/scrapers/mobifacil/client";
 import {
   canonicalCity,
@@ -114,27 +113,6 @@ test("selected terminal requires confirmed exact boarding and alighting names", 
   );
 });
 
-test("empty list and network errors stop ClickBus before inventory", async () => {
-  const original = globalThis.fetch;
-  try {
-    for (const value of [[], null]) {
-      let calls = 0;
-      globalThis.fetch = async () => {
-        calls++;
-        if (value === null) throw new Error("NETWORK_UNAVAILABLE");
-        return Response.json(value);
-      };
-      await assert.rejects(
-        resolverSlugClickBus("Teste", "RJ"),
-        value === null ? /NETWORK_UNAVAILABLE/ : /LOCATION_NOT_FOUND/,
-      );
-      assert.equal(calls, 1);
-    }
-  } finally {
-    globalThis.fetch = original;
-  }
-});
-
 test("locality resolution rejects homonyms, substrings and ambiguous terminal scope", () => {
   assert.equal(
     resolveExactSlug(
@@ -164,22 +142,10 @@ test("locality resolution rejects homonyms, substrings and ambiguous terminal sc
     /PROVIDER_INVALID_RESPONSE/,
   );
 });
-test("provider resolvers do not query an unrelated suggested locality", async () => {
+test("Mobifacil does not use an unrelated suggested locality", async () => {
   const original = globalThis.fetch;
   let calls = 0;
   try {
-    globalThis.fetch = async () => {
-      calls++;
-      return Response.json([
-        { slug: "outra-cidade-sp", state: { code: "SP" } },
-      ]);
-    };
-    await assert.rejects(
-      resolverSlugClickBus("Cidade Teste", "SP"),
-      /LOCATION_NOT_FOUND/,
-    );
-    assert.equal(calls, 1);
-    calls = 0;
     globalThis.fetch = async () => {
       calls++;
       return Response.json({
@@ -211,7 +177,8 @@ test("locality resolution accepts the Mobifacil all-terminals slug and the expan
     ),
     "santos-todos-sp",
   );
-  const { cidadesSugeridas, valorCidade } = await import("../src/lib/cidades-sugeridas");
+  const { cidadesSugeridas, valorCidade } =
+    await import("../src/lib/cidades-sugeridas");
   const values = cidadesSugeridas.map(valorCidade);
   assert.equal(new Set(values).size, values.length);
   assert.ok(cidadesSugeridas.length >= 70);
