@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { setTimeout as delay } from "node:timers/promises";
-import type { Dispatcher } from "undici";
+import { fetch as undiciFetch, type Dispatcher } from "undici";
 import { providerProxyPool } from "./proxy";
 import { requestSpacing } from "./pacing";
 import {
@@ -139,7 +139,15 @@ export async function monitoredFetch(
       ...targetOptions,
       signal: signals.length ? AbortSignal.any(signals) : undefined,
     };
-    if (budget?.dispatcher) init.dispatcher = budget.dispatcher;
+    if (budget?.dispatcher) {
+      // The dispatcher comes from the installed undici, which may be newer than the copy
+      // bundled in Node's global fetch; pairing them avoids interface mismatches.
+      init.dispatcher = budget.dispatcher;
+      return undiciFetch(
+        target as Parameters<typeof undiciFetch>[0],
+        init as Parameters<typeof undiciFetch>[1],
+      ) as unknown as Promise<Response>;
+    }
     return fetch(target, init);
   };
   if (!budget) return perform();
