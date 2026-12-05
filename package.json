@@ -26,7 +26,7 @@
     "admin": "tsx scripts/admin.ts"
   },
   "dependencies": {
-    "@daytona/sdk": "0.227.3",
+    "@daytona/sdk": "2.8.0",
     "@libsql/client": "^0.18.0",
     "@radix-ui/react-slot": "1.2.4",
     "@sparticuz/chromium": "^152.0.0",
