@@ -37,7 +37,7 @@
     "clsx": "^2.1.1",
     "dotenv": "^17.4.2",
     "lucide-react": "^0.564.0",
-    "next": "^16.4.3",
+    "next": "^16.4.5",
     "playwright-core": "^1.63.0",
     "puppeteer": "^25.16.0",
     "qrcode": "^1.5.4",
