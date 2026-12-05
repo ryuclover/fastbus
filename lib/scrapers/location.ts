@@ -35,6 +35,19 @@ export function cityMatches(reported: string, city: string, state: string) {
   );
 }
 
+/**
+ * Slugs a provider may use for a city key ("santos-sp"): the plain slug and the
+ * all-terminals aggregators "santos-sp-todos" / "santos-todos-sp" (Mobifacil).
+ */
+export function acceptedSlugs(key: string): string[] {
+  const parts = /^(.+)-([a-z]{2})$/.exec(key);
+  return [
+    key,
+    `${key}-todos`,
+    ...(parts ? [`${parts[1]}-todos-${parts[2]}`] : []),
+  ];
+}
+
 /** Match only an exact city/UF slug or its all-terminals equivalent. */
 export function resolveExactSlug(
   candidates: unknown,
@@ -60,7 +73,7 @@ export function resolveExactSlug(
       continue;
     if (
       typeof slug === "string" &&
-      (slug === expected || slug === `${expected}-todos`)
+      acceptedSlugs(expected).includes(slug)
     ) {
       matches.add(slug);
       if (

@@ -61,7 +61,7 @@ async function register() {
 const payload: AlertPayload = {
   origin: "Rio de Janeiro::RJ",
   destination: "Sao Paulo::SP",
-  date: "2026-12-01",
+  date: new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10),
   departure: "12:00",
   company: "Teste",
   provider: "Guanabara",
