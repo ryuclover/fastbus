@@ -2,6 +2,7 @@ import { withRequestBudget } from "./request-budget";
 import type { Query } from "./engine";
 import { adaptadoresProvedores } from "../services/provedores";
 import { diagnosticCode } from "./diagnostics";
+import { recordProviderOutcome } from "./provider-health";
 
 export const queryProvider: Query = async (config, provider, date) => {
   const [origem, origemUF] = config.origin.split("::");
@@ -29,6 +30,7 @@ export const queryProvider: Query = async (config, provider, date) => {
       };
     }
   });
+  await recordProviderOutcome(provider, result, budget.blockedUntil);
   return {
     result,
     blockedUntil: budget.blockedUntil,

@@ -1,4 +1,5 @@
 import { commercialCard } from "../raw-contracts";
+import { parseBuserHtml } from "./parser";
 import { ResultItem, ScraperResult } from "../types";
 import { fetchWithRetry } from "../../http-client";
 import { isMonitoringRequest } from "../../monitoring/request-budget";
@@ -13,78 +14,22 @@ function normalizarSlugBuser(cidade: string, uf: string): string {
   return `${clean}-${uf.toLowerCase()}`;
 }
 
-function extrairViagensDoHtml(html: string, urlCompra: string) {
-  const resultados: ResultItem[] = [];
-  const blocos = html.split(/grupo-novo-card/).slice(1);
-
-  let rejected = 0;
-  if (blocos.length > 1000) throw new Error("PROVIDER_INVALID_RESPONSE");
-  for (const bloco of blocos) {
-    const precoMatch = bloco.match(
-      /p-preco[^>]*>(?:[^<]*<[^>]+>)*\s*R\$\s*([\d.,]+)/,
-    );
-    const horarios = [...bloco.matchAll(/ird-hora[^>]*>(\d{2}:\d{2})</g)].map(
-      (match) => match[1],
-    );
-    if (!precoMatch || horarios.length < 2) {
-      rejected++;
-      continue;
-    }
-
-    const precoTexto = precoMatch[1];
-    if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{2})?$/.test(precoTexto)) {
-      rejected++;
-      continue;
-    }
-    const precoNumerico = Number(
-      precoTexto.replace(/\./g, "").replace(",", "."),
-    );
-    if (
-      !commercialCard.safeParse({
-        price: precoNumerico,
-        departure: horarios[0],
-        arrival: horarios[1],
-      }).success
-    ) {
-      rejected++;
-      continue;
-    }
-
-    const duracaoMatch = bloco.match(/duracao-ida="(\d+)"/);
-    const duracaoMinutos = duracaoMatch
-      ? Math.round(Number(duracaoMatch[1]) / 60000)
-      : 0;
-    const duracao = duracaoMinutos
-      ? `${Math.floor(duracaoMinutos / 60)}h${String(duracaoMinutos % 60).padStart(2, "0")}min`
-      : undefined;
-
-    resultados.push({
-      empresa: "Buser",
-      horario: horarios[0],
-      chegada: horarios[1],
-      duracao,
-      valor: `R$ ${precoNumerico.toFixed(2).replace(".", ",")}`,
-      valorNumerico: precoNumerico,
-      classe: /executivo/i.test(bloco) ? "Executivo" : undefined,
-      tipoGratuidade: "nenhuma",
-      vagasIdJovem: 0,
-      linkCompra: urlCompra,
-    });
-  }
-
-  const unicos = new Map<string, ResultItem>();
-  for (const resultado of resultados) {
-    const chave = `${resultado.horario}-${resultado.chegada}-${resultado.valorNumerico}-${resultado.classe}`;
-    if (!unicos.has(chave)) unicos.set(chave, resultado);
-  }
+function erroBuser(
+  siteUrl: string,
+  dataIso: string,
+  error: string,
+  detalhes: string,
+): ScraperResult {
   return {
-    resultados: Array.from(unicos.values()),
-    coverage: {
-      candidates: blocos.length,
-      checked: blocos.length,
-      unconfirmed: rejected,
-      partial: rejected > 0,
-    },
+    disponivel: false,
+    vagasIdJovem: 0,
+    detalhes,
+    siteUrl,
+    provedor: "Buser",
+    empresa: "Buser",
+    dataConsultada: dataIso,
+    resultados: [],
+    error,
   };
 }
 
@@ -167,46 +112,99 @@ export class BuserSession {
     const toSlug = normalizarSlugBuser(destino, destinoUF);
     const siteUrl = `https://www.buser.com.br/onibus/${fromSlug}/${toSlug}?ida=${dataIso}`;
 
+    let layoutChanged: string | undefined;
     try {
       const response = await fetchWithRetry(siteUrl, {
         headers: {
           Accept: "text/html,application/xhtml+xml",
+          "Accept-Language": "pt-BR,pt;q=0.9",
           Referer: "https://www.buser.com.br/",
         },
+        timeoutMs: 12000,
       });
-      if (!response.ok) throw new Error("BUSER_HTTP_" + response.status);
-      const { resultados, coverage } = extrairViagensDoHtml(
-        await response.text(),
-        siteUrl,
-      );
-      if (resultados.length > 0) {
+      if (response.status === 404) {
+        // Buser answers 404 for a city slug it does not know.
         return {
-          disponivel: true,
-          coverage,
+          disponivel: false,
           vagasIdJovem: 0,
-          detalhes: `${resultados.length} opção(ões) de fretamento encontradas na Buser para ${dataIso}`,
+          detalhes: "Cidade ou rota não atendida pela Buser",
           siteUrl,
           provedor: "Buser",
           empresa: "Buser",
           dataConsultada: dataIso,
-          resultados,
+          resultados: [],
+          error: "COVERAGE_NOT_IMPLEMENTED",
         };
       }
-    } catch (err) {
-      console.warn("[Buser] Falha no fallback HTML:", err);
+      if ([401, 403, 429].includes(response.status))
+        throw new Error("PROVIDER_BLOCKED");
+      if (!response.ok) throw new Error("BUSER_HTTP_" + response.status);
+      const parsed = parseBuserHtml(await response.text(), {
+        date: dataIso,
+        origem,
+        origemUF,
+        destino,
+        destinoUF,
+        url: siteUrl,
+      });
+      const checked = parsed.candidates - parsed.skipped;
+      if (parsed.outcome === "trips") {
+        return {
+          disponivel: true,
+          coverage: {
+            candidates: checked,
+            checked,
+            unconfirmed: parsed.rejected,
+            partial: parsed.rejected > 0,
+          },
+          vagasIdJovem: 0,
+          detalhes: `${parsed.resultados.length} opção(ões) encontradas na Buser para ${dataIso}`,
+          siteUrl,
+          provedor: "Buser",
+          empresa: "Buser",
+          dataConsultada: dataIso,
+          resultados: parsed.resultados,
+        };
+      }
+      if (parsed.outcome === "empty") {
+        // Definitive answer from the page: no need to spend a browser session.
+        return {
+          disponivel: false,
+          vagasIdJovem: 0,
+          detalhes: `Buser não tem horários de ${origem} para ${destino} em ${dataIso}.`,
+          siteUrl,
+          provedor: "Buser",
+          empresa: "Buser",
+          dataConsultada: dataIso,
+          resultados: [],
+        };
+      }
+      layoutChanged = parsed.detalhes;
+    } catch (err: any) {
+      const message = String(err?.message || err);
+      if (message === "PROVIDER_BLOCKED" || message === "PROVIDER_REQUEST_BUDGET")
+        return erroBuser(siteUrl, dataIso, "PROVIDER_BLOCKED", "Buser bloqueou ou limitou a consulta.");
+      if (err?.name === "AbortError" || err?.name === "TimeoutError" || /abort|timeout/i.test(message))
+        return erroBuser(siteUrl, dataIso, "PROVIDER_TIMEOUT", "Consulta da Buser atingiu o tempo limite.");
+      if (message === "PROVIDER_INVALID_RESPONSE")
+        return erroBuser(siteUrl, dataIso, message, "Resposta inesperada da Buser.");
+      console.warn("[Buser] Falha na consulta HTTP:", message);
     }
 
     if (isMonitoringRequest()) {
       return {
         disponivel: false,
         vagasIdJovem: 0,
-        detalhes:
-          "Buser sem dados confirmados na resposta HTTP. Consulta por navegador desativada no monitoramento.",
+        detalhes: layoutChanged
+          ? `${layoutChanged} Consulta por navegador desativada no monitoramento.`
+          : "Buser sem dados confirmados na resposta HTTP. Consulta por navegador desativada no monitoramento.",
         siteUrl,
         provedor: "Buser",
         dataConsultada: dataIso,
         resultados: [],
-        error: "NO_CONFIRMED_HTTP_DATA",
+        error: layoutChanged
+          ? "PROVIDER_INVALID_RESPONSE"
+          : "NO_CONFIRMED_HTTP_DATA",
       };
     }
     await this.init();
@@ -317,12 +315,16 @@ export class BuserSession {
         },
         disponivel: resultados.length > 0,
         vagasIdJovem: 0,
-        detalhes: `${resultados.length} opção(ões) de fretamento encontradas na Buser para ${dataIso}`,
+        detalhes: `${resultados.length} opção(ões) encontradas na Buser para ${dataIso}`,
         siteUrl,
         empresa: "Buser",
         provedor: "Buser",
         dataConsultada: dataIso,
         resultados,
+        error:
+          !resultados.length && layoutChanged
+            ? "PROVIDER_INVALID_RESPONSE"
+            : undefined,
       };
     } catch (err: any) {
       await page.close().catch(() => {});

@@ -293,7 +293,7 @@ test("Mobifacil uses known city slugs without redundant discovery requests", asy
   try {
     await scrapeMobifacil("Sao Paulo", "SP", "Curitiba", "PR", "2026-11-22");
     assert.equal(urls.length, 1);
-    assert.match(urls[0], /passagem-de-onibus\/sao-paulo-sp\/curitiba-pr/);
+    assert.match(urls[0], /passagem-de-onibus\/sao-paulo-todos-sp\/curitiba-pr/);
   } finally {
     globalThis.fetch = original;
   }

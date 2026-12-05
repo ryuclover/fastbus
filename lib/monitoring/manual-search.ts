@@ -7,7 +7,53 @@ import { today, type MonitorConfig } from "./schema";
 import { matches, safePurchaseUrl, type Query } from "./engine";
 import { providerSpacing, providerBackoff } from "./pacing";
 import { diagnosticCode } from "./diagnostics";
-import type { ManualSearch, SearchTarget } from "../../types/manual-search";
+import type {
+  ManualSearch,
+  SearchTarget,
+  SearchTrip,
+} from "../../types/manual-search";
+import type { ProvedorId } from "../../types/providers";
+import type { ScraperResult } from "../scrapers/types";
+
+/** Converts validated provider items into the trips shown to people. */
+export function tripsFromResult(
+  result: ScraperResult,
+  provider: ProvedorId,
+  date: string,
+  config: MonitorConfig,
+  room = 300,
+): SearchTrip[] {
+  const trips: SearchTrip[] = [];
+  for (const item of result.resultados.slice(0, 100)) {
+    const url = safePurchaseUrl(item.linkCompra || result.siteUrl, provider);
+    if (
+      !url ||
+      url.length > 2048 ||
+      !matches(item, config) ||
+      trips.length >= room
+    )
+      continue;
+    trips.push({
+      departureAt: item.departureAt,
+      providerTripId: item.providerTripId,
+      evidence: item.evidence,
+      id: randomUUID(),
+      provider,
+      date,
+      company: String(item.empresa || provider).slice(0, 160),
+      departure: String(item.horario || "").slice(0, 10),
+      arrival: String(item.chegada || "").slice(0, 10),
+      duration: String(item.duracao || "").slice(0, 30),
+      cabin: String(item.classe || "").slice(0, 80),
+      price: comparableCents(item)! / 100,
+      priceMinor: comparableCents(item)!,
+      benefit: item.tipoGratuidade || "nenhuma",
+      seats: Math.max(0, item.vagasIdJovem || 0),
+      url,
+    });
+  }
+  return trips;
+}
 
 type Payload = Pick<ManualSearch, "config" | "targets" | "trips">;
 type Row = {
@@ -228,37 +274,15 @@ export async function runSearchJob(
                 ? "PROVIDER_OK"
                 : "PROVIDER_EMPTY");
           if (result.disponivel && !result.error)
-            for (const item of result.resultados.slice(0, 100)) {
-              const url = safePurchaseUrl(
-                item.linkCompra || result.siteUrl,
+            payload.trips.push(
+              ...tripsFromResult(
+                result,
                 target.provider,
-              );
-              if (
-                !url ||
-                url.length > 2048 ||
-                !matches(item, payload.config) ||
-                payload.trips.length >= 300
-              )
-                continue;
-              payload.trips.push({
-                departureAt: item.departureAt,
-                providerTripId: item.providerTripId,
-                evidence: item.evidence,
-                id: randomUUID(),
-                provider: target.provider,
-                date: target.date,
-                company: String(item.empresa || target.provider).slice(0, 160),
-                departure: String(item.horario || "").slice(0, 10),
-                arrival: String(item.chegada || "").slice(0, 10),
-                duration: String(item.duracao || "").slice(0, 30),
-                cabin: String(item.classe || "").slice(0, 80),
-                price: comparableCents(item)! / 100,
-                priceMinor: comparableCents(item)!,
-                benefit: item.tipoGratuidade || "nenhuma",
-                seats: Math.max(0, item.vagasIdJovem || 0),
-                url,
-              });
-            }
+                target.date,
+                payload.config,
+                300 - payload.trips.length,
+              ),
+            );
         }
       } catch (error) {
         target.state = "failed";

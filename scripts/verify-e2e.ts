@@ -180,7 +180,7 @@ async function main() {
     await click();
     assert.equal((await response).status(), status, path);
   };
-  await page.goto(origin);
+  await page.goto(`${origin}/painel`);
   await page.getByRole("button", { name: "Criar conta", exact: true }).click();
   await page.getByLabel("Como podemos te chamar?").fill("Pessoa E2E");
   await page.getByLabel("E-mail", { exact: true }).fill(email);
@@ -423,7 +423,7 @@ async function main() {
     ).desired,
     0,
   );
-  await page.goto(origin);
+  await page.goto(`${origin}/painel`);
   await page.getByRole("button", { name: "Conta", exact: true }).click();
   await page.getByLabel("Senha atual", { exact: true }).fill(password);
   const newPassword = randomBytes(24).toString("hex");

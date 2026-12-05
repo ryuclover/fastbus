@@ -1,0 +1,25 @@
+name: Provedor quebrado ou com resultado errado
+description: Uma fonte parou de funcionar, retornou preço errado ou bloqueou
+labels: [provedor]
+body:
+  - type: dropdown
+    id: fonte
+    attributes:
+      label: Fonte
+      options: [ClickBus, Guanabara, Buser, Gontijo, Embarca, Águia Branca, Mobifácil]
+    validations:
+      required: true
+  - type: input
+    id: rota
+    attributes:
+      label: Rota e data
+      placeholder: Rio de Janeiro → São Paulo, 22/12/2026
+    validations:
+      required: true
+  - type: textarea
+    id: o-que-aconteceu
+    attributes:
+      label: O que aconteceu
+      description: Mensagem na tela, estado no painel de provedores, preço esperado versus preço mostrado
+    validations:
+      required: true

@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { db } from "./database";
+import { acceptedSlugs } from "../scrapers/location";
 
 // Only registered application requests use the configured database. Standalone
 // scraper tools can resolve a city without loading production credentials.
@@ -22,9 +23,9 @@ export async function mappedCity(
     )
     .get(provider, key, version, Date.now() - ttl)) as
     { slug: string } | undefined;
-  if (row && (row.slug === key || row.slug === key + "-todos")) return row.slug;
+  if (row && acceptedSlugs(key).includes(row.slug)) return row.slug;
   const slug = await lookup();
-  if (slug !== key && slug !== key + "-todos")
+  if (!acceptedSlugs(key).includes(slug))
     throw new Error("LOCATION_NOT_FOUND");
   await db()
     .prepare(

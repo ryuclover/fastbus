@@ -20,16 +20,21 @@ function formatarDataBr(dataIso: string): string {
 /**
  * Consulta a API de localidades da Mobifácil para encontrar o slug correspondente à cidade e UF.
  */
+// Slugs verificados em Ticket-GetOrigins (2026-12). Atencao: os polos usam o
+// formato "<cidade>-todos-<uf>" (ex.: sao-paulo-todos-sp); "sao-paulo-sp" e
+// "belo-horizonte-mg" nao existem e retornam 404 (falso "rota nao operada").
 const STATIC_SLUGS_MOBIFACIL: Record<string, string> = {
-  "sao-paulo_SP": "sao-paulo-sp",
+  "sao-paulo_SP": "sao-paulo-todos-sp",
   "rio-de-janeiro_RJ": "rio-de-janeiro-rj",
   curitiba_PR: "curitiba-pr",
-  "belo-horizonte_MG": "belo-horizonte-mg",
+  "belo-horizonte_MG": "belo-horizonte-todos-mg",
   campinas_SP: "campinas-sp",
-  santos_SP: "santos-sp",
+  santos_SP: "santos-todos-sp",
   sorocaba_SP: "sorocaba-sp",
   londrina_PR: "londrina-pr",
   maringa_PR: "maringa-pr",
+  florianopolis_SC: "florianopolis-sc",
+  paranagua_PR: "paranagua-pr",
 };
 
 async function resolverSlugMobifacil(
@@ -208,6 +213,19 @@ export async function scrapeMobifacil(
       resultados,
     };
   } catch (error: any) {
+    // A city the source does not list is a route it does not operate, not a failure.
+    if (error?.message === "LOCATION_NOT_FOUND")
+      return {
+        disponivel: false,
+        vagasIdJovem: 0,
+        detalhes: "Cidade ou rota não atendida pela Mobifácil.",
+        siteUrl: defaultSiteUrl,
+        empresa: "Mobifácil",
+        provedor: "Mobifacil",
+        dataConsultada: dataIso,
+        resultados: [],
+        error: "COVERAGE_NOT_IMPLEMENTED",
+      };
     const isTimeout =
       error.name === "AbortError" || error.message?.includes("timeout");
     return {
