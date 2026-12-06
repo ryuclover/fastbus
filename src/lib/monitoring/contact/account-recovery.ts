@@ -1,3 +1,4 @@
+import { lookupRecipient } from "./number";
 import { randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { db, transaction, rateLimit } from "../../server/database";
 import { emailIndex, seal, unseal, hashPassword } from "../../server/crypto";
@@ -104,7 +105,7 @@ export async function deliverRecovery(transport: AlertTransport) {
     { id: string; user_id: string; phone: string; code: string } | undefined;
   if (!row) return false;
   const phone = unseal<string>(row.phone, `contact:${row.user_id}`);
-  const recipient = await transport.getNumberId(phone.slice(1));
+  const recipient = await lookupRecipient(transport, phone);
   if (!recipient?._serialized.endsWith("@c.us")) {
     await db()
       .prepare(

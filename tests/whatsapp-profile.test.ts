@@ -135,3 +135,47 @@ test("a closed Chromium profile round-trips through encrypted RemoteAuth backup 
     await new Promise<void>((done) => server.close(() => done()));
   }
 });
+
+test("a locked file in the live profile is skipped instead of failing the backup", async () => {
+  const { mkdtemp, mkdir, writeFile, readFile } =
+    await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { copyProfile } =
+    await import("../src/lib/monitoring/runtime/session-profile");
+  const root = await mkdtemp(join(tmpdir(), "profile-"));
+  await mkdir(join(root, "from", "Default", "IndexedDB"), { recursive: true });
+  await mkdir(join(root, "from", "Default", "Network"), { recursive: true });
+  await writeFile(join(root, "from", "Default", "IndexedDB", "a.ldb"), "data");
+  await writeFile(
+    join(root, "from", "Default", "Network", "Cookies"),
+    "locked",
+  );
+  const { copyFile } = await import("node:fs/promises");
+  const skipped = await copyProfile(
+    join(root, "from"),
+    join(root, "to"),
+    () => true,
+    async (source, target) => {
+      if (String(source).endsWith("Cookies"))
+        throw Object.assign(new Error("busy"), { code: "EBUSY" });
+      return copyFile(source, target);
+    },
+  );
+  assert.equal(skipped.length, 1);
+  assert.equal(
+    await readFile(join(root, "to", "Default", "IndexedDB", "a.ldb"), "utf8"),
+    "data",
+  );
+  await assert.rejects(
+    copyProfile(
+      join(root, "from"),
+      join(root, "to2"),
+      () => true,
+      async () => {
+        throw Object.assign(new Error("disk"), { code: "ENOSPC" });
+      },
+    ),
+    /disk/,
+  );
+});

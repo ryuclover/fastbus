@@ -1,5 +1,5 @@
 import { createWriteStream } from "node:fs";
-import { cp, mkdir, rm } from "node:fs/promises";
+import { copyFile, mkdir, readdir, rm } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 
 type Archive = NodeJS.ReadableStream & {
@@ -54,6 +54,37 @@ export async function assertSessionArchive(archive: Buffer) {
       throw new Error("SESSION_BACKUP_INVALID");
   }
 }
+const LOCKED = new Set(["EBUSY", "EPERM", "EACCES"]);
+/**
+ * Copies the live profile. On Windows, Chromium keeps some files (cookie database) locked while it
+ * runs; those are skipped instead of failing the whole backup. The archive is still verified for
+ * IndexedDB and Local Storage, which is what the WhatsApp session actually needs.
+ */
+export async function copyProfile(
+  from: string,
+  to: string,
+  filter: (path: string) => boolean,
+  copy: typeof copyFile = copyFile,
+  skipped: string[] = [],
+) {
+  await mkdir(to, { recursive: true, mode: 0o700 });
+  for (const entry of await readdir(from, { withFileTypes: true })) {
+    const source = join(from, entry.name);
+    if (!filter(source)) continue;
+    const target = join(to, entry.name);
+    if (entry.isDirectory())
+      await copyProfile(source, target, filter, copy, skipped);
+    else if (entry.isFile())
+      try {
+        await copy(source, target);
+      } catch (error) {
+        if (!LOCKED.has((error as NodeJS.ErrnoException).code || ""))
+          throw error;
+        skipped.push(source);
+      }
+  }
+  return skipped;
+}
 export async function archiveSessionProfile(
   profile: string,
   stage: string,
@@ -70,11 +101,9 @@ export async function archiveSessionProfile(
     throw new Error("Invalid profile staging directory");
   await rm(stage, { recursive: true, force: true, maxRetries: 3 });
   await mkdir(stage, { recursive: true, mode: 0o700 });
-  await cp(profile, stage, {
-    recursive: true,
-    force: true,
-    filter: (source) => includeProfilePath(profile, source),
-  });
+  await copyProfile(profile, stage, (source) =>
+    includeProfilePath(profile, source),
+  );
   const archive = archiver("zip", { zlib: { level: 1 } });
   const output = createWriteStream(archivePath, { mode: 0o600 });
   await new Promise<void>((done, fail) => {

@@ -1,3 +1,4 @@
+import { lookupRecipient } from "./number";
 import { alertIsCurrent } from "../alerts/alert-validity";
 import { priceInReais } from "../../money";
 import { readFile, writeFile, mkdir, rm, readdir } from "node:fs/promises";
@@ -218,9 +219,9 @@ export function createAuth(id: string, directory: string) {
       if (closed) return;
       pending = archiveAuth
         .storeRemoteSession({ emit: true })
-        .catch(() => {
+        .catch((error: unknown) => {
           console.error(
-            "[FastBus] Falha no backup do WhatsApp; nova tentativa em um minuto.",
+            `[FastBus] Falha no backup do WhatsApp (${errorTag(error)}); nova tentativa em um minuto.`,
           );
         })
         .finally(() => {
@@ -534,6 +535,12 @@ export function whatsAppSessionStable() {
   const entry = clients.get(serviceId);
   return !!entry?.ready && entry.stable();
 }
+/** Nome e código do erro, sem mensagem: serve para diagnosticar sem registrar dados pessoais. */
+export function errorTag(error: unknown) {
+  const e = error as { name?: string; code?: string; message?: string };
+  const message = String(e?.message || "").replace(/[^\w .:/-]/g, "");
+  return `${e?.name || "Error"}${e?.code ? `/${e.code}` : ""}: ${message.slice(0, 120)}`;
+}
 export async function sendVerification() {
   const entry = clients.get(serviceId);
   if (!entry?.ready || !entry.client.info?.wid) return false;
@@ -602,7 +609,7 @@ async function sendTextWithTransport(
   const contact = await getContact(userId);
   if (!contact.enabled || !phoneSchema.safeParse(contact.phone).success)
     return false;
-  const recipient = await transport.getNumberId(contact.phone.slice(1));
+  const recipient = await lookupRecipient(transport, contact.phone);
   if (!recipient || !recipient._serialized.endsWith("@c.us"))
     throw new Error("RECIPIENT_NOT_ON_WHATSAPP");
   // Recheck opt-in after the asynchronous number lookup, before transmitting travel details.

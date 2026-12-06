@@ -1,3 +1,4 @@
+import { lookupRecipient } from "./number";
 import { randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { db, transaction, rateLimit } from "../../server/database";
 import { seal, unseal, emailIndex } from "../../server/crypto";
@@ -147,8 +148,11 @@ export async function deliverVerification(transport: AlertTransport) {
     { id: string; user_id: string; phone: string; code: string } | undefined;
   if (!row) return false;
   const phone = unseal<string>(row.phone, `contact:${row.user_id}`);
-  const recipient = await transport.getNumberId(phone.slice(1));
+  const recipient = await lookupRecipient(transport, phone);
   if (!recipient?._serialized.endsWith("@c.us")) {
+    console.error(
+      "[FastBus] Confirmação: o número não foi encontrado no WhatsApp.",
+    );
     await db()
       .prepare(
         "UPDATE contact_verifications SET status='failed',code=NULL,code_hash=NULL WHERE id=? AND status='pending'",
@@ -201,7 +205,15 @@ export async function deliverVerification(transport: AlertTransport) {
       )
       .run(Date.now(), Date.now() + 10 * 60000, row.id);
     return true;
-  } catch {
+  } catch (error) {
+    const e = error as { name?: string; message?: string };
+    console.error(
+      `[FastBus] Confirmação: falha no envio (${e?.name}: ${String(
+        e?.message || "",
+      )
+        .replace(/[^\w .:/-]/g, "")
+        .slice(0, 120)}).`,
+    );
     await db()
       .prepare(
         "UPDATE contact_verifications SET status='failed',code_hash=NULL WHERE id=? AND status='sending'",

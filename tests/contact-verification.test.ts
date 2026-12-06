@@ -181,3 +181,23 @@ test("rolling windows stay active across months and enumerate exactly fourteen u
   assert.equal(targetFor(config, 140)!.date, targetFor(config, 0)!.date);
   assert.equal(targetFor({ ...config, rollingWindow: undefined }, 0), null);
 });
+
+test("a Brazilian mobile registered without the ninth digit is still found", async () => {
+  const { lookupRecipient } =
+    await import("../src/lib/monitoring/contact/number");
+  const asked: string[] = [];
+  const transport = {
+    getNumberId: async (n: string) => {
+      asked.push(n);
+      return n === "552183811968" ? { _serialized: `${n}@c.us` } : null;
+    },
+  };
+  assert.equal(
+    (await lookupRecipient(transport, "+5521983811968"))?._serialized,
+    "552183811968@c.us",
+  );
+  assert.deepEqual(asked, ["5521983811968", "552183811968"]);
+  asked.length = 0;
+  assert.equal(await lookupRecipient(transport, "+14155550123"), null);
+  assert.deepEqual(asked, ["14155550123"]);
+});
