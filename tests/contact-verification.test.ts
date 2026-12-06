@@ -201,3 +201,12 @@ test("a Brazilian mobile registered without the ninth digit is still found", asy
   assert.equal(await lookupRecipient(transport, "+14155550123"), null);
   assert.deepEqual(asked, ["14155550123"]);
 });
+
+test("both WhatsApp id formats are accepted, groups and other servers are not", async () => {
+  const { isUserId } = await import("../src/lib/monitoring/contact/number");
+  assert.equal(isUserId("5521983811968@c.us"), true);
+  assert.equal(isUserId("123456789012345@lid"), true);
+  assert.equal(isUserId("120363000000000000@g.us"), false);
+  assert.equal(isUserId("status@broadcast"), false);
+  assert.equal(isUserId(undefined), false);
+});

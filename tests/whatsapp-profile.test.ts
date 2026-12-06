@@ -179,3 +179,25 @@ test("a locked file in the live profile is skipped instead of failing the backup
     /disk/,
   );
 });
+
+test("extension caches made of nested zip files never enter the session backup", async () => {
+  const { includeProfilePath } =
+    await import("../src/lib/monitoring/runtime/session-profile");
+  const { join } = await import("node:path");
+  const root = join("/", "profile");
+  for (const dir of [
+    "component_crx_cache",
+    "extensions_crx_cache",
+    "WidevineCdm",
+    "optimization_guide_model_store",
+  ])
+    assert.equal(includeProfilePath(root, join(root, dir, "file")), false);
+  assert.equal(
+    includeProfilePath(root, join(root, "Default", "IndexedDB", "x.ldb")),
+    true,
+  );
+  assert.equal(
+    includeProfilePath(root, join(root, "Default", "Local Storage", "x")),
+    true,
+  );
+});

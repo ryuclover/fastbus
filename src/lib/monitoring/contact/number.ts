@@ -15,3 +15,8 @@ export async function lookupRecipient(
   const legacy = /^(55\d{2})9(\d{8})$/.exec(digits);
   return legacy ? transport.getNumberId(legacy[1] + legacy[2]) : null;
 }
+
+/** O WhatsApp devolve o contato como `...@c.us` (formato antigo) ou `...@lid` (formato atual). Grupos e outros destinos não valem. */
+export function isUserId(serialized: string | undefined | null) {
+  return /^\d+@(?:c\.us|lid)$/.test(serialized ?? "");
+}

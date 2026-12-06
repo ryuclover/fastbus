@@ -1,4 +1,4 @@
-import { lookupRecipient } from "./number";
+import { isUserId, lookupRecipient } from "./number";
 import { alertIsCurrent } from "../alerts/alert-validity";
 import { priceInReais } from "../../money";
 import { readFile, writeFile, mkdir, rm, readdir } from "node:fs/promises";
@@ -610,7 +610,7 @@ async function sendTextWithTransport(
   if (!contact.enabled || !phoneSchema.safeParse(contact.phone).success)
     return false;
   const recipient = await lookupRecipient(transport, contact.phone);
-  if (!recipient || !recipient._serialized.endsWith("@c.us"))
+  if (!recipient || !isUserId(recipient._serialized))
     throw new Error("RECIPIENT_NOT_ON_WHATSAPP");
   // Recheck opt-in after the asynchronous number lookup, before transmitting travel details.
   const current = await getContact(userId);

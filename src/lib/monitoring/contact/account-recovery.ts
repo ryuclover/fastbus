@@ -1,4 +1,4 @@
-import { lookupRecipient } from "./number";
+import { isUserId, lookupRecipient } from "./number";
 import { randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { db, transaction, rateLimit } from "../../server/database";
 import { emailIndex, seal, unseal, hashPassword } from "../../server/crypto";
@@ -106,7 +106,7 @@ export async function deliverRecovery(transport: AlertTransport) {
   if (!row) return false;
   const phone = unseal<string>(row.phone, `contact:${row.user_id}`);
   const recipient = await lookupRecipient(transport, phone);
-  if (!recipient?._serialized.endsWith("@c.us")) {
+  if (!recipient || !isUserId(recipient._serialized)) {
     await db()
       .prepare(
         "UPDATE password_recovery SET status='failed',code=NULL,code_hash=NULL WHERE id=?",

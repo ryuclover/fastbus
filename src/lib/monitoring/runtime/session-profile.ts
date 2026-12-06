@@ -18,7 +18,11 @@ const unzipper = require("unzipper") as {
   };
 };
 
-/** Exclude disposable caches and process locks, not authentication/storage state. */
+/**
+ * Exclude disposable caches and process locks, not authentication/storage state. The extension
+ * and model caches matter beyond size: .crx files are zip archives, and their raw bytes inside our
+ * archive make the streaming extractor used by RemoteAuth stop early ("unexpected end of file").
+ */
 export function includeProfilePath(root: string, candidate: string) {
   const path = relative(root, candidate);
   if (
@@ -30,7 +34,7 @@ export function includeProfilePath(root: string, candidate: string) {
   return !path
     .split(sep)
     .some((part) =>
-      /^(?:Cache|Code Cache|GPUCache|GrShaderCache|ShaderCache|DawnGraphiteCache|Crashpad|BrowserMetrics|Singleton.*|LOCK|lockfile|DevToolsActivePort)$/.test(
+      /^(?:Cache|Code Cache|GPUCache|GrShaderCache|ShaderCache|DawnGraphiteCache|Crashpad|BrowserMetrics|Singleton.*|LOCK|lockfile|DevToolsActivePort|component_crx_cache|extensions_crx_cache|WidevineCdm|ZxcvbnData|optimization_guide_model_store|OptGuideOnDeviceModel|screen_ai|Safe Browsing)$/.test(
         part,
       ),
     );

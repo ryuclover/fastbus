@@ -1,4 +1,4 @@
-import { lookupRecipient } from "./number";
+import { isUserId, lookupRecipient } from "./number";
 import { randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { db, transaction, rateLimit } from "../../server/database";
 import { seal, unseal, emailIndex } from "../../server/crypto";
@@ -149,7 +149,7 @@ export async function deliverVerification(transport: AlertTransport) {
   if (!row) return false;
   const phone = unseal<string>(row.phone, `contact:${row.user_id}`);
   const recipient = await lookupRecipient(transport, phone);
-  if (!recipient?._serialized.endsWith("@c.us")) {
+  if (!recipient || !isUserId(recipient._serialized)) {
     console.error(
       "[FastBus] Confirmação: o número não foi encontrado no WhatsApp.",
     );
