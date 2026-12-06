@@ -4,7 +4,7 @@ import {
   mobifacilPrice,
   parseMobifacilServices,
 } from "../src/lib/scrapers/mobifacil/parser";
-import { scrapeMobifacil } from "../src/lib/scrapers/mobifacil/client";
+import { scrapeMobifacilAoVivo as scrapeMobifacil } from "../src/lib/scrapers/mobifacil/client";
 
 function html(items: unknown[]) {
   return `<div data-results="${JSON.stringify({ lsServicos: items }).replace(/"/g, "&quot;")}"></div>`;

@@ -162,3 +162,29 @@ test("through the provider contract ClickBus is reported as guidance only, never
   assert.equal(result.outcome, "manual");
   assert.equal(result.error, "MANUAL_ONLY");
 });
+
+test("Mobifácil is guidance only by default: no request, official link", async () => {
+  const { scrapeMobifacil } =
+    await import("../src/lib/scrapers/mobifacil/client");
+  const original = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls++;
+    throw new Error("must not be called");
+  };
+  try {
+    const result = await scrapeMobifacil(
+      "Sao Paulo",
+      "SP",
+      "Curitiba",
+      "PR",
+      "2026-12-20",
+    );
+    assert.equal(calls, 0);
+    assert.equal(result.outcome, "manual");
+    assert.equal(result.error, "MANUAL_ONLY");
+    assert.match(result.siteUrl, /sao-paulo-todos-sp\/curitiba-pr\?date=/);
+  } finally {
+    globalThis.fetch = original;
+  }
+});

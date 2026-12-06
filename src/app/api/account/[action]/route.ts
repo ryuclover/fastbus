@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { db, rateLimit, transaction } from "@/lib/server/database";
+import { clientKey } from "@/lib/server/client-key";
 import {
   digest,
   emailIndex,
@@ -23,10 +24,7 @@ import {
 } from "@/lib/server/http";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-const passwordSchema = z
-  .string()
-  .min(1, "Informe uma senha.")
-  .max(128);
+const passwordSchema = z.string().min(1, "Informe uma senha.").max(128);
 const credentials = z
   .object({
     email: z
@@ -130,8 +128,16 @@ export async function POST(request: NextRequest, context: Context) {
     }
     if (action !== "login" && action !== "register")
       throw new HttpError(404, "Não encontrado.");
-    // Deliberately do not trust spoofable forwarded headers for authentication limits.
-    if (!(await rateLimit("auth:global", 60, 15 * 60000)))
+    // Per caller first, so one abuser cannot lock everybody out; the global cap is only a
+    // circuit breaker for distributed floods.
+    if (
+      !(await rateLimit(
+        `auth:ip:${clientKey(request.headers)}`,
+        30,
+        15 * 60000,
+      )) ||
+      !(await rateLimit("auth:global", 1000, 15 * 60000))
+    )
       throw new HttpError(429, "Muitas tentativas. Aguarde 15 minutos.");
     const input = await body(request, credentials);
     const index = emailIndex(input.email);

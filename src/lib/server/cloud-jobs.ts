@@ -72,7 +72,7 @@ async function executeCloudJob(
   const waitUntil = now + 60000;
   while (
     lease?.owner !== owner &&
-    (mode === "verify" || mode === "deliver") &&
+    (mode === "verify" || mode === "deliver" || mode === "monitor") &&
     Date.now() < waitUntil
   ) {
     await delay(2000);

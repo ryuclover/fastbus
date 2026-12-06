@@ -1,1 +1,5 @@
-export { scrapeMobifacil, consultarMobifacil } from "./client"
+export {
+  scrapeMobifacil,
+  scrapeMobifacilAoVivo,
+  consultarMobifacil,
+} from "./client";

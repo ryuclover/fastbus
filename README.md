@@ -31,7 +31,7 @@ Estado em 05/12/2026. Ele muda com o tempo; o painel da página mostra o estado 
 | Embarca | Funciona (ID Jovem não verificável) |
 | Águia Branca | Funciona (ID Jovem só orientativo) |
 | Guanabara | Funciona para viagens diretas; ID Jovem quando há vaga |
-| Mobifácil | Funciona, mas o Cloudflare limita o volume e a fonte entra em pausa |
+| Mobifácil | Só orientação (link oficial da rota); a Cloudflare bloqueia consulta automática. `MOBIFACIL_LIVE=true` reativa a consulta real |
 | ClickBus | Só orientação: não consultamos horários; mostramos o menor preço listado para a rota e o link oficial |
 | Gontijo | Só orientação (busca protegida por CAPTCHA); abre o portal com a rota |
 

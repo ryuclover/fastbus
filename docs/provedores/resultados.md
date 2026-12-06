@@ -8,7 +8,7 @@
 | Embarca | Funciona (~200 viagens em Rio→SP, ~1 s) | `GET /api/trips?origin=&destination=&date=` (o endpoint antigo `/api/v1/trips` retorna 404) | ID Jovem não é verificável: a listagem não traz cota. Lentidão ocasional (>9 s) vira timeout. |
 | Águia Branca | Funciona (37 a 47 viagens em Rio→SP, <1 s) | HTML com `dataLayer` (`parser.ts`) | Viagens esgotadas são ocultadas. Mudança de layout vira `PROVIDER_INVALID_RESPONSE`. ID Jovem só orientativo. |
 | Guanabara | Funciona para viagens diretas (conexões são contadas como cobertura parcial) | API REST `/api/search/services/` | `total` inclui taxas além do embarque, então as taxas são derivadas como `total - tarifa`. HTTP 500 "Failed to load services" significa rota não atendida, não bloqueio. ID Jovem raramente tem vaga. |
-| Mobifácil | Funciona, mas o Cloudflare responde 429 com desafio após poucas consultas seguidas | HTML com parser `lsServicos` | Slugs de SP (`sao-paulo-todos-sp`) e BH (`belo-horizonte-todos-mg`) corrigidos. Entra em pausa quando limita. |
+| Mobifácil | Só orientação por padrão (Cloudflare responde 429 com desafio); `MOBIFACIL_LIVE=true` reativa a consulta | HTML com parser `lsServicos` | Slugs de SP (`sao-paulo-todos-sp`) e BH (`belo-horizonte-todos-mg`) corrigidos. Entra em pausa quando limita. |
 | ClickBus | **Só orientação** | A busca de horários é protegida contra automação; o FastBus não a consulta nem imita a proteção | O `robots.txt` proíbe as URLs de busca com data. A tela mostra o menor preço da rota lido da página pública e o link oficial. |
 | Gontijo | Só orientação | Link parametrizado do portal JVVN | A busca está atrás do Cloudflare Turnstile. |
 

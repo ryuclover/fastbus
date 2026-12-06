@@ -14,7 +14,7 @@ import { freeBrowserEgress } from "../src/lib/monitoring/free-egress";
 import { LookupCache } from "../src/lib/monitoring/lookup-cache";
 import { publicBrowserEnvironment } from "../src/lib/monitoring/browser-environment";
 import { fetchGuanabaraDirect } from "../src/lib/scrapers/guanabara/client";
-import { scrapeMobifacil } from "../src/lib/scrapers/mobifacil/client";
+import { scrapeMobifacilAoVivo as scrapeMobifacil } from "../src/lib/scrapers/mobifacil/client";
 
 test("Retry-After handles seconds, HTTP dates, server clock skew and malformed values", () => {
   const now = Date.parse("2026-11-04T12:00:00Z");

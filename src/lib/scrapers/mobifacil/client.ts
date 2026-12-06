@@ -69,7 +69,7 @@ async function resolverSlugMobifacil(
   });
 }
 
-export async function scrapeMobifacil(
+export async function scrapeMobifacilAoVivo(
   origem: string,
   origemUF: string,
   destino: string,
@@ -245,6 +245,50 @@ export async function scrapeMobifacil(
       error: isTimeout ? "PROVIDER_TIMEOUT" : error.message || "SCRAPE_ERROR",
     };
   }
+}
+
+/**
+ * A Mobifácil fica atrás de um desafio da Cloudflare que bloqueia consultas automáticas em
+ * volume. Por padrão o FastBus só orienta (link oficial da rota); a consulta real fica
+ * disponível com MOBIFACIL_LIVE=true, para quem roda o worker na própria rede.
+ */
+export async function scrapeMobifacil(
+  origem: string,
+  origemUF: string,
+  destino: string,
+  destinoUF: string,
+  dataIso: string,
+  idJovem = false,
+): Promise<ScraperResult> {
+  if (process.env.MOBIFACIL_LIVE === "true")
+    return scrapeMobifacilAoVivo(
+      origem,
+      origemUF,
+      destino,
+      destinoUF,
+      dataIso,
+      idJovem,
+    );
+  const chave = (cidade: string, uf: string) =>
+    `${normalizarNome(cidade).replace(/\s+/g, "-")}_${uf.toUpperCase()}`;
+  const from = STATIC_SLUGS_MOBIFACIL[chave(origem, origemUF)];
+  const to = STATIC_SLUGS_MOBIFACIL[chave(destino, destinoUF)];
+  return {
+    disponivel: false,
+    vagasIdJovem: 0,
+    error: "MANUAL_ONLY",
+    outcome: "manual",
+    detalhes:
+      "A Mobifácil não permite consulta automática de horários. Veja datas, horários e preços no site oficial.",
+    siteUrl:
+      from && to
+        ? `https://www.mobifacil.com.br/passagem-de-onibus/${from}/${to}?date=${encodeURIComponent(formatarDataBr(dataIso))}`
+        : "https://www.mobifacil.com.br",
+    empresa: "Mobifácil",
+    provedor: "Mobifacil",
+    dataConsultada: dataIso,
+    resultados: [],
+  };
 }
 
 export const consultarMobifacil = scrapeMobifacil;

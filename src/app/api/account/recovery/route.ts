@@ -13,6 +13,7 @@ import {
 } from "@/lib/monitoring/account-recovery";
 import { VerificationError } from "@/lib/monitoring/contact-verification";
 import { cloudMode, runCloudJob } from "@/lib/server/cloud-jobs";
+import { clientKey } from "@/lib/server/client-key";
 export const runtime = "nodejs";
 export const maxDuration = 300;
 const email = z
@@ -34,7 +35,9 @@ export async function POST(request: NextRequest) {
   return endpoint(async () => {
     originCheck(request);
     const input = await body(request, z.object({ email }).strict());
-    const queued = await safe(() => requestRecovery(input.email));
+    const queued = await safe(() =>
+      requestRecovery(input.email, clientKey(request.headers)),
+    );
     if (queued && cloudMode())
       after(async () => {
         try {

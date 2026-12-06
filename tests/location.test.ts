@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { resolveExactSlug } from "../src/lib/scrapers/location";
-import { scrapeMobifacil } from "../src/lib/scrapers/mobifacil/client";
+import { scrapeMobifacilAoVivo as scrapeMobifacil } from "../src/lib/scrapers/mobifacil/client";
 import {
   canonicalCity,
   cityMatches,

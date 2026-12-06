@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { db, rateLimit } from "../server/database";
-import { digest } from "../server/crypto";
+export { clientKey } from "../server/client-key";
 import { HttpError } from "../server/http";
 import { cidadesSugeridas, valorCidade } from "../cidades-sugeridas";
 import { providerIds, type ProvedorId } from "../../types/providers";
@@ -105,15 +105,6 @@ function stateOf(
   if (error === "ID_JOVEM_UNCONFIRMED") return "empty";
   if (error || outcome === "failed") return "failed";
   return hasTrips ? "ok" : "empty";
-}
-
-export function clientKey(headers: Headers) {
-  const ip =
-    headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
-    headers.get("x-real-ip") ||
-    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    "local";
-  return digest(ip.slice(0, 64));
 }
 
 type Cached = PublicSearchResult & { freshUntil: number };

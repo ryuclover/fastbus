@@ -6,10 +6,11 @@ import { serviceId } from "../server/whatsapp-service";
 import type { AlertTransport } from "./whatsapp";
 const recoveryHash = (id: string, user: string, code: string) =>
   emailIndex(`password-recovery:${id}:${user}:${code}`);
-export async function requestRecovery(email: string) {
+export async function requestRecovery(email: string, client = "local") {
   const index = emailIndex(email);
   if (
-    !(await rateLimit("recovery:global", 20, 3600000)) ||
+    !(await rateLimit(`recovery:ip:${client}`, 10, 3600000)) ||
+    !(await rateLimit("recovery:global", 500, 3600000)) ||
     !(await rateLimit(`recovery:request:${index}`, 3, 3600000))
   )
     throw new VerificationError(

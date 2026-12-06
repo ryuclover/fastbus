@@ -279,3 +279,20 @@ test("diagnostics expose bounded codes instead of exception paths or credentials
     "CLICKBUS_TRIPS_RESPONSE_TIMEOUT",
   );
 });
+
+test("recovery limits are per caller: one abuser does not block everyone else", async () => {
+  const abuser = `abuser-${randomUUID()}`;
+  for (let i = 0; i < 10; i++)
+    await requestRecovery(`${randomUUID()}@example.com`, abuser);
+  await assert.rejects(
+    requestRecovery(`${randomUUID()}@example.com`, abuser),
+    (error: { status?: number }) => error.status === 429,
+  );
+  assert.equal(
+    await requestRecovery(
+      `${randomUUID()}@example.com`,
+      `other-${randomUUID()}`,
+    ),
+    false,
+  );
+});
