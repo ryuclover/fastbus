@@ -5,7 +5,8 @@ import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { db } from "../src/lib/server/database";
 import { seal } from "../src/lib/server/crypto";
-import { runOneQuery, drainAlerts } from "../src/lib/monitoring/alerts/engine";
+import { runOneQuery } from "../src/lib/monitoring/alerts/scheduler";
+import { drainAlerts } from "../src/lib/monitoring/alerts/delivery";
 import { drainEmailAlerts } from "../src/lib/monitoring/alerts/email";
 import { queryProvider } from "../src/lib/monitoring/providers/query-provider";
 import {

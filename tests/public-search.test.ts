@@ -20,7 +20,7 @@ import {
 import * as health from "../src/lib/monitoring/providers/provider-health";
 import * as searchRoute from "../src/app/api/public/search/route";
 import * as providersRoute from "../src/app/api/public/providers/route";
-import type { Query } from "../src/lib/monitoring/alerts/engine";
+import type { Query } from "../src/lib/monitoring/alerts/types";
 import type { ScraperResult } from "../src/lib/scrapers/types";
 
 after(() => {

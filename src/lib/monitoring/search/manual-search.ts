@@ -4,7 +4,8 @@ import { db, transaction, rateLimit } from "../../server/database";
 import { seal, unseal } from "../../server/crypto";
 import { HttpError } from "../../server/http";
 import { today, type MonitorConfig } from "../alerts/schema";
-import { matches, safePurchaseUrl, type Query } from "../alerts/engine";
+import { matches, safePurchaseUrl } from "../alerts/matching";
+import { type Query } from "../alerts/types";
 import { providerSpacing, providerBackoff } from "../providers/pacing";
 import { diagnosticCode } from "../runtime/diagnostics";
 import type {

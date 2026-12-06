@@ -9,7 +9,7 @@ import { fetchGuanabaraDirect } from "../src/lib/scrapers/guanabara/client";
 import { scrapeAguiaBranca } from "../src/lib/scrapers/aguiabranca/client";
 import { scrapeGontijo } from "../src/lib/scrapers/gontijo/client";
 import { PROVIDER_CAPABILITIES } from "../src/types/providers";
-import { matches } from "../src/lib/monitoring/alerts/engine";
+import { matches } from "../src/lib/monitoring/alerts/matching";
 import { today, type MonitorConfig } from "../src/lib/monitoring/alerts/schema";
 import { validateProviderResult } from "../src/lib/scrapers/result-contract";
 

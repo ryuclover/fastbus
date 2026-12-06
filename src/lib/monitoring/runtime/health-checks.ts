@@ -4,7 +4,8 @@ import { digest, seal, unseal } from "../../server/crypto";
 import { serviceId, serviceStatus } from "../../server/whatsapp-service";
 import { getContact } from "../contact/contact";
 import { supportsMonitoring } from "../providers/capabilities";
-import { targetFor, type Query } from "../alerts/engine";
+import { targetFor } from "../alerts/matching";
+import { type Query } from "../alerts/types";
 import { today, type MonitorConfig, type MonitorRow } from "../alerts/schema";
 import { providerIds, type ProvedorId } from "../../../types/providers";
 import type {

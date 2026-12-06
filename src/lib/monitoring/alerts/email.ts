@@ -2,7 +2,7 @@ import { randomInt, timingSafeEqual } from "node:crypto";
 import { db, rateLimit } from "../../server/database";
 import { emailIndex, unseal } from "../../server/crypto";
 import { alertIsCurrent } from "./alert-validity";
-import type { AlertPayload } from "./engine";
+import type { AlertPayload } from "./types";
 
 /** Alerts by e-mail. The address is the account's own, confirmed with a 6-digit code. */
 export class EmailError extends Error {

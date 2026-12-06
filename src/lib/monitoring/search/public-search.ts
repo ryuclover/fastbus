@@ -8,7 +8,7 @@ import type { SearchTrip } from "../../../types/manual-search";
 import type { AcquisitionOutcome } from "../../scrapers/types";
 import { today, type MonitorConfig } from "../alerts/schema";
 import { queryProvider } from "../providers/query-provider";
-import type { Query } from "../alerts/engine";
+import type { Query } from "../alerts/types";
 import { tripsFromResult } from "./manual-search";
 import { providerBlockedUntil } from "../providers/provider-health";
 import {

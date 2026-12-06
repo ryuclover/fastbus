@@ -15,8 +15,11 @@ delete process.env.FASTBUS_CLOUD_MODE;
 const { db, closeDatabase } = await import("../../lib/server/db.ts");
 const { seal } = await import("../../lib/server/crypto.ts");
 const { today, monitorSchema } = await import("../../lib/monitoring/alerts/schema.ts");
-const { recordResult, deliverOne, runOneQuery } =
-  await import("../../lib/monitoring/alerts/engine.ts");
+const { recordResult } =
+  await import("../../lib/monitoring/alerts/recording.ts");
+const { deliverOne } = await import("../../lib/monitoring/alerts/delivery.ts");
+const { runOneQuery } =
+  await import("../../lib/monitoring/alerts/scheduler.ts");
 const { enqueueSearch, runSearchJob, listSearches } =
   await import("../../lib/monitoring/search/manual-search.ts");
 const { freeBrowserEgress } =

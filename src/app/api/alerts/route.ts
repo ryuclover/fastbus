@@ -9,7 +9,7 @@ import {
   originCheck,
   requireUser,
 } from "@/lib/server/http";
-import type { AlertPayload } from "@/lib/monitoring/alerts/engine";
+import type { AlertPayload } from "@/lib/monitoring/alerts/types";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {

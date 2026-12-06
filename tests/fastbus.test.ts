@@ -12,15 +12,11 @@ import {
   type MonitorConfig,
   type MonitorRow,
 } from "../src/lib/monitoring/alerts/schema";
-import {
-  recordResult,
-  runOneQuery,
-  deliverOne,
-  DeliveryUncertain,
-  safePurchaseUrl,
-  targetFor,
-  type AlertPayload,
-} from "../src/lib/monitoring/alerts/engine";
+import { recordResult } from "../src/lib/monitoring/alerts/recording";
+import { runOneQuery } from "../src/lib/monitoring/alerts/scheduler";
+import { deliverOne, DeliveryUncertain } from "../src/lib/monitoring/alerts/delivery";
+import { safePurchaseUrl, targetFor } from "../src/lib/monitoring/alerts/matching";
+import { type AlertPayload } from "../src/lib/monitoring/alerts/types";
 import {
   monitoredFetch,
   withRequestBudget,

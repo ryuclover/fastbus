@@ -1,5 +1,5 @@
 import { withRequestBudget } from "./request-budget";
-import type { Query } from "../alerts/engine";
+import type { Query } from "../alerts/types";
 import { adaptadoresProvedores } from "../../services/provedores";
 import { diagnosticCode } from "../runtime/diagnostics";
 import { recordProviderOutcome } from "./provider-health";

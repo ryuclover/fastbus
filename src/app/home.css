@@ -822,3 +822,64 @@ html[data-theme="dark"] .hm .hm-alert button {
   background: #e6efe9;
   color: #0f4a39;
 }
+
+/* Compartilhar e preço por dia */
+.hm-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 8px 14px;
+  border: 1px solid var(--line, #d8e0dc);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.hm-share:hover {
+  border-color: #17624c;
+}
+.hm-days {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 0 12px;
+  margin: 0 0 4px;
+}
+.hm-day {
+  display: grid;
+  gap: 2px;
+  min-width: 96px;
+  padding: 10px 12px;
+  text-align: left;
+  border: 1px solid var(--line, #d8e0dc);
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.hm-day span {
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
+.hm-day b {
+  font-size: 1rem;
+}
+.hm-day small {
+  color: #17624c;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.hm-day.best {
+  border-color: #17624c;
+}
+.hm-day.on {
+  background: #17624c;
+  color: #fff;
+}
+.hm-day.on small {
+  color: #fff;
+}

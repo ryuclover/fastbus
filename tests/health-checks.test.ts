@@ -17,7 +17,7 @@ import {
   sendWithTransport,
 } from "../src/lib/monitoring/contact/whatsapp";
 import { today, type MonitorConfig } from "../src/lib/monitoring/alerts/schema";
-import type { Query } from "../src/lib/monitoring/alerts/engine";
+import type { Query } from "../src/lib/monitoring/alerts/types";
 import * as routes from "../src/app/api/admin/diagnostics/route";
 
 const root = resolve("data", `health-test-${randomUUID()}`);

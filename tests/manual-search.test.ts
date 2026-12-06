@@ -13,7 +13,7 @@ import {
   finishSearch,
 } from "../src/lib/monitoring/search/manual-search";
 import { today, type MonitorConfig } from "../src/lib/monitoring/alerts/schema";
-import type { Query } from "../src/lib/monitoring/alerts/engine";
+import type { Query } from "../src/lib/monitoring/alerts/types";
 import * as routes from "../src/app/api/search/route";
 
 const root = resolve("data", `search-test-${randomUUID()}`);

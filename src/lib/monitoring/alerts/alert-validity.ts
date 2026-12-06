@@ -1,4 +1,4 @@
-import type { AlertPayload } from "./engine";
+import type { AlertPayload } from "./types";
 import { localInstant } from "../../scrapers/travel-time";
 import { originZone } from "../../scrapers/location-zone";
 import { brlCents } from "../../money";

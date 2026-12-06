@@ -11,7 +11,7 @@ import {
   runDiagnostic,
   finishDiagnostic,
 } from "../monitoring/runtime/health-checks";
-import { drainAlerts } from "../monitoring/alerts/engine";
+import { drainAlerts } from "../monitoring/alerts/delivery";
 import { deliverVerification } from "../monitoring/contact/contact-verification";
 import { deliverRecovery } from "../monitoring/contact/account-recovery";
 import {

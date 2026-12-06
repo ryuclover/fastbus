@@ -34,7 +34,7 @@ import {
   today,
   type MonitorConfig,
 } from "@/lib/monitoring/alerts/schema";
-import type { AlertPayload } from "@/lib/monitoring/alerts/engine";
+import type { AlertPayload } from "@/lib/monitoring/alerts/types";
 import {
   NotificationContact,
   type ContactStatus,

@@ -9,7 +9,7 @@ import {
   routeSlugParts,
 } from "../src/lib/scrapers/location";
 import { converterTripsClickBus } from "../src/lib/scrapers/clickbus/client";
-import { matches } from "../src/lib/monitoring/alerts/engine";
+import { matches } from "../src/lib/monitoring/alerts/matching";
 import { monitorSchema, today } from "../src/lib/monitoring/alerts/schema";
 
 test("known cities, accented aliases and legacy slugs keep their city and state", () => {

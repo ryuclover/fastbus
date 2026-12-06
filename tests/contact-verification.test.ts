@@ -12,7 +12,7 @@ import {
 import { getContact } from "../src/lib/monitoring/contact/contact";
 import { serviceId } from "../src/lib/server/whatsapp-service";
 import { seal } from "../src/lib/server/crypto";
-import { targetFor } from "../src/lib/monitoring/alerts/engine";
+import { targetFor } from "../src/lib/monitoring/alerts/matching";
 import {
   monitorSchema,
   today,

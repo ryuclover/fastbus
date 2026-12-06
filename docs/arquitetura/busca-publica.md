@@ -10,14 +10,14 @@ A página inicial (`/`) busca passagens **sem login**. Esta página descreve com
 
 ## Proteções das fontes
 
-| Mecanismo | Valor |
-|---|---|
-| Cache de resultado bom | 30 minutos |
-| Cache de falha ou bloqueio | 1 minuto |
-| Dado antigo como alternativa (*stale*) | até 12 horas, quando a fonte falha ou está em pausa; a tela avisa e mostra a idade |
-| Limite por IP | 60 consultas a cada 10 minutos |
-| Fonte bloqueada (401/403/429/5xx) | pausa de pelo menos 15 minutos, sem novas consultas |
-| Pré-aquecimento | cron diário (09:00 UTC) em 5 rotas populares × 2 datas × 4 fontes confiáveis, em sequência e com espaçamento |
+| Mecanismo                              | Valor                                                                                                        |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Cache de resultado bom                 | 30 minutos                                                                                                   |
+| Cache de falha ou bloqueio             | 1 minuto                                                                                                     |
+| Dado antigo como alternativa (_stale_) | até 12 horas, quando a fonte falha ou está em pausa; a tela avisa e mostra a idade                           |
+| Limite por IP                          | 60 consultas a cada 10 minutos                                                                               |
+| Fonte bloqueada (401/403/429/5xx)      | pausa de pelo menos 15 minutos, sem novas consultas                                                          |
+| Pré-aquecimento                        | cron diário (09:00 UTC) em 5 rotas populares × 2 datas × 4 fontes confiáveis, em sequência e com espaçamento |
 
 O arquivo central é `src/lib/monitoring/search/public-search.ts`; o pré-aquecimento está em `src/lib/monitoring/search/prewarm.ts`.
 
@@ -39,3 +39,21 @@ A ClickBus recusa buscas automáticas por data (HTTP 403 com assinatura anti-abu
 "Rota não operada" e "ID Jovem não confirmado" contam como resposta saudável, porque a fonte respondeu. O botão **Testar agora** consulta todas as fontes com uma rota de referência.
 
 Um workflow do GitHub Actions (`.github/workflows/uptime.yml`) consulta esse endpoint a cada hora e avisa por e-mail quando o site ou a API falham.
+
+## Links compartilháveis e intervalo de datas
+
+A busca vive na URL (`src/lib/search-link.ts`), então qualquer resultado pode ser enviado a outra pessoa:
+
+```
+/?de=rio-de-janeiro-rj&para=sao-paulo-sp&data=2026-12-20&dias=mm1&tipo=id50&fontes=buser,guanabara
+```
+
+| Parâmetro   | Valores                                                                                       |
+| ----------- | --------------------------------------------------------------------------------------------- |
+| `de`/`para` | slug da cidade (`cidade-uf`), somente cidades da lista                                        |
+| `data`      | `AAAA-MM-DD`, a partir de hoje                                                                |
+| `dias`      | `0` (padrão), `mais1..3` (dia e seguintes), `mm1..3` (antes e depois), `periodo` (com `ate=`) |
+| `tipo`      | `id50` ou `id100` (omitido para passagem comum)                                               |
+| `fontes`    | lista de provedores; omitido quando são todos                                                 |
+
+Valores inválidos são ignorados, nunca confiados. Se origem, destino e data forem válidos, a página já busca ao abrir. `generateMetadata` em `src/app/page.tsx` dá título e prévia próprios à rota. O período máximo é de 7 dias para respeitar o limite de buscas por IP; a faixa de preço por dia destaca o dia mais barato.

@@ -3,7 +3,7 @@ import { today } from "../alerts/schema";
 import { publicSearch, publicSearchSchema } from "./public-search";
 import { providerBlockedUntil } from "../providers/provider-health";
 import type { ProvedorId } from "../../../types/providers";
-import type { Query } from "../alerts/engine";
+import type { Query } from "../alerts/types";
 
 /** The busiest corridors; their answers also serve as the fallback when a source fails. */
 export const popularRoutes: Array<[string, string]> = [

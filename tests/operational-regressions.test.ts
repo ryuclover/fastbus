@@ -1,5 +1,5 @@
 import { test, after } from "node:test";
-import { runOneQuery } from "../src/lib/monitoring/alerts/engine";
+import { runOneQuery } from "../src/lib/monitoring/alerts/scheduler";
 import { diagnosticCode } from "../src/lib/monitoring/runtime/diagnostics";
 import assert from "node:assert/strict";
 import { randomUUID, randomBytes } from "node:crypto";
@@ -7,11 +7,9 @@ import { resolve, sep } from "node:path";
 import { rmSync } from "node:fs";
 import { db, closeDatabase } from "../src/lib/server/db";
 import { seal, emailIndex, verifyPassword } from "../src/lib/server/crypto";
-import {
-  drainAlerts,
-  targetFor,
-  type AlertPayload,
-} from "../src/lib/monitoring/alerts/engine";
+import { drainAlerts } from "../src/lib/monitoring/alerts/delivery";
+import { targetFor } from "../src/lib/monitoring/alerts/matching";
+import { type AlertPayload } from "../src/lib/monitoring/alerts/types";
 import {
   today,
   monitorSchema,

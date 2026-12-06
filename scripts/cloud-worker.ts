@@ -10,11 +10,8 @@ import {
   finishSearch,
 } from "../src/lib/monitoring/search/manual-search";
 import { queryProvider } from "../src/lib/monitoring/providers/query-provider";
-import {
-  runOneQuery,
-  drainAlerts,
-  expireAlerts,
-} from "../src/lib/monitoring/alerts/engine";
+import { runOneQuery } from "../src/lib/monitoring/alerts/scheduler";
+import { drainAlerts, expireAlerts } from "../src/lib/monitoring/alerts/delivery";
 import {
   syncWhatsApp,
   sendAlert,
