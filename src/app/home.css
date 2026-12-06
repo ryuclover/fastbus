@@ -104,7 +104,7 @@
   height: 36px;
   border-radius: 11px;
   background: var(--green);
-  color: #fff;
+  color: #fff !important;
 }
 .hm-nav {
   display: flex;
@@ -882,4 +882,71 @@ html[data-theme="dark"] .hm .hm-alert button {
 }
 .hm-day.on small {
   color: #fff;
+}
+
+/* Card da extensão "buscar com meu navegador" */
+.hm-ext {
+  padding: 8px 0 28px;
+}
+.hm-ext-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+}
+.hm-ext-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--mint);
+  color: var(--green);
+}
+.hm-ext-body {
+  flex: 1;
+  min-width: 0;
+}
+.hm-ext-body h2 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+.hm-ext-body p {
+  margin: 0 0 10px;
+  opacity: 0.8;
+}
+.hm .hm-ext-steps {
+  list-style: decimal;
+  margin: 0 0 10px;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+}
+.hm-ext-body small {
+  opacity: 0.7;
+}
+.hm .hm-ext-download {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--green);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.hm .hm-ext-download:hover {
+  filter: brightness(1.1);
+}
+@media (max-width: 700px) {
+  .hm-ext-card {
+    flex-direction: column;
+  }
 }

@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "FastBus: buscar com meu navegador",
+  "short_name": "FastBus",
+  "version": "1.0.0",
+  "description": "Deixa o FastBus consultar a ClickBus pela sua própria conexão, só quando você faz uma busca no site.",
+  "minimum_chrome_version": "111",
+  "host_permissions": [
+    "https://www.clickbus.com.br/*",
+    "https://bff.clickbus.com/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://fastbus-five.vercel.app/*",
+        "http://localhost:3000/*",
+        "http://localhost:3100/*"
+      ],
+      "js": ["bridge.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.clickbus.com.br/*"],
+      "js": ["capture-main.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.clickbus.com.br/*"],
+      "js": ["capture-relay.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

@@ -1,5 +1,10 @@
 "use client";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { ExtensionCard } from "@/components/extension-card";
+import {
+  detectExtension,
+  searchClickBusWithExtension,
+} from "@/lib/extension-bridge";
 import {
   useCallback,
   useEffect,
@@ -234,6 +239,19 @@ export default function Home() {
     d: string,
     b: Benefit,
   ): Promise<Slot> {
+    // Com a extensão instalada, a ClickBus é lida pelo navegador de quem busca.
+    if (provider === "ClickBus" && (await detectExtension())) {
+      try {
+        return await searchClickBusWithExtension({
+          origin: o,
+          destination: d,
+          date: day,
+          benefit: b,
+        });
+      } catch {
+        /* Se a extensão não conseguir, segue pela busca normal do site. */
+      }
+    }
     try {
       return await api<PublicSearchResult>("/api/public/search", "POST", {
         origin: o,
@@ -1001,6 +1019,8 @@ export default function Home() {
             </div>
           </section>
         )}
+
+        <ExtensionCard />
 
         <section className="hm-status" id="provedores">
           <div className="hm-wrap">

@@ -5,7 +5,7 @@ import {
   blockMonitoringRequests,
 } from "../../monitoring/providers/request-budget";
 import { ResultItem, ScraperResult } from "../types";
-import { canonicalCity, cityMatches } from "../location";
+import { cityMatches } from "../location";
 import {
   parseClickBusTripPage,
   isClickBusChallengeHtml,
@@ -15,41 +15,8 @@ import {
 const DEFAULT_USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 
-// Mapeamento de grandes regiões metropolitanas e capitais onde a ClickBus adota o slug agregador "-todos"
-const METROPOLITAN_SLUGS: Record<string, string> = {
-  "sao-paulo-sp": "sao-paulo-sp-todos",
-  "rio-de-janeiro-rj": "rio-de-janeiro-rj-todos",
-  "belo-horizonte-mg": "belo-horizonte-mg-todos",
-  "curitiba-pr": "curitiba-pr-todos",
-  "campinas-sp": "campinas-sp-todos",
-  "brasilia-df": "brasilia-df-todos",
-  "salvador-ba": "salvador-ba-todos",
-  "florianopolis-sc": "florianopolis-sc-todos",
-  "porto-alegre-rs": "porto-alegre-rs-todos",
-  "goiania-go": "goiania-go-todos",
-  "vitoria-es": "vitoria-es-todos",
-  "recife-pe": "recife-pe-todos",
-  "fortaleza-ce": "fortaleza-ce-todos",
-  "natal-rn": "natal-rn-todos",
-  "maceio-al": "maceio-al-todos",
-  "joao-pessoa-pb": "joao-pessoa-pb-todos",
-  "aracaju-se": "aracaju-se-todos",
-  "campo-grande-ms": "campo-grande-ms-todos",
-  "cuiaba-mt": "cuiaba-mt-todos",
-  "manaus-am": "manaus-am-todos",
-  "belem-pa": "belem-pa-todos",
-  "sao-luis-ma": "sao-luis-ma-todos",
-  "teresina-pi": "teresina-pi-todos",
-};
-
-/** Slug da cidade na ClickBus, montado localmente (sem consultar a API deles). */
-export async function resolverSlugClickBus(
-  cidade: string,
-  uf: string,
-): Promise<string> {
-  const { key } = canonicalCity(cidade, uf);
-  return METROPOLITAN_SLUGS[key] ?? key;
-}
+import { resolverSlugClickBus } from "./slug";
+export { resolverSlugClickBus };
 
 export function clickBusTripUrl(tripId: string, benefit = true) {
   return `https://www.clickbus.com.br/viagem?tripId=${encodeURIComponent(tripId)}&clientId=2&discount=${benefit}&type=direct&isLowFare=false&isInTransit=false&flow=mfe`;
@@ -130,6 +97,8 @@ export async function converterTripsClickBus(
   loadQuota: (
     tripId: string,
   ) => Promise<ClickBusQuotas | null> = checarCotasViagemClickBus,
+  /** Fixed starting point for the quota batch; leaves the rotating cursor untouched. */
+  fixedOffset?: number,
 ): Promise<{
   resultados: ResultItem[];
   unconfirmed: number;
@@ -271,18 +240,20 @@ export async function converterTripsClickBus(
   });
 
   // Rotate small batches across future scheduled queries rather than bursting all trips.
-  const offset = candidateCursors.get(siteUrl) || 0;
+  const offset = fixedOffset ?? (candidateCursors.get(siteUrl) || 0);
   const batch = Array.from(
     { length: Math.min(6, candidatas.length, remainingMonitoringRequests()) },
     (_, i) => candidatas[(offset + i) % candidatas.length],
   );
-  candidateCursors.delete(siteUrl);
-  candidateCursors.set(
-    siteUrl,
-    candidatas.length ? (offset + batch.length) % candidatas.length : 0,
-  );
-  if (candidateCursors.size > 100)
-    candidateCursors.delete(candidateCursors.keys().next().value!);
+  if (fixedOffset === undefined) {
+    candidateCursors.delete(siteUrl);
+    candidateCursors.set(
+      siteUrl,
+      candidatas.length ? (offset + batch.length) % candidatas.length : 0,
+    );
+    if (candidateCursors.size > 100)
+      candidateCursors.delete(candidateCursors.keys().next().value!);
+  }
   let unconfirmed = skipped;
   for (const trip of batch) {
     const partForId = trip.parts?.[0] || trip;

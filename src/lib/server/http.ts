@@ -38,6 +38,7 @@ export function originCheck(request: NextRequest) {
 export async function body<T>(
   request: NextRequest,
   schema: z.ZodType<T>,
+  limit = 16384,
 ): Promise<T> {
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     throw new HttpError(415, "Envie JSON.");
@@ -49,7 +50,7 @@ export async function body<T>(
     const chunk = await reader.read();
     if (chunk.done) break;
     size += chunk.value.length;
-    if (size > 16384) {
+    if (size > limit) {
       await reader.cancel();
       throw new HttpError(413, "Requisição muito grande.");
     }
