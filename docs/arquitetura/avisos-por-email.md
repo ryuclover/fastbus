@@ -10,7 +10,7 @@ Limites: 3 códigos por hora por conta e por endereço, validade de 15 minutos e
 
 ## Como funciona o envio
 
-- `src/lib/monitoring/email.ts` guarda o estado em `email_contacts` e as entregas em `email_deliveries` (uma linha por alerta, chave primária = no máximo um envio por alerta).
+- `src/lib/monitoring/alerts/email.ts` guarda o estado em `email_contacts` e as entregas em `email_deliveries` (uma linha por alerta, chave primária = no máximo um envio por alerta).
 - O envio usa a API HTTP do [Resend](https://resend.com) por `fetch`, sem dependência extra. Nada do endereço nem do conteúdo é registrado em log.
 - A entrega é independente do WhatsApp: quem ativa os dois recebe nos dois. Alertas vencidos ou de monitoramentos pausados são ignorados, e falhas repetem até 3 vezes com espera crescente.
 - Na Vercel, o envio acontece no próprio cron `/api/cron/monitor`, logo depois da rodada. No servidor persistente, o `scripts/worker.ts` faz o mesmo a cada ciclo.

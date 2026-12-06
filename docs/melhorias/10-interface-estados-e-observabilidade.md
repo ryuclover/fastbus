@@ -9,7 +9,7 @@ Busca com fontes falhas não pode ser sumarizada como concluída sem ressalvas; 
 Pontos de partida no código:
 
 - [`src/app/buscar/page.tsx`](../../src/app/buscar/page.tsx)
-- [`src/lib/monitoring/manual-search.ts`](../../src/lib/monitoring/manual-search.ts)
+- [`src/lib/monitoring/search/manual-search.ts`](../../src/lib/monitoring/search/manual-search.ts)
 - [`src/components/admin-diagnostics.tsx`](../../src/components/admin-diagnostics.tsx)
 - [`src/app/api/admin/diagnostics/route.ts`](../../src/app/api/admin/diagnostics/route.ts)
 - [`tests/api-client.test.ts`](../../tests/api-client.test.ts)

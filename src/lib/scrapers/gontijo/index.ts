@@ -1,4 +1,4 @@
-import { scrapeGontijo } from "./client"
+import { scrapeGontijo } from "./client";
 
-export { scrapeGontijo }
-export * from "./client"
+export { scrapeGontijo };
+export * from "./client";

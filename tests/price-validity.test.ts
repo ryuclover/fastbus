@@ -1,8 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { monitorSchema, today } from "../src/lib/monitoring/schema";
-import { matches, type AlertPayload } from "../src/lib/monitoring/engine";
-import { alertIsCurrent } from "../src/lib/monitoring/alert-validity";
+import { monitorSchema, today } from "../src/lib/monitoring/alerts/schema";
+import {
+  matches,
+  type AlertPayload,
+} from "../src/lib/monitoring/alerts/engine";
+import { alertIsCurrent } from "../src/lib/monitoring/alerts/alert-validity";
 import { validateProviderResult } from "../src/lib/scrapers/result-contract";
 
 const cfg = {

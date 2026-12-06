@@ -1,20 +1,20 @@
 import { z } from "zod";
-import { db, rateLimit } from "../server/database";
-export { clientKey } from "../server/client-key";
-import { HttpError } from "../server/http";
-import { cidadesSugeridas, valorCidade } from "../cidades-sugeridas";
-import { providerIds, type ProvedorId } from "../../types/providers";
-import type { SearchTrip } from "../../types/manual-search";
-import type { AcquisitionOutcome } from "../scrapers/types";
-import { today, type MonitorConfig } from "./schema";
-import { queryProvider } from "./query-provider";
-import type { Query } from "./engine";
+import { db, rateLimit } from "../../server/database";
+export { clientKey } from "../../server/client-key";
+import { HttpError } from "../../server/http";
+import { cidadesSugeridas, valorCidade } from "../../cidades-sugeridas";
+import { providerIds, type ProvedorId } from "../../../types/providers";
+import type { SearchTrip } from "../../../types/manual-search";
+import type { AcquisitionOutcome } from "../../scrapers/types";
+import { today, type MonitorConfig } from "../alerts/schema";
+import { queryProvider } from "../providers/query-provider";
+import type { Query } from "../alerts/engine";
 import { tripsFromResult } from "./manual-search";
-import { providerBlockedUntil } from "./provider-health";
+import { providerBlockedUntil } from "../providers/provider-health";
 import {
   fetchRouteReference,
   type ClickBusRouteReference,
-} from "../scrapers/clickbus/route-reference";
+} from "../../scrapers/clickbus/route-reference";
 
 /** Fresh results are reused for 30 min; older ones still serve as a fallback. */
 const FRESH_MS = 30 * 60_000;

@@ -14,7 +14,7 @@ import {
   getEmailStatus,
   requestEmailCode,
   setEmailEnabled,
-} from "@/lib/monitoring/email";
+} from "@/lib/monitoring/alerts/email";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 

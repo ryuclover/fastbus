@@ -1,9 +1,9 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { today } from "./schema";
+import { today } from "../alerts/schema";
 import { publicSearch, publicSearchSchema } from "./public-search";
-import { providerBlockedUntil } from "./provider-health";
-import type { ProvedorId } from "../../types/providers";
-import type { Query } from "./engine";
+import { providerBlockedUntil } from "../providers/provider-health";
+import type { ProvedorId } from "../../../types/providers";
+import type { Query } from "../alerts/engine";
 
 /** The busiest corridors; their answers also serve as the fallback when a source fails. */
 export const popularRoutes: Array<[string, string]> = [

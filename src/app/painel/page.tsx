@@ -33,8 +33,8 @@ import {
   monitorSchema,
   today,
   type MonitorConfig,
-} from "@/lib/monitoring/schema";
-import type { AlertPayload } from "@/lib/monitoring/engine";
+} from "@/lib/monitoring/alerts/schema";
+import type { AlertPayload } from "@/lib/monitoring/alerts/engine";
 import {
   NotificationContact,
   type ContactStatus,
@@ -42,7 +42,7 @@ import {
 import "../fastbus.css";
 import { api } from "@/lib/api-client";
 import type { User } from "@/types/account";
-import { supportsMonitoring } from "@/lib/monitoring/capabilities";
+import { supportsMonitoring } from "@/lib/monitoring/providers/capabilities";
 import { AccountRecovery } from "@/components/account-recovery";
 import { EmailNotifications } from "@/components/email-notifications";
 

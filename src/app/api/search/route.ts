@@ -7,12 +7,12 @@ import {
   originCheck,
   requireUser,
 } from "@/lib/server/http";
-import { monitorSchema } from "@/lib/monitoring/schema";
+import { monitorSchema } from "@/lib/monitoring/alerts/schema";
 import {
   enqueueSearch,
   finishSearch,
   listSearches,
-} from "@/lib/monitoring/manual-search";
+} from "@/lib/monitoring/search/manual-search";
 import { cloudMode, runCloudJob } from "@/lib/server/cloud-jobs";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

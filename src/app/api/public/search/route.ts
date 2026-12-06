@@ -4,7 +4,7 @@ import {
   clientKey,
   publicSearch,
   publicSearchSchema,
-} from "@/lib/monitoring/public-search";
+} from "@/lib/monitoring/search/public-search";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

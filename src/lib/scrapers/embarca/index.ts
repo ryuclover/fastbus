@@ -1,2 +1,2 @@
-export { scrapeEmbarca } from "./client"
-export * from "./client"
+export { scrapeEmbarca } from "./client";
+export * from "./client";

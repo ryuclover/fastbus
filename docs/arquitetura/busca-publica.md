@@ -19,7 +19,7 @@ A página inicial (`/`) busca passagens **sem login**. Esta página descreve com
 | Fonte bloqueada (401/403/429/5xx) | pausa de pelo menos 15 minutos, sem novas consultas |
 | Pré-aquecimento | cron diário (09:00 UTC) em 5 rotas populares × 2 datas × 4 fontes confiáveis, em sequência e com espaçamento |
 
-O arquivo central é `src/lib/monitoring/public-search.ts`; o pré-aquecimento está em `src/lib/monitoring/prewarm.ts`.
+O arquivo central é `src/lib/monitoring/search/public-search.ts`; o pré-aquecimento está em `src/lib/monitoring/search/prewarm.ts`.
 
 ## ClickBus: referência de rota
 

@@ -5,7 +5,7 @@ import {
   requestContact,
   confirmContact,
   VerificationError,
-} from "@/lib/monitoring/contact-verification";
+} from "@/lib/monitoring/contact/contact-verification";
 import { cloudMode, runCloudJob } from "@/lib/server/cloud-jobs";
 import {
   body,
@@ -15,7 +15,7 @@ import {
   originCheck,
   requireUser,
 } from "@/lib/server/http";
-import { contactSchema, getContact } from "@/lib/monitoring/contact";
+import { contactSchema, getContact } from "@/lib/monitoring/contact/contact";
 import { serviceStatus } from "@/lib/server/whatsapp-service";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

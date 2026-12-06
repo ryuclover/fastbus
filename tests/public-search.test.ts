@@ -16,11 +16,11 @@ import {
   clientKey,
   publicSearch,
   publicSearchSchema,
-} from "../src/lib/monitoring/public-search";
-import * as health from "../src/lib/monitoring/provider-health";
+} from "../src/lib/monitoring/search/public-search";
+import * as health from "../src/lib/monitoring/providers/provider-health";
 import * as searchRoute from "../src/app/api/public/search/route";
 import * as providersRoute from "../src/app/api/public/providers/route";
-import type { Query } from "../src/lib/monitoring/engine";
+import type { Query } from "../src/lib/monitoring/alerts/engine";
 import type { ScraperResult } from "../src/lib/scrapers/types";
 
 after(() => {
@@ -271,7 +271,7 @@ test("ClickBus blocked searches fall back to the public route reference price", 
 
 test("prewarm fills the cache for popular routes, skips blocked sources and respects the deadline", async () => {
   const { prewarmPopularRoutes, popularRoutes } =
-    await import("../src/lib/monitoring/prewarm");
+    await import("../src/lib/monitoring/search/prewarm");
   await health.recordProviderOutcome(
     "Embarca",
     { ...base, error: "PROVIDER_BLOCKED" },

@@ -1,14 +1,20 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { db, closeDatabase } from "../src/lib/server/database";
-import { claimWorker, releaseWorker } from "../src/lib/monitoring/lease";
-import { runSearchJob, finishSearch } from "../src/lib/monitoring/manual-search";
-import { queryProvider } from "../src/lib/monitoring/query-provider";
+import {
+  claimWorker,
+  releaseWorker,
+} from "../src/lib/monitoring/runtime/lease";
+import {
+  runSearchJob,
+  finishSearch,
+} from "../src/lib/monitoring/search/manual-search";
+import { queryProvider } from "../src/lib/monitoring/providers/query-provider";
 import {
   runOneQuery,
   drainAlerts,
   expireAlerts,
-} from "../src/lib/monitoring/engine";
+} from "../src/lib/monitoring/alerts/engine";
 import {
   syncWhatsApp,
   sendAlert,
@@ -18,13 +24,13 @@ import {
   whatsAppReady,
   whatsAppSessionStable,
   sendDiagnosticMessage,
-} from "../src/lib/monitoring/whatsapp";
+} from "../src/lib/monitoring/contact/whatsapp";
 import {
   runDiagnostic,
   finishDiagnostic,
-} from "../src/lib/monitoring/health-checks";
+} from "../src/lib/monitoring/runtime/health-checks";
 import { closeClickBusBrowser } from "../src/lib/scrapers/clickbus/browser";
-import { closeProviderProxies } from "../src/lib/monitoring/proxy";
+import { closeProviderProxies } from "../src/lib/monitoring/providers/proxy";
 import {
   serviceId,
   finishWhatsAppExecution,

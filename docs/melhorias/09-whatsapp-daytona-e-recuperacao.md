@@ -8,8 +8,8 @@ Sessão armazenada, processo ativo e mensagem recebida são fatos diferentes. O 
 
 Pontos de partida no código:
 
-- [`src/lib/monitoring/whatsapp.ts`](../../src/lib/monitoring/whatsapp.ts)
-- [`src/lib/monitoring/session-profile.ts`](../../src/lib/monitoring/session-profile.ts)
+- [`src/lib/monitoring/contact/whatsapp.ts`](../../src/lib/monitoring/contact/whatsapp.ts)
+- [`src/lib/monitoring/runtime/session-profile.ts`](../../src/lib/monitoring/runtime/session-profile.ts)
 - [`src/lib/server/daytona-transport.ts`](../../src/lib/server/daytona-transport.ts)
 - [`src/app/api/whatsapp/route.ts`](../../src/app/api/whatsapp/route.ts)
 - [`src/app/api/admin/whatsapp/route.ts`](../../src/app/api/admin/whatsapp/route.ts)
@@ -21,7 +21,7 @@ Pontos de partida no código:
 ## Implementação concluída
 
 1. **Ciclo de vida de sessão e perfil**:
-   - `src/lib/monitoring/session-profile.ts` gerencia estado de sessão, lock exclusivo e checkpoint de perfil persistente.
+   - `src/lib/monitoring/runtime/session-profile.ts` gerencia estado de sessão, lock exclusivo e checkpoint de perfil persistente.
    - Encerramento não chama `logout`, preservando tokens de autenticação sem forçar re-pareamento por QR Code a cada ciclo.
 
 2. **Diferenciação clara entre remetente e destinatário**:

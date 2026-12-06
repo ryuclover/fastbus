@@ -1,19 +1,19 @@
 import { randomUUID } from "node:crypto";
-import { db, transaction, rateLimit } from "../server/database";
-import { digest, seal, unseal } from "../server/crypto";
-import { serviceId, serviceStatus } from "../server/whatsapp-service";
-import { getContact } from "./contact";
-import { supportsMonitoring } from "./capabilities";
-import { targetFor, type Query } from "./engine";
-import { today, type MonitorConfig, type MonitorRow } from "./schema";
-import { providerIds, type ProvedorId } from "../../types/providers";
+import { db, transaction, rateLimit } from "../../server/database";
+import { digest, seal, unseal } from "../../server/crypto";
+import { serviceId, serviceStatus } from "../../server/whatsapp-service";
+import { getContact } from "../contact/contact";
+import { supportsMonitoring } from "../providers/capabilities";
+import { targetFor, type Query } from "../alerts/engine";
+import { today, type MonitorConfig, type MonitorRow } from "../alerts/schema";
+import { providerIds, type ProvedorId } from "../../../types/providers";
 import type {
   DiagnosticJob,
   DiagnosticKind,
   DiagnosticsStatus,
-} from "../../types/diagnostics";
+} from "../../../types/diagnostics";
 import { diagnosticCode } from "./diagnostics";
-import { providerBackoff, providerSpacing } from "./pacing";
+import { providerBackoff, providerSpacing } from "../providers/pacing";
 
 type JobRow = DiagnosticJob & { user_id: string; payload: string | null };
 type ProviderPayload = {

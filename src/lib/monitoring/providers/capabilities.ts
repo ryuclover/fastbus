@@ -1,4 +1,7 @@
-import { PROVIDER_CAPABILITIES, type ProvedorId } from "../../types/providers";
+import {
+  PROVIDER_CAPABILITIES,
+  type ProvedorId,
+} from "../../../types/providers";
 
 export function supportsMonitoring(provider: string, benefit: string) {
   if (!Object.hasOwn(PROVIDER_CAPABILITIES, provider)) return false;

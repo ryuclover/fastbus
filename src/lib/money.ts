@@ -108,9 +108,7 @@ export function formatMoneyBrl(cents: number): string {
   if (!Number.isSafeInteger(cents) || cents < 0) return "R$ 0,00";
   const whole = Math.floor(cents / 100);
   const frac = (cents % 100).toString().padStart(2, "0");
-  const wholeFormatted = whole
-    .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const wholeFormatted = whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   return `R$ ${wholeFormatted},${frac}`;
 }
 

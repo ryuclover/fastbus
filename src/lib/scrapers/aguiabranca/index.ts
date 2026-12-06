@@ -1,3 +1,2 @@
-export { scrapeAguiaBranca, consultarAguiaBranca } from "./client"
-export * from "./client"
-
+export { scrapeAguiaBranca, consultarAguiaBranca } from "./client";
+export * from "./client";

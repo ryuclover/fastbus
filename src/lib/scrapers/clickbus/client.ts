@@ -3,7 +3,7 @@ import {
   monitoredFetch,
   remainingMonitoringRequests,
   blockMonitoringRequests,
-} from "../../monitoring/request-budget";
+} from "../../monitoring/providers/request-budget";
 import { ResultItem, ScraperResult } from "../types";
 import { canonicalCity, cityMatches } from "../location";
 import {

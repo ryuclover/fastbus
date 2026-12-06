@@ -11,7 +11,7 @@ import {
   today,
   type MonitorConfig,
   type MonitorRow,
-} from "../src/lib/monitoring/schema";
+} from "../src/lib/monitoring/alerts/schema";
 import {
   recordResult,
   runOneQuery,
@@ -20,11 +20,11 @@ import {
   safePurchaseUrl,
   targetFor,
   type AlertPayload,
-} from "../src/lib/monitoring/engine";
+} from "../src/lib/monitoring/alerts/engine";
 import {
   monitoredFetch,
   withRequestBudget,
-} from "../src/lib/monitoring/request-budget";
+} from "../src/lib/monitoring/providers/request-budget";
 import * as account from "../src/app/api/account/[action]/route";
 import * as monitors from "../src/app/api/monitors/route";
 import * as monitor from "../src/app/api/monitors/[id]/route";

@@ -1,6 +1,6 @@
 import { parseMobifacilServices } from "./parser";
 import { canonicalCity, resolveExactSlug, reportedDate } from "../location";
-import { monitoredFetch } from "../../monitoring/request-budget";
+import { monitoredFetch } from "../../monitoring/providers/request-budget";
 import { mappedCity } from "../../server/location-mappings";
 import { ResultItem, ScraperResult } from "../types";
 

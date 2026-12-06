@@ -14,8 +14,8 @@ import {
   requestEmailCode,
   setEmailEnabled,
   type EmailMessage,
-} from "../src/lib/monitoring/email";
-import type { AlertPayload } from "../src/lib/monitoring/engine";
+} from "../src/lib/monitoring/alerts/email";
+import type { AlertPayload } from "../src/lib/monitoring/alerts/engine";
 
 const root = resolve("data", `email-test-${randomUUID()}`);
 process.env.FASTBUS_DATA_DIR = root;

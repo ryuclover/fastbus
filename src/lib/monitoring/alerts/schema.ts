@@ -1,10 +1,13 @@
-import { brlCents } from "../money";
+import { brlCents } from "../../money";
 import { z } from "zod";
-import { supportsMonitoring, capabilityMessage } from "./capabilities";
-import { cidadesSugeridas, valorCidade } from "../cidades-sugeridas";
+import {
+  supportsMonitoring,
+  capabilityMessage,
+} from "../providers/capabilities";
+import { cidadesSugeridas, valorCidade } from "../../cidades-sugeridas";
 
-import { providerIds } from "../../types/providers";
-export { providerIds } from "../../types/providers";
+import { providerIds } from "../../../types/providers";
+export { providerIds } from "../../../types/providers";
 const cities = new Set(cidadesSugeridas.map(valorCidade));
 const city = z
   .string()

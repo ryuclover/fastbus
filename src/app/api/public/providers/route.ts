@@ -1,5 +1,5 @@
 import { endpoint, json } from "@/lib/server/http";
-import { providerStatuses } from "@/lib/monitoring/provider-health";
+import { providerStatuses } from "@/lib/monitoring/providers/provider-health";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { runCloudJob } from "@/lib/server/cloud-jobs";
 import { json } from "@/lib/server/http";
-import { drainEmailAlerts } from "@/lib/monitoring/email";
+import { drainEmailAlerts } from "@/lib/monitoring/alerts/email";
 import { purgeExpired } from "@/lib/server/maintenance";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

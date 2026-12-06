@@ -10,7 +10,8 @@ export type DiagnosticJob = {
   target?: string;
 };
 export const diagnosticMessages: Record<string, string> = {
-  DAYTONA_NETWORK_BLOCKED: "A execução no Olympus está pausada porque a rede não consegue acessar o banco do FastBus.",
+  DAYTONA_NETWORK_BLOCKED:
+    "A execução no Olympus está pausada porque a rede não consegue acessar o banco do FastBus.",
   QUEUED: "Aguardando o processo de verificação.",
   RUNNING: "Verificação em andamento.",
   RESTORING_SESSION:

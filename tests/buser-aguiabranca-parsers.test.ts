@@ -28,7 +28,11 @@ const aguiaCtx = {
   url: "https://www.aguiabranca.com.br/onibus/rio-de-janeiro-rj/sao-paulo-sp",
 };
 
-async function withFetch<T>(body: string, status: number, fn: () => Promise<T>) {
+async function withFetch<T>(
+  body: string,
+  status: number,
+  fn: () => Promise<T>,
+) {
   const original = globalThis.fetch;
   globalThis.fetch = async () => new Response(body, { status });
   try {
@@ -80,8 +84,14 @@ test("Buser keeps the generic operator when the payload is missing, and never in
 });
 
 test("Buser separates 'no departures' from a layout change", () => {
-  assert.equal(parseBuserHtml(fixture("buser-empty.html"), buserCtx).outcome, "empty");
-  const changed = parseBuserHtml("<html><body><main>novo layout</main></body></html>", buserCtx);
+  assert.equal(
+    parseBuserHtml(fixture("buser-empty.html"), buserCtx).outcome,
+    "empty",
+  );
+  const changed = parseBuserHtml(
+    "<html><body><main>novo layout</main></body></html>",
+    buserCtx,
+  );
   assert.equal(changed.outcome, "layout_changed");
   const noPrice = parseBuserHtml(
     '<div class="grupo grupo-novo-card"><p class="ird-hora">10:00</p></div>',
@@ -148,12 +158,20 @@ test("Águia Branca parses structured blocks once per trip, hides sold-out trips
   assert.equal(first.departureAt, Date.parse("2026-12-20T00:05:00-03:00"));
   assert.equal(first.empresa, "Águia Branca");
   assert.ok(second.poltronasLivres! > 0);
-  assert.ok(parsed.resultados.every((item) => !/\s{2,}/.test(item.classe ?? "")));
+  assert.ok(
+    parsed.resultados.every((item) => !/\s{2,}/.test(item.classe ?? "")),
+  );
 });
 
 test("Águia Branca distinguishes empty, unknown route and layout change", () => {
-  assert.equal(parseAguiaHtml(fixture("aguiabranca-empty.html"), aguiaCtx).outcome, "empty");
-  assert.equal(parseAguiaHtml(fixture("aguiabranca-unknown.html"), aguiaCtx).outcome, "unknown_route");
+  assert.equal(
+    parseAguiaHtml(fixture("aguiabranca-empty.html"), aguiaCtx).outcome,
+    "empty",
+  );
+  assert.equal(
+    parseAguiaHtml(fixture("aguiabranca-unknown.html"), aguiaCtx).outcome,
+    "unknown_route",
+  );
   assert.equal(
     parseAguiaHtml("<html><body>redesign</body></html>", aguiaCtx).outcome,
     "layout_changed",
@@ -173,7 +191,13 @@ test("Águia Branca distinguishes empty, unknown route and layout change", () =>
 test("Águia Branca client maps outcomes to provider error codes", async () => {
   const run = (body: string, status = 200) =>
     withFetch(body, status, () =>
-      scrapeAguiaBranca("Rio de Janeiro", "RJ", "Sao Paulo", "SP", "2026-12-20"),
+      scrapeAguiaBranca(
+        "Rio de Janeiro",
+        "RJ",
+        "Sao Paulo",
+        "SP",
+        "2026-12-20",
+      ),
     );
   const ok = await run(fixture("aguiabranca-rjsp.html"));
   assert.equal(ok.disponivel, true);
@@ -182,13 +206,20 @@ test("Águia Branca client maps outcomes to provider error codes", async () => {
   const empty = await run(fixture("aguiabranca-empty.html"));
   assert.equal(empty.error, undefined);
   assert.equal(empty.disponivel, false);
-  assert.equal((await run(fixture("aguiabranca-unknown.html"))).error, "COVERAGE_NOT_IMPLEMENTED");
-  assert.equal((await run("<html>novo</html>")).error, "PROVIDER_INVALID_RESPONSE");
+  assert.equal(
+    (await run(fixture("aguiabranca-unknown.html"))).error,
+    "COVERAGE_NOT_IMPLEMENTED",
+  );
+  assert.equal(
+    (await run("<html>novo</html>")).error,
+    "PROVIDER_INVALID_RESPONSE",
+  );
   assert.equal((await run("", 403)).error, "PROVIDER_BLOCKED");
   assert.equal((await run("", 500)).error, "QUERY_FAILED");
   // Unknown city slug: bare "Erro 500" page means the route is not operated.
   assert.equal(
-    (await run("<html><title>Erro 500</title><h1>Erro 500</h1></html>", 500)).error,
+    (await run("<html><title>Erro 500</title><h1>Erro 500</h1></html>", 500))
+      .error,
     "COVERAGE_NOT_IMPLEMENTED",
   );
 });

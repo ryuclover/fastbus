@@ -7,17 +7,17 @@ import {
   parseProxyUrls,
   ProviderProxyPool,
   closeProviderProxies,
-} from "../src/lib/monitoring/proxy";
+} from "../src/lib/monitoring/providers/proxy";
 import {
   requestSpacing,
   providerSpacing,
   monitorSpacing,
   providerBackoff,
-} from "../src/lib/monitoring/pacing";
+} from "../src/lib/monitoring/providers/pacing";
 import {
   monitoredFetch,
   withRequestBudget,
-} from "../src/lib/monitoring/request-budget";
+} from "../src/lib/monitoring/providers/request-budget";
 
 test("variable pacing always preserves minimum intervals", () => {
   const samples = new Set<number>();

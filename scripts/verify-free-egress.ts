@@ -10,7 +10,7 @@ let stage = "CONFIGURATION";
 async function main() {
   const bundle = await build({
     stdin: {
-      contents: `import { checkClickBusBrowser, closeClickBusBrowser } from './src/lib/scrapers/clickbus/browser'; import { freeBrowserEgress } from './src/lib/monitoring/free-egress'; import { diagnosticCode } from './src/lib/monitoring/diagnostics'; (async () => { try { await checkClickBusBrowser(); console.log('VPN_VERIFIED:' + freeBrowserEgress().code); } catch(e) { console.error(diagnosticCode(e)); if (process.env.FASTBUS_VPN_PROBE_VERBOSE === '1') console.error(String(e).slice(0,2500)); process.exitCode=1; } finally { await closeClickBusBrowser(); } })();`,
+      contents: `import { checkClickBusBrowser, closeClickBusBrowser } from './src/lib/scrapers/clickbus/browser'; import { freeBrowserEgress } from './src/lib/monitoring/providers/free-egress'; import { diagnosticCode } from './src/lib/monitoring/runtime/diagnostics'; (async () => { try { await checkClickBusBrowser(); console.log('VPN_VERIFIED:' + freeBrowserEgress().code); } catch(e) { console.error(diagnosticCode(e)); if (process.env.FASTBUS_VPN_PROBE_VERBOSE === '1') console.error(String(e).slice(0,2500)); process.exitCode=1; } finally { await closeClickBusBrowser(); } })();`,
       resolveDir: process.cwd(),
       loader: "ts",
     },
@@ -33,7 +33,8 @@ async function main() {
   loadCloudEnvironment();
   const auth = getAuth();
   const project = JSON.parse(await readFile(".vercel/project.json", "utf8"));
-  if (!process.env.FASTBUS_SANDBOX_SNAPSHOT) throw new Error("SNAPSHOT_REQUIRED");
+  if (!process.env.FASTBUS_SANDBOX_SNAPSHOT)
+    throw new Error("SNAPSHOT_REQUIRED");
   const sandbox = await Sandbox.create({
     token:
       process.env.VERCEL_TOKEN || auth?.token || process.env.VERCEL_OIDC_TOKEN!,

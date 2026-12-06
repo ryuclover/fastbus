@@ -2,8 +2,8 @@ import { config } from "dotenv";
 config({ path: ".env.local", quiet: true });
 import { mkdir, writeFile } from "node:fs/promises";
 import { db } from "../../server/database";
-import { withRequestBudget } from "../../monitoring/request-budget";
-import { closeProviderProxies } from "../../monitoring/proxy";
+import { withRequestBudget } from "../../monitoring/providers/request-budget";
+import { closeProviderProxies } from "../../monitoring/providers/proxy";
 import { ClickBusBrowserSession, closeClickBusBrowser } from "./browser";
 /** One bounded, read-only browser observation. Never exports cookies or signed headers. */
 export async function mapClickbus(

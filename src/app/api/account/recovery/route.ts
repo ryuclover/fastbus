@@ -10,8 +10,8 @@ import {
 import {
   requestRecovery,
   resetPassword,
-} from "@/lib/monitoring/account-recovery";
-import { VerificationError } from "@/lib/monitoring/contact-verification";
+} from "@/lib/monitoring/contact/account-recovery";
+import { VerificationError } from "@/lib/monitoring/contact/contact-verification";
 import { cloudMode, runCloudJob } from "@/lib/server/cloud-jobs";
 import { clientKey } from "@/lib/server/client-key";
 export const runtime = "nodejs";

@@ -1,6 +1,6 @@
 export interface CidadeSugerida {
-  nome: string
-  uf: string
+  nome: string;
+  uf: string;
 }
 
 export const cidadesSugeridas: CidadeSugerida[] = [
@@ -80,8 +80,8 @@ export const cidadesSugeridas: CidadeSugerida[] = [
   { nome: "Maraba", uf: "PA" },
   { nome: "Rondonopolis", uf: "MT" },
   { nome: "Dourados", uf: "MS" },
-]
+];
 
 export function valorCidade(cidade: CidadeSugerida): string {
-  return `${cidade.nome}::${cidade.uf}`
+  return `${cidade.nome}::${cidade.uf}`;
 }

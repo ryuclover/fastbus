@@ -25,8 +25,7 @@ export async function mappedCity(
     { slug: string } | undefined;
   if (row && acceptedSlugs(key).includes(row.slug)) return row.slug;
   const slug = await lookup();
-  if (!acceptedSlugs(key).includes(slug))
-    throw new Error("LOCATION_NOT_FOUND");
+  if (!acceptedSlugs(key).includes(slug)) throw new Error("LOCATION_NOT_FOUND");
   await db()
     .prepare(
       "INSERT INTO location_mappings(provider,city_key,scope,slug,version,verified_at) VALUES(?,?,'city',?,?,?) ON CONFLICT(provider,city_key,scope) DO UPDATE SET slug=excluded.slug,version=excluded.version,verified_at=excluded.verified_at WHERE excluded.verified_at>=location_mappings.verified_at",

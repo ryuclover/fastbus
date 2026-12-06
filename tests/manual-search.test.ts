@@ -11,9 +11,9 @@ import {
   listSearches,
   runSearchJob,
   finishSearch,
-} from "../src/lib/monitoring/manual-search";
-import { today, type MonitorConfig } from "../src/lib/monitoring/schema";
-import type { Query } from "../src/lib/monitoring/engine";
+} from "../src/lib/monitoring/search/manual-search";
+import { today, type MonitorConfig } from "../src/lib/monitoring/alerts/schema";
+import type { Query } from "../src/lib/monitoring/alerts/engine";
 import * as routes from "../src/app/api/search/route";
 
 const root = resolve("data", `search-test-${randomUUID()}`);

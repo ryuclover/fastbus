@@ -13,7 +13,7 @@ import {
   diagnosticsStatus,
   enqueueDiagnostic,
   finishDiagnostic,
-} from "@/lib/monitoring/health-checks";
+} from "@/lib/monitoring/runtime/health-checks";
 import { cloudMode, runCloudJob } from "@/lib/server/cloud-jobs";
 import { providerIds } from "@/types/providers";
 export const runtime = "nodejs";

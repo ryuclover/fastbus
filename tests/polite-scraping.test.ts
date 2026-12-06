@@ -5,14 +5,14 @@ import {
   challengeResponse,
   isChallengeHtml,
   retryAfterMs,
-} from "../src/lib/monitoring/response-policy";
+} from "../src/lib/monitoring/providers/response-policy";
 import {
   withRequestBudget,
   monitoredFetch,
-} from "../src/lib/monitoring/request-budget";
-import { freeBrowserEgress } from "../src/lib/monitoring/free-egress";
-import { LookupCache } from "../src/lib/monitoring/lookup-cache";
-import { publicBrowserEnvironment } from "../src/lib/monitoring/browser-environment";
+} from "../src/lib/monitoring/providers/request-budget";
+import { freeBrowserEgress } from "../src/lib/monitoring/providers/free-egress";
+import { LookupCache } from "../src/lib/monitoring/search/lookup-cache";
+import { publicBrowserEnvironment } from "../src/lib/monitoring/runtime/browser-environment";
 import { fetchGuanabaraDirect } from "../src/lib/scrapers/guanabara/client";
 import { scrapeMobifacilAoVivo as scrapeMobifacil } from "../src/lib/scrapers/mobifacil/client";
 
@@ -293,7 +293,10 @@ test("Mobifacil uses known city slugs without redundant discovery requests", asy
   try {
     await scrapeMobifacil("Sao Paulo", "SP", "Curitiba", "PR", "2026-11-22");
     assert.equal(urls.length, 1);
-    assert.match(urls[0], /passagem-de-onibus\/sao-paulo-todos-sp\/curitiba-pr/);
+    assert.match(
+      urls[0],
+      /passagem-de-onibus\/sao-paulo-todos-sp\/curitiba-pr/,
+    );
   } finally {
     globalThis.fetch = original;
   }

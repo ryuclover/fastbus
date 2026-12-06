@@ -7,7 +7,7 @@ import {
   checkMonitoringResponse,
   blockMonitoringRequests,
   type RequestBudget,
-} from "../../monitoring/request-budget";
+} from "../../monitoring/providers/request-budget";
 import {
   resolverSlugClickBus,
   clickBusTripUrl,
@@ -15,9 +15,9 @@ import {
 } from "./client";
 import { isClickBusChallengeHtml, parseClickBusTripPage } from "./benefits";
 import type { ScraperResult } from "../types";
-import { diagnosticCode } from "../../monitoring/diagnostics";
-import { freeBrowserEgress } from "../../monitoring/free-egress";
-import { publicBrowserEnvironment } from "../../monitoring/browser-environment";
+import { diagnosticCode } from "../../monitoring/runtime/diagnostics";
+import { freeBrowserEgress } from "../../monitoring/providers/free-egress";
+import { publicBrowserEnvironment } from "../../monitoring/runtime/browser-environment";
 import { prepareExtensionControls } from "./extension-controls";
 
 let contextPromise: Promise<BrowserContext> | undefined;

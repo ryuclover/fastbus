@@ -1,4 +1,4 @@
-import type { MonitorConfig } from "../lib/monitoring/schema";
+import type { MonitorConfig } from "../lib/monitoring/alerts/schema";
 import type { ProvedorId } from "./providers";
 import type { OfferEvidence, AcquisitionOutcome } from "../lib/scrapers/types";
 export type SearchTrip = {

@@ -14,13 +14,13 @@ import {
   archiveSessionProfile,
   assertSessionArchive,
   includeProfilePath,
-} from "../src/lib/monitoring/session-profile";
+} from "../src/lib/monitoring/runtime/session-profile";
 import {
   EncryptedWhatsAppStore,
   syncWhatsApp,
   createAuth,
   authSessionName,
-} from "../src/lib/monitoring/whatsapp";
+} from "../src/lib/monitoring/contact/whatsapp";
 
 const root = resolve("data", `store-test-${randomUUID()}`);
 process.env.FASTBUS_DATA_DIR = root;

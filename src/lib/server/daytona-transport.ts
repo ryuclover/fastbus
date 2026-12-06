@@ -2,7 +2,7 @@ import type { Sandbox } from "@daytona/sdk";
 import { randomBytes, randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
-import type { AlertTransport } from "../monitoring/whatsapp";
+import type { AlertTransport } from "../monitoring/contact/whatsapp";
 
 const stateSchema = z
   .object({

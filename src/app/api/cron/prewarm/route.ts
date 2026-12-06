@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { prewarmPopularRoutes } from "@/lib/monitoring/prewarm";
+import { prewarmPopularRoutes } from "@/lib/monitoring/search/prewarm";
 import { json } from "@/lib/server/http";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

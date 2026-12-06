@@ -6,15 +6,18 @@ import { setTimeout as delay } from "node:timers/promises";
 import { db } from "./database";
 import { seal } from "./crypto";
 import { serviceId } from "./whatsapp-service";
-import { claimWorker, releaseWorker } from "../monitoring/lease";
-import { runDiagnostic, finishDiagnostic } from "../monitoring/health-checks";
-import { drainAlerts } from "../monitoring/engine";
-import { deliverVerification } from "../monitoring/contact-verification";
-import { deliverRecovery } from "../monitoring/account-recovery";
+import { claimWorker, releaseWorker } from "../monitoring/runtime/lease";
+import {
+  runDiagnostic,
+  finishDiagnostic,
+} from "../monitoring/runtime/health-checks";
+import { drainAlerts } from "../monitoring/alerts/engine";
+import { deliverVerification } from "../monitoring/contact/contact-verification";
+import { deliverRecovery } from "../monitoring/contact/account-recovery";
 import {
   sendTestWithTransport,
   sendWithTransport,
-} from "../monitoring/whatsapp";
+} from "../monitoring/contact/whatsapp";
 import { withDaytonaChannel } from "./daytona-transport";
 export const daytonaWhatsApp = () =>
   process.env.FASTBUS_WHATSAPP_RUNTIME === "daytona";

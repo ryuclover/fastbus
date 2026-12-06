@@ -1,27 +1,30 @@
-import { alertIsCurrent } from "./alert-validity";
-import { priceInReais } from "../money";
+import { alertIsCurrent } from "../alerts/alert-validity";
+import { priceInReais } from "../../money";
 import { readFile, writeFile, mkdir, rm, readdir } from "node:fs/promises";
 import { join, resolve, sep } from "node:path";
 import { Client, RemoteAuth } from "whatsapp-web.js";
 import QRCode from "qrcode";
-import { archiveSessionProfile, assertSessionArchive } from "./session-profile";
-import { db, dataDir, transaction } from "../server/database";
-import { seal, unseal, emailIndex } from "../server/crypto";
-import { serviceId } from "../server/whatsapp-service";
+import {
+  archiveSessionProfile,
+  assertSessionArchive,
+} from "../runtime/session-profile";
+import { db, dataDir, transaction } from "../../server/database";
+import { seal, unseal, emailIndex } from "../../server/crypto";
+import { serviceId } from "../../server/whatsapp-service";
 import { getContact, phoneSchema } from "./contact";
-import { DeliveryUncertain, type AlertPayload } from "./engine";
-import { connectionError } from "./connection-error";
+import { DeliveryUncertain, type AlertPayload } from "../alerts/engine";
+import { connectionError } from "../providers/connection-error";
 import { deliverVerification } from "./contact-verification";
 import { deliverRecovery } from "./account-recovery";
 import {
   saveSessionBackup,
   readSessionBackup,
   deleteSessionBackup,
-} from "../server/session-backup";
+} from "../../server/session-backup";
 import {
   installNavigationRecovery,
   configureWhatsAppNavigation,
-} from "./navigation-recovery";
+} from "../providers/navigation-recovery";
 const clients = new Map<
   string,
   {

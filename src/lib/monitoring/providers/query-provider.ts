@@ -1,7 +1,7 @@
 import { withRequestBudget } from "./request-budget";
-import type { Query } from "./engine";
-import { adaptadoresProvedores } from "../services/provedores";
-import { diagnosticCode } from "./diagnostics";
+import type { Query } from "../alerts/engine";
+import { adaptadoresProvedores } from "../../services/provedores";
+import { diagnosticCode } from "../runtime/diagnostics";
 import { recordProviderOutcome } from "./provider-health";
 
 export const queryProvider: Query = async (config, provider, date) => {

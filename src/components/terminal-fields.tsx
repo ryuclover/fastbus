@@ -1,4 +1,4 @@
-import type { MonitorConfig } from "../lib/monitoring/schema";
+import type { MonitorConfig } from "../lib/monitoring/alerts/schema";
 
 export function TerminalFields({
   form,

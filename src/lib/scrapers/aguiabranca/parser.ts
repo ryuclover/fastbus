@@ -9,11 +9,7 @@ import type { ResultItem } from "../types";
  * layout stops matching, the parser reports `layout_changed` instead of "no trips".
  */
 export type AguiaParseOutcome =
-  | "trips"
-  | "empty"
-  | "unknown_route"
-  | "blocked"
-  | "layout_changed";
+  "trips" | "empty" | "unknown_route" | "blocked" | "layout_changed";
 
 export interface AguiaParseResult {
   outcome: AguiaParseOutcome;
@@ -44,9 +40,7 @@ function field(card: string, name: string) {
 export function wallDuration(saida?: string, chegada?: string) {
   const parse = (value?: string) => {
     const m = value?.match(/(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/);
-    return m
-      ? Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4], +m[5])
-      : Number.NaN;
+    return m ? Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]) : Number.NaN;
   };
   const diff = parse(chegada) - parse(saida);
   if (!Number.isFinite(diff) || diff <= 0) return undefined;
@@ -69,10 +63,7 @@ function priceOf(card: string) {
     return parsed !== undefined && parsed >= 0 ? parsed : undefined;
   }
   const text = card.match(/R\$(?:&nbsp;|\s)*([\d.,]+)/i)?.[1];
-  if (
-    !text ||
-    !/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{2})?$/.test(text)
-  )
+  if (!text || !/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{2})?$/.test(text))
     return undefined;
   const parsed = decimalPrice.safeParse(
     text.replace(/\./g, "").replace(",", "."),
@@ -104,8 +95,7 @@ export function parseAguiaHtml(
   const allCards = html.match(CARD_REGEX) || [];
   // Each trip is rendered twice (hidden data block + a "flight-option" visual wrapper).
   // Drop the wrapper when the structured block for the same service id exists.
-  const serviceId = (card: string) =>
-    card.match(/\sid="service-([^"]+)"/)?.[1];
+  const serviceId = (card: string) => card.match(/\sid="service-([^"]+)"/)?.[1];
   const structured = new Set(
     allCards.filter((card) => field(card, "saida")).map(serviceId),
   );
@@ -153,7 +143,8 @@ export function parseAguiaHtml(
     );
 
     const freeText = field(card, "assentos-livres");
-    const free = freeText && /^\d+$/.test(freeText) ? Number(freeText) : undefined;
+    const free =
+      freeText && /^\d+$/.test(freeText) ? Number(freeText) : undefined;
     const price = priceOf(card);
     if (
       !commercialCard.safeParse({
@@ -245,7 +236,10 @@ export function parseAguiaHtml(
 
   if (base.candidates > 0) {
     // Cards exist: either all are unavailable (valid) or the markup changed.
-    if (base.rejected === 0 || base.soldOut + base.notSold + base.connections > 0)
+    if (
+      base.rejected === 0 ||
+      base.soldOut + base.notSold + base.connections > 0
+    )
       return { ...base, outcome: "empty" };
     return {
       ...base,

@@ -14,13 +14,13 @@ delete process.env.VERCEL;
 delete process.env.FASTBUS_CLOUD_MODE;
 const { db, closeDatabase } = await import("../../lib/server/db.ts");
 const { seal } = await import("../../lib/server/crypto.ts");
-const { today, monitorSchema } = await import("../../lib/monitoring/schema.ts");
+const { today, monitorSchema } = await import("../../lib/monitoring/alerts/schema.ts");
 const { recordResult, deliverOne, runOneQuery } =
-  await import("../../lib/monitoring/engine.ts");
+  await import("../../lib/monitoring/alerts/engine.ts");
 const { enqueueSearch, runSearchJob, listSearches } =
-  await import("../../lib/monitoring/manual-search.ts");
+  await import("../../lib/monitoring/search/manual-search.ts");
 const { freeBrowserEgress } =
-  await import("../../lib/monitoring/free-egress.ts");
+  await import("../../lib/monitoring/providers/free-egress.ts");
 const { fetchGuanabaraDirect } =
   await import("../../lib/scrapers/guanabara/client.ts");
 const config = {

@@ -25,15 +25,15 @@ import {
   UserRound,
 } from "lucide-react";
 import { cidadesSugeridas, valorCidade } from "@/lib/cidades-sugeridas";
-import { today } from "@/lib/monitoring/schema";
-import { supportsMonitoring } from "@/lib/monitoring/capabilities";
+import { today } from "@/lib/monitoring/alerts/schema";
+import { supportsMonitoring } from "@/lib/monitoring/providers/capabilities";
 import {
   PROVIDER_CAPABILITIES,
   providerIds,
   type ProvedorId,
 } from "@/types/providers";
-import type { ProviderStatus } from "@/lib/monitoring/provider-health";
-import type { PublicSearchResult } from "@/lib/monitoring/public-search";
+import type { ProviderStatus } from "@/lib/monitoring/providers/provider-health";
+import type { PublicSearchResult } from "@/lib/monitoring/search/public-search";
 import type { SearchTrip } from "@/types/manual-search";
 import { api } from "@/lib/api-client";
 import "./home.css";

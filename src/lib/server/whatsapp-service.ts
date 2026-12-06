@@ -1,6 +1,6 @@
 import { db } from "./database";
 import { unseal } from "./crypto";
-import { connectionMessages } from "../monitoring/connection-error";
+import { connectionMessages } from "../monitoring/providers/connection-error";
 export const serviceId = "00000000-0000-4000-8000-000000000001";
 export async function finishWhatsAppExecution() {
   await db()

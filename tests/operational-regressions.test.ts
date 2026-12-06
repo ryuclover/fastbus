@@ -1,6 +1,6 @@
 import { test, after } from "node:test";
-import { runOneQuery } from "../src/lib/monitoring/engine";
-import { diagnosticCode } from "../src/lib/monitoring/diagnostics";
+import { runOneQuery } from "../src/lib/monitoring/alerts/engine";
+import { diagnosticCode } from "../src/lib/monitoring/runtime/diagnostics";
 import assert from "node:assert/strict";
 import { randomUUID, randomBytes } from "node:crypto";
 import { resolve, sep } from "node:path";
@@ -11,17 +11,17 @@ import {
   drainAlerts,
   targetFor,
   type AlertPayload,
-} from "../src/lib/monitoring/engine";
+} from "../src/lib/monitoring/alerts/engine";
 import {
   today,
   monitorSchema,
   type MonitorConfig,
-} from "../src/lib/monitoring/schema";
+} from "../src/lib/monitoring/alerts/schema";
 import {
   requestRecovery,
   resetPassword,
   deliverRecovery,
-} from "../src/lib/monitoring/account-recovery";
+} from "../src/lib/monitoring/contact/account-recovery";
 import { serviceId } from "../src/lib/server/whatsapp-service";
 const root = resolve("data", `operational-test-${randomUUID()}`);
 process.env.FASTBUS_DATA_DIR = root;

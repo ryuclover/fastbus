@@ -32,7 +32,7 @@ Os testes de contrato cobrem preço zero, campos extras, valores inválidos, dat
 
 Os adaptadores compartilham ResultItem, mas faltam identidade da viagem, terminais, instante de coleta e validade. Casts TypeScript e arrays de any não validam o conteúdo recebido. O resultado também mistura disponibilidade com sucesso da consulta.
 
-Pontos de partida no código: `src/lib/scrapers/types.ts`, `src/lib/monitoring/query-provider.ts`, `src/lib/services/provedores.ts`. As linhas são referências da revisão de 04/11/2026 e podem mudar.
+Pontos de partida no código: `src/lib/scrapers/types.ts`, `src/lib/monitoring/providers/query-provider.ts`, `src/lib/services/provedores.ts`. As linhas são referências da revisão de 04/11/2026 e podem mudar.
 
 ## Implementação passo a passo
 

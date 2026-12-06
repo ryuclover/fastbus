@@ -2,7 +2,7 @@ import { commercialCard } from "../raw-contracts";
 import { parseBuserHtml } from "./parser";
 import { ResultItem, ScraperResult } from "../types";
 import { fetchWithRetry } from "../../http-client";
-import { isMonitoringRequest } from "../../monitoring/request-budget";
+import { isMonitoringRequest } from "../../monitoring/providers/request-budget";
 
 function normalizarSlugBuser(cidade: string, uf: string): string {
   const clean = cidade

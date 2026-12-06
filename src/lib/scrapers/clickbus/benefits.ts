@@ -5,7 +5,7 @@ export type ClickBusQuotas = {
   preco50?: number;
 };
 
-export { isChallengeHtml as isClickBusChallengeHtml } from "../../monitoring/response-policy";
+export { isChallengeHtml as isClickBusChallengeHtml } from "../../monitoring/providers/response-policy";
 
 import { parseProviderMoney } from "../../money";
 

@@ -1,19 +1,19 @@
-import { comparableCents } from "../money";
+import { comparableCents } from "../../money";
 import { randomUUID } from "node:crypto";
-import { db, transaction, rateLimit } from "../server/database";
-import { seal, unseal } from "../server/crypto";
-import { HttpError } from "../server/http";
-import { today, type MonitorConfig } from "./schema";
-import { matches, safePurchaseUrl, type Query } from "./engine";
-import { providerSpacing, providerBackoff } from "./pacing";
-import { diagnosticCode } from "./diagnostics";
+import { db, transaction, rateLimit } from "../../server/database";
+import { seal, unseal } from "../../server/crypto";
+import { HttpError } from "../../server/http";
+import { today, type MonitorConfig } from "../alerts/schema";
+import { matches, safePurchaseUrl, type Query } from "../alerts/engine";
+import { providerSpacing, providerBackoff } from "../providers/pacing";
+import { diagnosticCode } from "../runtime/diagnostics";
 import type {
   ManualSearch,
   SearchTarget,
   SearchTrip,
-} from "../../types/manual-search";
-import type { ProvedorId } from "../../types/providers";
-import type { ScraperResult } from "../scrapers/types";
+} from "../../../types/manual-search";
+import type { ProvedorId } from "../../../types/providers";
+import type { ScraperResult } from "../../scrapers/types";
 
 /** Converts validated provider items into the trips shown to people. */
 export function tripsFromResult(

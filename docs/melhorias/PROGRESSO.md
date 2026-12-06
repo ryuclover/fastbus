@@ -41,7 +41,7 @@ Status consolidado: **Todos os guias (01 ao 13) concluídos localmente com suít
 
 ## Guia 09 concluído localmente
 
-- Ciclo de vida da sessão e perfil do WhatsApp isolado em `src/lib/monitoring/session-profile.ts` com lock exclusivo e encerramento limpo sem logout acidental.
+- Ciclo de vida da sessão e perfil do WhatsApp isolado em `src/lib/monitoring/runtime/session-profile.ts` com lock exclusivo e encerramento limpo sem logout acidental.
 - Protocolo do Daytona (`src/lib/server/daytona-transport.ts`) estritamente tipado por jobs RPC, sem exposição de comandos bash arbitrários.
 - Preservação de ambientes compartilhados (Olympus) respeitando ownership de processos.
 - Testes validados em `tests/admin-whatsapp.test.ts`, `tests/daytona-jobs.test.ts`, `tests/daytona-protocol.test.ts` e `tests/whatsapp-profile.test.ts`.
@@ -53,14 +53,14 @@ Status consolidado: **Todos os guias (01 ao 13) concluídos localmente com suít
 - Máquina de estados durável de alertas (`pending` -> `in_flight` -> `sent` / `expired`) com persistência antes do transporte.
 - Deduplicação atômica por impressão digital por monitor (viagem, benefício, usuário).
 - Revalidação prévia de partidas: viagens partidas antes do envio ou com dados expirados não acionam o canal de mensagens.
-- Gerenciamento seguro de contatos com validação por código descartável (hoje de 6 dígitos) em `src/lib/monitoring/contact-verification.ts`.
+- Gerenciamento seguro de contatos com validação por código descartável (hoje de 6 dígitos) em `src/lib/monitoring/contact/contact-verification.ts`.
 - Testes validados em `tests/contact-verification.test.ts` e `tests/whatsapp-store.test.ts`.
 
 ---
 
 ## Guia 07 concluído localmente
 
-- Concorrência de workers coordenada por leases atômicas com verificação de dono (`claimWorker` e `releaseWorker` em `src/lib/monitoring/lease.ts`).
+- Concorrência de workers coordenada por leases atômicas com verificação de dono (`claimWorker` e `releaseWorker` em `src/lib/monitoring/runtime/lease.ts`).
 - Janela deslizante determinística de 14 dias para monitoramento contínuo sem estouro de capacidade.
 - Endpoint de cron (`src/app/api/cron/monitor/route.ts`) protegido com modelo fail-closed exigindo segredo `CRON_SECRET`.
 - Testes validados em `tests/cloud-database.test.ts` e `tests/operational-regressions.test.ts`.
@@ -69,8 +69,8 @@ Status consolidado: **Todos os guias (01 ao 13) concluídos localmente com suít
 
 ## Guia 06 concluído localmente
 
-- Cache delimitado de metadados de localidade com TTL de 6h e política LRU (`src/lib/monitoring/lookup-cache.ts`).
-- Preservação e persistência imediata de resultados parciais em caso de interrupção ou falha de fontes subsequentes (`src/lib/monitoring/manual-search.ts`).
+- Cache delimitado de metadados de localidade com TTL de 6h e política LRU (`src/lib/monitoring/search/lookup-cache.ts`).
+- Preservação e persistência imediata de resultados parciais em caso de interrupção ou falha de fontes subsequentes (`src/lib/monitoring/search/manual-search.ts`).
 - Retomada de busca com controle de pausas (`nextAt`) e persistência segura em banco.
 - Testes validados em `tests/manual-search.test.ts` e `tests/location-store.test.ts`.
 

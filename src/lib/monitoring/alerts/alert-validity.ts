@@ -1,7 +1,7 @@
 import type { AlertPayload } from "./engine";
-import { localInstant } from "../scrapers/travel-time";
-import { originZone } from "../scrapers/location-zone";
-import { brlCents } from "../money";
+import { localInstant } from "../../scrapers/travel-time";
+import { originZone } from "../../scrapers/location-zone";
+import { brlCents } from "../../money";
 
 export function alertIsCurrent(payload: AlertPayload, now = Date.now()) {
   const evidence = payload.evidence;

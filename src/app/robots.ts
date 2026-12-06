@@ -1,14 +1,16 @@
-import type { MetadataRoute } from 'next'
+import type { MetadataRoute } from "next";
 
 const origin =
   process.env.APP_ORIGIN ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : 'http://localhost:3000')
+    : "http://localhost:3000");
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: '*', allow: '/', disallow: ['/api/', '/painel', '/admin'] }],
+    rules: [
+      { userAgent: "*", allow: "/", disallow: ["/api/", "/painel", "/admin"] },
+    ],
     sitemap: `${origin}/sitemap.xml`,
-  }
+  };
 }

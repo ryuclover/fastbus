@@ -15,8 +15,8 @@ import {
   type MonitorConfig,
   type MonitorRow,
   today,
-} from "@/lib/monitoring/schema";
-import { supportsMonitoring } from "@/lib/monitoring/capabilities";
+} from "@/lib/monitoring/alerts/schema";
+import { supportsMonitoring } from "@/lib/monitoring/providers/capabilities";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {

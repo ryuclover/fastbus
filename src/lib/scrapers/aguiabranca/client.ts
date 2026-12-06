@@ -1,7 +1,7 @@
 import { ScraperResult } from "../types";
 import { parseAguiaHtml } from "./parser";
 import { fetchWithRetry } from "../../http-client";
-import { blockMonitoringRequests } from "../../monitoring/request-budget";
+import { blockMonitoringRequests } from "../../monitoring/providers/request-budget";
 
 function normalizarSlugAguia(cidade: string, uf: string): string {
   const nomeLimpo = (cidade || "")

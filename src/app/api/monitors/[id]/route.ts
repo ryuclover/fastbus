@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { db, transaction } from "@/lib/server/database";
 import { seal } from "@/lib/server/crypto";
-import { monitorSchema } from "@/lib/monitoring/schema";
+import { monitorSchema } from "@/lib/monitoring/alerts/schema";
 import {
   body,
   endpoint,

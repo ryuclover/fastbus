@@ -41,7 +41,7 @@ Consultas SELECT realizadas em 30/10, aproximadamente às 09h09 de Brasília:
 
 O monitor está ativo, mas a fonte acumula nove falhas. A configuração salva e a execução do processo não equivalem a uma consulta bem-sucedida. O código exige navegador, inicialização da extensão Browsec, país de saída confirmado e compatibilidade com o conteúdo do ClickBus. A auditoria não atribui a falha a uma dessas dependências sem evidência adicional.
 
-Referências: `lib/scrapers/clickbus/browser.ts`, `lib/monitoring/query-provider.ts`, `lib/monitoring/engine.ts:224`.
+Referências: `lib/scrapers/clickbus/browser.ts`, `lib/monitoring/providers/query-provider.ts`, `lib/monitoring/alerts/engine.ts:224`.
 
 Necessário: preservar um diagnóstico sanitizado por execução e verificar uma única consulta real no mesmo ambiente Linux de produção, comparando com a página correspondente. Separar erro técnico de indisponibilidade de vagas. Não tentar contornar bloqueios repetindo chamadas ou alternando identidades.
 
@@ -49,7 +49,7 @@ Necessário: preservar um diagnóstico sanitizado por execução e verificar uma
 
 Sem backup, o worker não consegue restaurar o WhatsApp para enviar. O destinatário continua desativado porque o código real não foi enviado/confirmado. É necessário concluir pareamento, aguardar backup, enviar código, confirmar pela interface e testar novamente após encerrar e reabrir o navegador. Gerar QR é somente uma etapa intermediária.
 
-Referências: `scripts/cloud-worker.ts:56`, `lib/monitoring/whatsapp.ts:153`, `lib/monitoring/contact-verification.ts`.
+Referências: `scripts/cloud-worker.ts:56`, `lib/monitoring/contact/whatsapp.ts:153`, `lib/monitoring/contact/contact-verification.ts`.
 
 ### P1 — Janela de 14 dias pode deixar datas permanentemente sem consulta
 
@@ -64,7 +64,7 @@ Referências: `scripts/cloud-worker.ts:56`, `lib/monitoring/whatsapp.ts:153`, `l
 
 A data 31/10 nunca é consultada nessa simulação, embora esteja dentro da janela durante parte do período. Não basta testar que uma chamada retorna 14 datas diferentes mantendo o relógio parado.
 
-Referência: `lib/monitoring/engine.ts:60`. Reprodução local, sem rede: `node --import tsx scratch/audit-rolling-window.mjs`.
+Referência: `lib/monitoring/alerts/engine.ts:60`. Reprodução local, sem rede: `node --import tsx scratch/audit-rolling-window.mjs`.
 
 Necessário: planejar cobertura por datas absolutas e acompanhar o que foi efetivamente verificado. Definir explicitamente a cobertura possível por execução. Com a frequência atual, uma chamada não varre as duas semanas.
 
@@ -76,7 +76,7 @@ Reprodução isolada: uma fila com um alerta vencido seguido de um válido resul
 
 Além disso, pedidos de código que chegam enquanto outro Sandbox está ocupado podem ficar pendentes. Um código que dura dez minutos não pode depender da chamada diária seguinte. `confirmContact` ativa o destinatário, mas não retoma por si só a fila de oportunidades.
 
-Referências: `scripts/cloud-worker.ts:82`, `lib/monitoring/engine.ts:268`, `app/api/whatsapp/route.ts`. Reprodução: `npx tsx scratch/audit-alert-queue.ts`.
+Referências: `scripts/cloud-worker.ts:82`, `lib/monitoring/alerts/engine.ts:268`, `app/api/whatsapp/route.ts`. Reprodução: `npx tsx scratch/audit-alert-queue.ts`.
 
 Necessário: processar itens elegíveis dentro do orçamento da execução e ter retomada compatível com os prazos de código/alerta, com limites claros de chamadas e custo. Tratar vencidos sem consumir toda a chance de entrega.
 

@@ -6,7 +6,7 @@ import { fetchWithRetry } from "../../http-client";
 import {
   currentMonitoringBudget,
   remainingMonitoringRequests,
-} from "../../monitoring/request-budget";
+} from "../../monitoring/providers/request-budget";
 
 /** 400/404/422 mean the origin/destination pair is unknown to Guanabara (not a block). */
 function isUnservedRouteStatus(status: number) {

@@ -1,4 +1,4 @@
-import { monitoredFetch } from "./monitoring/request-budget";
+import { monitoredFetch } from "./monitoring/providers/request-budget";
 
 /** One attempt only. The monitoring scheduler owns retries and provider backoff. */
 export async function fetchWithRetry(

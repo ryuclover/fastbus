@@ -4,8 +4,11 @@ import { randomUUID } from "node:crypto";
 import { rmSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { db, transaction, closeDatabase } from "../src/lib/server/database";
-import { claimWorker, releaseWorker } from "../src/lib/monitoring/lease";
-import { monitorSchema, today } from "../src/lib/monitoring/schema";
+import {
+  claimWorker,
+  releaseWorker,
+} from "../src/lib/monitoring/runtime/lease";
+import { monitorSchema, today } from "../src/lib/monitoring/alerts/schema";
 import { GET } from "../src/app/api/cron/monitor/route";
 
 const root = resolve("data", `cloud-test-${randomUUID()}`);

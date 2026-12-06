@@ -8,16 +8,16 @@ import {
   requestContact,
   confirmContact,
   deliverVerification,
-} from "../src/lib/monitoring/contact-verification";
-import { getContact } from "../src/lib/monitoring/contact";
+} from "../src/lib/monitoring/contact/contact-verification";
+import { getContact } from "../src/lib/monitoring/contact/contact";
 import { serviceId } from "../src/lib/server/whatsapp-service";
 import { seal } from "../src/lib/server/crypto";
-import { targetFor } from "../src/lib/monitoring/engine";
+import { targetFor } from "../src/lib/monitoring/alerts/engine";
 import {
   monitorSchema,
   today,
   type MonitorConfig,
-} from "../src/lib/monitoring/schema";
+} from "../src/lib/monitoring/alerts/schema";
 
 const root = resolve("data", `verification-test-${randomUUID()}`);
 process.env.FASTBUS_DATA_DIR = root;

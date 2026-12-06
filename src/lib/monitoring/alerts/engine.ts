@@ -1,19 +1,26 @@
-import { brlCents, comparableCents } from "../money";
-import { localInstant } from "../scrapers/travel-time";
-import { originZone } from "../scrapers/location-zone";
+import { brlCents, comparableCents } from "../../money";
+import { localInstant } from "../../scrapers/travel-time";
+import { originZone } from "../../scrapers/location-zone";
 import { alertIsCurrent } from "./alert-validity";
-import { locationKey } from "../scrapers/location";
+import { locationKey } from "../../scrapers/location";
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
-import { db, transaction } from "../server/database";
-import { digest, seal, unseal } from "../server/crypto";
+import { db, transaction } from "../../server/database";
+import { digest, seal, unseal } from "../../server/crypto";
 import { today, type MonitorConfig, type MonitorRow } from "./schema";
-import type { ResultItem, ScraperResult } from "../scrapers/types";
-import { monitorSpacing, providerSpacing, providerBackoff } from "./pacing";
-import { supportsMonitoring, capabilityMessage } from "./capabilities";
-import { diagnosticCode } from "./diagnostics";
+import type { ResultItem, ScraperResult } from "../../scrapers/types";
+import {
+  monitorSpacing,
+  providerSpacing,
+  providerBackoff,
+} from "../providers/pacing";
+import {
+  supportsMonitoring,
+  capabilityMessage,
+} from "../providers/capabilities";
+import { diagnosticCode } from "../runtime/diagnostics";
 export type AlertPayload = {
-  evidence?: import("../scrapers/types").OfferEvidence;
+  evidence?: import("../../scrapers/types").OfferEvidence;
   departureAt?: number;
   priceMinor?: number;
   providerTripId?: string;

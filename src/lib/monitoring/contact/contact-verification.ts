@@ -1,8 +1,8 @@
 import { randomInt, randomUUID, timingSafeEqual } from "node:crypto";
-import { db, transaction, rateLimit } from "../server/database";
-import { seal, unseal, emailIndex } from "../server/crypto";
+import { db, transaction, rateLimit } from "../../server/database";
+import { seal, unseal, emailIndex } from "../../server/crypto";
 import { getContact } from "./contact";
-import { serviceId } from "../server/whatsapp-service";
+import { serviceId } from "../../server/whatsapp-service";
 import type { AlertTransport } from "./whatsapp";
 
 export class VerificationError extends Error {

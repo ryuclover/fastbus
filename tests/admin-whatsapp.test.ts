@@ -11,8 +11,8 @@ import { serviceId } from "../src/lib/server/whatsapp-service";
 import {
   sendWithTransport,
   type AlertTransport,
-} from "../src/lib/monitoring/whatsapp";
-import type { AlertPayload } from "../src/lib/monitoring/engine";
+} from "../src/lib/monitoring/contact/whatsapp";
+import type { AlertPayload } from "../src/lib/monitoring/alerts/engine";
 import * as account from "../src/app/api/account/[action]/route";
 import * as contact from "../src/app/api/whatsapp/route";
 import * as admin from "../src/app/api/admin/whatsapp/route";

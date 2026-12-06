@@ -71,10 +71,7 @@ export function resolveExactSlug(
           : undefined;
     if (typeof uf === "string" && !expected.endsWith("-" + uf.toLowerCase()))
       continue;
-    if (
-      typeof slug === "string" &&
-      acceptedSlugs(expected).includes(slug)
-    ) {
+    if (typeof slug === "string" && acceptedSlugs(expected).includes(slug)) {
       matches.add(slug);
       if (
         "id" in candidate &&
