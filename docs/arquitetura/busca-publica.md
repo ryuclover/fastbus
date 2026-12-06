@@ -57,3 +57,13 @@ A busca vive na URL (`src/lib/search-link.ts`), então qualquer resultado pode s
 | `fontes`    | lista de provedores; omitido quando são todos                                                 |
 
 Valores inválidos são ignorados, nunca confiados. Se origem, destino e data forem válidos, a página já busca ao abrir. `generateMetadata` em `src/app/page.tsx` dá título e prévia próprios à rota. O período máximo é de 7 dias para respeitar o limite de buscas por IP; a faixa de preço por dia destaca o dia mais barato.
+
+## Aquecimento do cache a cada 3 horas
+
+`src/lib/monitoring/search/prewarm.ts` mantém as rotas mais buscadas (12 corredores, nos dois sentidos) prontas para hoje e os próximos 2 dias, nas fontes que respondem sem navegador. Assim a maioria das buscas vem do cache e as fontes originais recebem poucas chamadas.
+
+- **Gatilho:** o workflow `.github/workflows/prewarm.yml` chama `/api/cron/prewarm` a cada 3 horas, num minuto aleatório (a Vercel Hobby só permite cron diário). Precisa do segredo `CRON_SECRET` no GitHub, com o mesmo valor da Vercel.
+- **O que consulta:** só o que venceu (resposta com mais de 3 horas, nunca consultada, ou falha com mais de 45 min), da mais antiga para a mais nova.
+- **Alternância:** a ordem é embaralhada a cada rodada e intercalada para que a mesma fonte nunca receba duas consultas seguidas nem duas rotas vizinhas sejam iguais; entre consultas há pausa de 2,5 a 5 s.
+- **Retomável:** cada chamada para no prazo e informa quantas ficaram pendentes; o workflow repete até terminar (máx. 8 chamadas).
+- **Frescor:** respostas aquecidas valem 4 horas (as de visitantes valem 30 min) e ficam rotuladas com o horário da consulta. Fontes em pausa ou bloqueadas são puladas.

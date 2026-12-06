@@ -181,24 +181,50 @@ function fromStale(stale: Cached | null, reason: PublicSearchResult) {
 
 const inflight = new Map<string, Promise<PublicSearchResult>>();
 
-/** One provider and one date, no account. Cached, rate limited and block-aware. */
-export async function publicSearch(
-  input: PublicSearchInput,
-  client: string,
-  query: Query = queryProvider,
-): Promise<PublicSearchResult> {
-  const cacheKey = [
+export type PublicSearchOptions = {
+  /** Internal warm-up: skips the per-visitor limit and keeps the answer fresh for longer. */
+  warm?: boolean;
+};
+/** Warmed answers stay fresh long enough to cover the gap between warm-up rounds. */
+export const WARM_FRESH_MS = 4 * 3600_000;
+
+export function publicCacheKey(input: PublicSearchInput) {
+  return [
     input.provider,
     input.origin,
     input.destination,
     input.date,
     input.benefit,
   ].join("|");
+}
+/** What the cache holds for this search, without touching the source. */
+export async function cachedEntry(input: PublicSearchInput) {
+  const entry = await readCache(publicCacheKey(input));
+  return entry
+    ? {
+        state: entry.state,
+        freshUntil: entry.freshUntil,
+        checkedAt: entry.checkedAt,
+      }
+    : null;
+}
+
+/** One provider and one date, no account. Cached, rate limited and block-aware. */
+export async function publicSearch(
+  input: PublicSearchInput,
+  client: string,
+  query: Query = queryProvider,
+  options: PublicSearchOptions = {},
+): Promise<PublicSearchResult> {
+  const cacheKey = publicCacheKey(input);
   const cached = await readCache(cacheKey);
   if (cached && cached.freshUntil > Date.now())
     return { ...cached, cached: true };
 
-  if (!(await rateLimit(`public-search:${client}`, 60, 10 * 60_000)))
+  if (
+    !options.warm &&
+    !(await rateLimit(`public-search:${client}`, 60, 10 * 60_000))
+  )
     throw new HttpError(
       429,
       "Muitas buscas em pouco tempo. Aguarde alguns minutos e tente novamente.",
@@ -207,7 +233,7 @@ export async function publicSearch(
   // Identical searches that arrive together share one provider request.
   const running = inflight.get(cacheKey);
   if (running) return { ...(await running) };
-  const job = refresh(input, cacheKey, cached, query).finally(() =>
+  const job = refresh(input, cacheKey, cached, query, options).finally(() =>
     inflight.delete(cacheKey),
   );
   inflight.set(cacheKey, job);
@@ -219,7 +245,9 @@ async function refresh(
   cacheKey: string,
   cached: Cached | null,
   query: Query,
+  options: PublicSearchOptions = {},
 ): Promise<PublicSearchResult> {
+  const freshMs = options.warm ? WARM_FRESH_MS : FRESH_MS;
   const unavailable = async (
     result: PublicSearchResult,
   ): Promise<PublicSearchResult> => {
@@ -317,9 +345,9 @@ async function refresh(
   if (state === "manual" && input.provider === "ClickBus") {
     // Guidance only: add the public route price so the screen still has something to show.
     const final = await unavailable(output);
-    await writeCache(cacheKey, final, FRESH_MS, STALE_MS);
+    await writeCache(cacheKey, final, freshMs, STALE_MS);
     return final;
   }
-  await writeCache(cacheKey, output, FRESH_MS, STALE_MS);
+  await writeCache(cacheKey, output, freshMs, STALE_MS);
   return output;
 }

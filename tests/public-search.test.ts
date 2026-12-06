@@ -270,7 +270,7 @@ test("ClickBus blocked searches fall back to the public route reference price", 
 });
 
 test("prewarm fills the cache for popular routes, skips blocked sources and respects the deadline", async () => {
-  const { prewarmPopularRoutes, popularRoutes } =
+  const { prewarmPopularRoutes, popularRoutes, WARM_DAYS } =
     await import("../src/lib/monitoring/search/prewarm");
   await health.recordProviderOutcome(
     "Embarca",
@@ -285,7 +285,7 @@ test("prewarm fills the cache for popular routes, skips blocked sources and resp
   const done = await prewarmPopularRoutes(Date.now() + 60000, query, 0);
   assert.equal(done.complete, true);
   assert.ok(!seen.includes("Embarca"));
-  assert.equal(done.warmed, popularRoutes.length * 2 * 3);
+  assert.equal(done.warmed, popularRoutes.length * WARM_DAYS * 3);
   const again = await prewarmPopularRoutes(Date.now() + 60000, query, 0);
   assert.equal(again.warmed, 0);
   db().prepare("DELETE FROM public_cache").run();
@@ -374,4 +374,47 @@ test("ClickBus guidance-only answers also carry the public route reference price
   } finally {
     globalThis.fetch = original;
   }
+});
+
+test("prewarm never hits one source twice in a row, resumes a cut round and keeps answers fresh for hours", async () => {
+  const { prewarmPopularRoutes, pendingWarmups, interleave } =
+    await import("../src/lib/monitoring/search/prewarm");
+  const sample = interleave(
+    ["A", "A", "A", "B", "B", "C"].map((provider, i) => ({
+      provider,
+      key: `r${i}`,
+    })),
+  );
+  for (let i = 1; i < sample.length; i++)
+    assert.notEqual(sample[i].provider, sample[i - 1].provider);
+
+  db().prepare("DELETE FROM public_cache").run();
+  db().prepare("DELETE FROM limits").run();
+  const queue = await pendingWarmups();
+  assert.ok(queue.length > 0);
+  for (let i = 1; i < queue.length; i++)
+    assert.notEqual(queue[i].provider, queue[i - 1].provider);
+  const seen: string[] = [];
+  const query: Query = async (_c, provider) => {
+    seen.push(provider);
+    return { result: okResult() };
+  };
+  // A round cut short leaves the rest due, and the next call continues from there.
+  let calls = 0;
+  const limited: Query = async (c, p, d) => {
+    if (++calls > 5) throw new Error("budget");
+    return query(c, p, d);
+  };
+  const first = await prewarmPopularRoutes(Date.now() + 60000, limited, 0);
+  assert.equal(first.complete, true);
+  assert.ok((await pendingWarmups()).length > 0);
+  const second = await prewarmPopularRoutes(Date.now() + 60000, query, 0);
+  assert.equal(second.complete, true);
+  assert.equal((await pendingWarmups()).length, 0);
+  for (let i = 1; i < seen.length; i++) assert.notEqual(seen[i], seen[i - 1]);
+  // Warm-up ignores the per-visitor limit and the answer stays fresh well past 30 minutes.
+  const row = db()
+    .prepare("SELECT payload FROM public_cache LIMIT 1")
+    .get() as { payload: string };
+  assert.ok(JSON.parse(row.payload).freshUntil > Date.now() + 3 * 3600_000);
 });

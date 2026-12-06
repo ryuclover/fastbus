@@ -1,0 +1,42 @@
+name: Aquecimento do cache
+# A cada 3 horas pede ao site que renove os preços das rotas mais buscadas nos próximos 3 dias.
+# O site escolhe sozinho o que está vencido, alterna rotas e fontes e espaça as consultas, então
+# quem busca depois recebe a resposta do cache e as fontes originais recebem poucas chamadas.
+# Precisa do segredo CRON_SECRET (o mesmo valor configurado na Vercel) em Settings > Secrets.
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+env:
+  SITE: https://fastbus-five.vercel.app
+concurrency:
+  group: prewarm
+  cancel-in-progress: false
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Aquecer o cache
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::warning::CRON_SECRET não configurado; nada foi aquecido."
+            exit 0
+          fi
+          # Horário levemente diferente a cada rodada, para não bater sempre no mesmo segundo.
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then sleep $((RANDOM % 600)); fi
+          echo "| Chamada | Consultadas | Puladas | Pendentes |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          for round in 1 2 3 4 5 6 7 8; do
+            curl --fail --silent --show-error --max-time 290 --retry 2 --retry-delay 15 \
+              -H "Authorization: Bearer $CRON_SECRET" "$SITE/api/cron/prewarm" -o out.json
+            cat out.json; echo
+            complete=$(ROUND=$round node -e '
+              const r = JSON.parse(require("fs").readFileSync("out.json", "utf8"));
+              require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, `| ${process.env.ROUND} | ${r.warmed} | ${r.skipped} | ${r.pending} |\n`);
+              console.log(r.complete ? "yes" : "no");
+            ')
+            [ "$complete" = "yes" ] && break
+          done
