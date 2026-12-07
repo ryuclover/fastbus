@@ -15,7 +15,7 @@
     "compare:interval": "tsx scripts/verify/test-interval-search.ts",
     "worker": "tsx scripts/dev/worker.ts",
     "setup": "node scripts/dev/setup.mjs",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p scripts/tsconfig.worker.json",
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "tsx scripts/verify/verify-e2e.ts",
     "format:check": "prettier --check src/app/page.tsx src/app/fastbus.css src/lib/server src/lib/monitoring tests scripts/dev/worker.ts",
@@ -60,5 +60,13 @@
     "ws": "^8.23.1",
     "basic-ftp": "^6.2.6",
     "tar": "^8.1.3"
+  },
+  "prettier": {
+    "endOfLine": "auto"
+  },
+  "postcss": {
+    "plugins": {
+      "@tailwindcss/postcss": {}
+    }
   }
 }

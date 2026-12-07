@@ -64,7 +64,7 @@ src/lib/monitoring/       alerts/ contact/ providers/ (transporte, limites, saú
 src/lib/server/           db/ (banco e esquemas), auth/ (criptografia, aparelhos), cloud/ (jobs, WhatsApp), http.ts
 extension/                extensão do navegador (empacotada em public/fastbus-extensao.zip)
 tests/                    testes e fixtures
-scripts/                  build/ cloud/ dev/ verify/ (veja scripts/README.md)
+scripts/                  build/ cloud/ dev/ verify/ e tsconfig.worker.json (veja scripts/README.md)
 docs/                     documentação
 .github/                  CI, aquecimento do cache, monitor de disponibilidade, modelos de issue/PR
 ```
