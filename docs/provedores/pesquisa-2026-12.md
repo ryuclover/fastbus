@@ -29,3 +29,18 @@ Termos de uso de qualquer viação; `robots.txt` de Itapemirim e Busco (DNS falh
 ## Fora de cogitação
 
 Contornar CAPTCHA, WAF, assinaturas de requisição ou limites de taxa. É o que foi removido da ClickBus e do Mobifácil.
+
+## Reconhecimento de 07/12/2026 (novas fontes)
+
+Feito com poucas requisições por site, sem contornar proteção.
+
+| Fonte                                 | Resultado                                                                                                                                                                                           |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pássaro Marron                        | **Integrada.** API Parse aberta, com a chave pública que a própria página carrega; funciona pelo servidor e pela extensão.                                                                          |
+| Andorinha, Reunidas                   | **Integradas.** Marca branca da ClickBus; as viagens vêm em `__NEXT_DATA__`. O hub `-todos` existe numa marca e noutra não, então o adaptador tenta os dois formatos de slug.                       |
+| Mobifácil                             | Pela extensão (a Cloudflare bloqueia o servidor).                                                                                                                                                   |
+| Expresso do Sul                       | Só pelo navegador do usuário: o gateway exige um token assinado pelo JavaScript do site. Falta o fluxo da extensão que abre a página e captura a resposta de `getRoutes` (mesma ideia da ClickBus). |
+| Itapemirim                            | O site vivo é novaitapemirim.com.br (API Buspay). Exige um token de conta de serviço embutida no aplicativo. Não usamos credencial embutida; fica de fora.                                          |
+| Eucatur                               | API própria sem proteção visível (`api-v4.eucatur.com.br`), mas o endpoint de busca ainda não foi identificado.                                                                                     |
+| Kaissara, Util, Real Expresso         | Sem busca própria: domínio estacionado ou redireciona para a Guanabara/Itapemirim.                                                                                                                  |
+| Quero Passagem, BuscaOnibus, DeÔnibus | Descartados. O `robots.txt` proíbe justamente a busca por data (`?dt=`, `?departureDate=`), e Quero Passagem e DeÔnibus bloqueiam o servidor (403 e AWS WAF).                                       |
