@@ -4,7 +4,7 @@ Prioridade: **P1**. Status: **concluído localmente em 04/11/2026**.
 
 ## Contrato entregue
 
-As consultas passam pelo registro em `src/lib/services/provedores.ts`. O serviço valida a saída e acrescenta a cada oferta a evidência v1 definida em `src/lib/scrapers/types.ts`. Busca manual, monitoramento e comparador de intervalo consomem esse registro. Os endpoints antigos desativados continuam retornando HTTP 410.
+As consultas passam pelo registro em `src/lib/scrapers/registry.ts`. O serviço valida a saída e acrescenta a cada oferta a evidência v1 definida em `src/lib/scrapers/shared/types.ts`. Busca manual, monitoramento e comparador de intervalo consomem esse registro. Os endpoints antigos desativados continuam retornando HTTP 410.
 
 | Fonte        | Entrada e validação                                                                                                | Evidência comercial disponível                                                                                                                                        |
 | ------------ | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -32,7 +32,7 @@ Os testes de contrato cobrem preço zero, campos extras, valores inválidos, dat
 
 Os adaptadores compartilham ResultItem, mas faltam identidade da viagem, terminais, instante de coleta e validade. Casts TypeScript e arrays de any não validam o conteúdo recebido. O resultado também mistura disponibilidade com sucesso da consulta.
 
-Pontos de partida no código: `src/lib/scrapers/types.ts`, `src/lib/monitoring/providers/query-provider.ts`, `src/lib/services/provedores.ts`. As linhas são referências da revisão de 04/11/2026 e podem mudar.
+Pontos de partida no código: `src/lib/scrapers/shared/types.ts`, `src/lib/monitoring/providers/query-provider.ts`, `src/lib/scrapers/registry.ts`. As linhas são referências da revisão de 04/11/2026 e podem mudar.
 
 ## Implementação passo a passo
 

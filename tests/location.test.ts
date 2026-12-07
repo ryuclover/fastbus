@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveExactSlug } from "../src/lib/scrapers/location";
+import { resolveExactSlug } from "../src/lib/scrapers/shared/location";
 import { scrapeMobifacilAoVivo as scrapeMobifacil } from "../src/lib/scrapers/mobifacil/client";
 import {
   canonicalCity,
   cityMatches,
   reportedDate,
   routeSlugParts,
-} from "../src/lib/scrapers/location";
+} from "../src/lib/scrapers/shared/location";
 import { converterTripsClickBus } from "../src/lib/scrapers/clickbus/client";
 import { matches } from "../src/lib/monitoring/alerts/matching";
 import { monitorSchema, today } from "../src/lib/monitoring/alerts/schema";
@@ -178,7 +178,7 @@ test("locality resolution accepts the Mobifacil all-terminals slug and the expan
     "santos-todos-sp",
   );
   const { cidadesSugeridas, valorCidade } =
-    await import("../src/lib/cidades-sugeridas");
+    await import("../src/lib/client/cidades-sugeridas");
   const values = cidadesSugeridas.map(valorCidade);
   assert.equal(new Set(values).size, values.length);
   assert.ok(cidadesSugeridas.length >= 70);

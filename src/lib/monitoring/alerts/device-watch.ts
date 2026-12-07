@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { db } from "../../server/database";
-import { unseal } from "../../server/crypto";
+import { db } from "../../server/db/database";
+import { unseal } from "../../server/auth/crypto";
 import { clickBusSlug } from "../../scrapers/clickbus/slug";
 import {
   scrapeClickBusFromBrowser,

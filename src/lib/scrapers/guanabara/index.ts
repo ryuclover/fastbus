@@ -1,5 +1,5 @@
-import { routeSlugParts } from "../location";
-import { ScraperResult } from "../types";
+import { routeSlugParts } from "../shared/location";
+import { ScraperResult } from "../shared/types";
 import { fetchGuanabaraDirect } from "./client";
 
 export async function scrapeGuanabara(

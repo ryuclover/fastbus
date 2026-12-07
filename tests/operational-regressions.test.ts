@@ -5,8 +5,12 @@ import assert from "node:assert/strict";
 import { randomUUID, randomBytes } from "node:crypto";
 import { resolve, sep } from "node:path";
 import { rmSync } from "node:fs";
-import { db, closeDatabase } from "../src/lib/server/db";
-import { seal, emailIndex, verifyPassword } from "../src/lib/server/crypto";
+import { db, closeDatabase } from "../src/lib/server/db/db";
+import {
+  seal,
+  emailIndex,
+  verifyPassword,
+} from "../src/lib/server/auth/crypto";
 import { drainAlerts } from "../src/lib/monitoring/alerts/delivery";
 import { targetFor } from "../src/lib/monitoring/alerts/matching";
 import { type AlertPayload } from "../src/lib/monitoring/alerts/types";
@@ -20,7 +24,7 @@ import {
   resetPassword,
   deliverRecovery,
 } from "../src/lib/monitoring/contact/account-recovery";
-import { serviceId } from "../src/lib/server/whatsapp-service";
+import { serviceId } from "../src/lib/server/cloud/whatsapp-service";
 const root = resolve("data", `operational-test-${randomUUID()}`);
 process.env.FASTBUS_DATA_DIR = root;
 process.env.FASTBUS_DATA_KEY = randomBytes(32).toString("hex");

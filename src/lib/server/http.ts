@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { db, rateLimit } from "./database";
-import { digest, unseal } from "./crypto";
+import { db, rateLimit } from "./db/database";
+import { digest, unseal } from "./auth/crypto";
 import type { User } from "../../types/account";
 export type { User } from "../../types/account";
 export class HttpError extends Error {

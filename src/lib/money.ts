@@ -5,6 +5,9 @@ export type ProviderMoneySource =
   | "Embarca"
   | "AguiaBranca"
   | "Buser"
+  | "PassaroMarron"
+  | "Andorinha"
+  | "Reunidas"
   | "generic";
 
 /**

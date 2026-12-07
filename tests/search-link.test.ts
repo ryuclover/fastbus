@@ -5,7 +5,7 @@ import {
   expandDates,
   parseSearchQuery,
   type SearchState,
-} from "../src/lib/search-link";
+} from "../src/lib/client/search-link";
 import { providerIds } from "../src/types/providers";
 
 test("expandDates covers +N, ±N and custom ranges, dropping past days", () => {

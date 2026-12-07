@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { readFileSync, rmSync } from "node:fs";
 import { resolve, sep } from "node:path";
-import { db, closeDatabase } from "../src/lib/server/db";
+import { db, closeDatabase } from "../src/lib/server/db/db";
 
 const root = resolve("data", `browser-search-test-${randomUUID()}`);
 process.env.FASTBUS_DATA_DIR = root;

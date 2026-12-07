@@ -6,8 +6,8 @@ import { once } from "node:events";
 import { rmSync } from "node:fs";
 import { resolve, sep, join } from "node:path";
 import { chromium } from "playwright-core";
-import { db, closeDatabase } from "../src/lib/server/db";
-import { serviceId } from "../src/lib/server/whatsapp-service";
+import { db, closeDatabase } from "../src/lib/server/db/db";
+import { serviceId } from "../src/lib/server/cloud/whatsapp-service";
 import { createAuth } from "../src/lib/monitoring/contact/whatsapp";
 
 const root = resolve("data", `profile-test-${randomUUID()}`);

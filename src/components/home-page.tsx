@@ -6,7 +6,7 @@ import {
   detectExtension,
   ensureDeviceSession,
   searchWithExtension,
-} from "@/lib/extension-bridge";
+} from "@/lib/client/extension-bridge";
 import {
   useCallback,
   useEffect,
@@ -32,7 +32,7 @@ import {
   TriangleAlert,
   UserRound,
 } from "lucide-react";
-import { cidadesSugeridas, valorCidade } from "@/lib/cidades-sugeridas";
+import { cidadesSugeridas, valorCidade } from "@/lib/client/cidades-sugeridas";
 import { today } from "@/lib/monitoring/alerts/schema";
 import { supportsMonitoring } from "@/lib/monitoring/providers/capabilities";
 import {
@@ -43,7 +43,7 @@ import {
 import type { ProviderStatus } from "@/lib/monitoring/providers/provider-health";
 import type { PublicSearchResult } from "@/lib/monitoring/search/public-search";
 import type { SearchTrip } from "@/types/manual-search";
-import { api } from "@/lib/api-client";
+import { api } from "@/lib/client/api-client";
 import {
   addDays,
   buildSearchQuery,
@@ -52,7 +52,7 @@ import {
   parseSearchQuery,
   type Benefit,
   type FlexMode,
-} from "@/lib/search-link";
+} from "@/lib/client/search-link";
 import "@/app/home.css";
 
 type Slot = PublicSearchResult | { error: string };

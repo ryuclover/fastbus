@@ -1,7 +1,7 @@
 import { comparableCents } from "../../money";
 import { randomUUID } from "node:crypto";
-import { db, transaction, rateLimit } from "../../server/database";
-import { seal, unseal } from "../../server/crypto";
+import { db, transaction, rateLimit } from "../../server/db/database";
+import { seal, unseal } from "../../server/auth/crypto";
 import { HttpError } from "../../server/http";
 import { today, type MonitorConfig } from "../alerts/schema";
 import { matches, safePurchaseUrl } from "../alerts/matching";
@@ -14,7 +14,7 @@ import type {
   SearchTrip,
 } from "../../../types/manual-search";
 import type { ProvedorId } from "../../../types/providers";
-import type { ScraperResult } from "../../scrapers/types";
+import type { ScraperResult } from "../../scrapers/shared/types";
 
 /** Converts validated provider items into the trips shown to people. */
 export function tripsFromResult(

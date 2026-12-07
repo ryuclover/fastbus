@@ -4,7 +4,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { rmSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { NextRequest } from "next/server";
-import { db, closeDatabase } from "../src/lib/server/db";
+import { db, closeDatabase } from "../src/lib/server/db/db";
 
 const root = resolve("data", `public-search-test-${randomUUID()}`);
 process.env.FASTBUS_DATA_DIR = root;
@@ -21,7 +21,7 @@ import * as health from "../src/lib/monitoring/providers/provider-health";
 import * as searchRoute from "../src/app/api/public/search/route";
 import * as providersRoute from "../src/app/api/public/providers/route";
 import type { Query } from "../src/lib/monitoring/alerts/types";
-import type { ScraperResult } from "../src/lib/scrapers/types";
+import type { ScraperResult } from "../src/lib/scrapers/shared/types";
 
 after(() => {
   closeDatabase();
@@ -173,7 +173,7 @@ test("public routes work without a session and reject cross-site posts", async (
   assert.equal(providers.status, 200);
   assert.equal(
     ((await providers.json()) as { providers: unknown[] }).providers.length,
-    7,
+    10,
   );
   const bad = await searchRoute.POST(
     new NextRequest("http://localhost:3000/api/public/search", {

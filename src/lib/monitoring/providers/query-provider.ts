@@ -1,6 +1,6 @@
 import { withRequestBudget } from "./request-budget";
 import type { Query } from "../alerts/types";
-import { adaptadoresProvedores } from "../../services/provedores";
+import { adaptadoresProvedores } from "../../scrapers/registry";
 import { diagnosticCode } from "../runtime/diagnostics";
 import { recordProviderOutcome } from "./provider-health";
 

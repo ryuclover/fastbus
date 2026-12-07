@@ -1,4 +1,4 @@
-import { ScraperResult } from "../types";
+import { ScraperResult } from "../shared/types";
 import { parseAguiaHtml } from "./parser";
 import { fetchWithRetry } from "../../http-client";
 import { blockMonitoringRequests } from "../../monitoring/providers/request-budget";

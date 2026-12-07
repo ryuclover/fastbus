@@ -1,6 +1,6 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { db } from "../../server/database";
-import { unseal } from "../../server/crypto";
+import { db } from "../../server/db/database";
+import { unseal } from "../../server/auth/crypto";
 import { alertIsCurrent } from "./alert-validity";
 import type { AlertPayload } from "./types";
 

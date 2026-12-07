@@ -1,5 +1,5 @@
-import type { ScraperResult } from "../../scrapers/types";
-import type { OfferEvidence } from "../../scrapers/types";
+import type { ScraperResult } from "../../scrapers/shared/types";
+import type { OfferEvidence } from "../../scrapers/shared/types";
 import type { MonitorConfig } from "./schema";
 
 export type AlertPayload = {

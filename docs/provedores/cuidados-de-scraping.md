@@ -56,7 +56,7 @@ Não foram introduzidos resolvers automáticos de CAPTCHA, perfis de fingerprint
 
 `tests/polite-scraping.test.ts` exercita espera adaptativa, cache, seleção estável de localização, `Retry-After`, desafio em HTTP 200, interrupção, redirecionamentos, verificação serial de assentos e slugs conhecidos. A suíte completa também protege confirmação de contato, envios, isolamento de contas e quotas.
 
-`scripts/verify-free-egress.ts` faz uma verificação isolada usando o snapshot existente: recebe apenas a configuração pública do navegador, valida a localização e encerra o sandbox. Não consulta passagens, não recebe tokens de Turso/WhatsApp e não cria snapshots. Exige uma sessão válida do CLI/SDK; uma falha nessa autenticação local não comprova falha de rede na produção.
+`scripts/verify/verify-free-egress.ts` faz uma verificação isolada usando o snapshot existente: recebe apenas a configuração pública do navegador, valida a localização e encerra o sandbox. Não consulta passagens, não recebe tokens de Turso/WhatsApp e não cria snapshots. Exige uma sessão válida do CLI/SDK; uma falha nessa autenticação local não comprova falha de rede na produção.
 
 ### Resultado observado em produção e no teste isolado
 
@@ -66,4 +66,4 @@ A inspeção isolada identificou controles com quebras de linha e uma sobreposi�
 
 Depois da correção, duas verificações isoladas retornaram `VPN_VERIFIED:GB`, confirmando o proxy e a localização Reino Unido. A captura está em `docs/screenshots/fastbus-vpn-connected.png`. Isso confirma a configuração da extensão, **não** a disponibilidade da API de viagens ou o êxito de consultas futuras. Os ambientes temporários foram encerrados.
 
-O CLI precisou reutilizar o snapshot preparado mais recente, pois a configuração local antiga apontava para outro snapshot. Não foi necessário baixar variáveis de desenvolvimento nem entregar credenciais da aplicação ao navegador de teste. Para gerar apenas o verificador, sem autenticação de cloud, use `npx tsx scripts/verify-free-egress.ts --bundle-only`; remova esse artefato antes de publicar, pois `.fastbus-cloud/*` entra nos pacotes de runtime.
+O CLI precisou reutilizar o snapshot preparado mais recente, pois a configuração local antiga apontava para outro snapshot. Não foi necessário baixar variáveis de desenvolvimento nem entregar credenciais da aplicação ao navegador de teste. Para gerar apenas o verificador, sem autenticação de cloud, use `npx tsx scripts/verify/verify-free-egress.ts --bundle-only`; remova esse artefato antes de publicar, pois `.fastbus-cloud/*` entra nos pacotes de runtime.

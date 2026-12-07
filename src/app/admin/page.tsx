@@ -8,7 +8,7 @@ import {
   Radio,
 } from "lucide-react";
 import "../fastbus.css";
-import { api } from "@/lib/api-client";
+import { api } from "@/lib/client/api-client";
 import type { User } from "@/types/account";
 import { AdminDiagnostics } from "@/components/admin-diagnostics";
 type Session = { user: User | null };

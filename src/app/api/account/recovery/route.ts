@@ -12,8 +12,8 @@ import {
   resetPassword,
 } from "@/lib/monitoring/contact/account-recovery";
 import { VerificationError } from "@/lib/monitoring/contact/contact-verification";
-import { cloudMode, runCloudJob } from "@/lib/server/cloud-jobs";
-import { clientKey } from "@/lib/server/client-key";
+import { cloudMode, runCloudJob } from "@/lib/server/cloud/cloud-jobs";
+import { clientKey } from "@/lib/server/auth/client-key";
 export const runtime = "nodejs";
 export const maxDuration = 300;
 const email = z

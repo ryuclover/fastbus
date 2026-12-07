@@ -6,6 +6,9 @@ export const providerIds = [
   "Embarca",
   "AguiaBranca",
   "Mobifacil",
+  "PassaroMarron",
+  "Andorinha",
+  "Reunidas",
 ] as const;
 
 export type ProvedorId = (typeof providerIds)[number];
@@ -106,5 +109,41 @@ export const PROVIDER_CAPABILITIES: Record<ProvedorId, ProviderCapability> = {
     requiresBrowser: false,
     description:
       "Fretamento colaborativo e marketplace comercial. Não opera concessões ANTT / ID Jovem.",
+  },
+  PassaroMarron: {
+    id: "PassaroMarron",
+    name: "Pássaro Marron",
+    hasCommercialInventory: true,
+    hasVerifiedQuota: false,
+    supportsOnlineBooking: true,
+    isManualGuidanceOnly: false,
+    supportsIdJovemSearch: false,
+    requiresBrowser: false,
+    description:
+      "Viação com linhas em SP, RJ e litoral. Consulta comercial pela API aberta do site; ID Jovem só orientação.",
+  },
+  Andorinha: {
+    id: "Andorinha",
+    name: "Andorinha",
+    hasCommercialInventory: true,
+    hasVerifiedQuota: false,
+    supportsOnlineBooking: true,
+    isManualGuidanceOnly: false,
+    supportsIdJovemSearch: false,
+    requiresBrowser: false,
+    description:
+      "Viação do interior de SP, MS e PR. Consulta comercial pela página da marca branca da ClickBus; ID Jovem só orientação.",
+  },
+  Reunidas: {
+    id: "Reunidas",
+    name: "Reunidas",
+    hasCommercialInventory: true,
+    hasVerifiedQuota: false,
+    supportsOnlineBooking: true,
+    isManualGuidanceOnly: false,
+    supportsIdJovemSearch: false,
+    requiresBrowser: false,
+    description:
+      "Viação do Sul (SC e PR). Consulta comercial pela página da marca branca da ClickBus; ID Jovem só orientação.",
   },
 };

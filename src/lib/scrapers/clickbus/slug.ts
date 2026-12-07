@@ -1,4 +1,4 @@
-import { canonicalCity } from "../location";
+import { canonicalCity } from "../shared/location";
 
 // Mapeamento de grandes regiões metropolitanas e capitais onde a ClickBus adota o slug agregador "-todos"
 const METROPOLITAN_SLUGS: Record<string, string> = {

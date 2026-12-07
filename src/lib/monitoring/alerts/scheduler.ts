@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { db, transaction } from "../../server/database";
-import { unseal } from "../../server/crypto";
+import { db, transaction } from "../../server/db/database";
+import { unseal } from "../../server/auth/crypto";
 import type { MonitorConfig, MonitorRow } from "./schema";
 import {
   monitorSpacing,

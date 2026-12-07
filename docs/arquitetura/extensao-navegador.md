@@ -19,7 +19,7 @@ sem cookies do usuário, e ajusta `Referer`/`Origin` por regra temporária (decl
 
 ## ClickBus
 
-1. A página do FastBus detecta a extensão (`src/lib/extension-bridge.ts`) e, para a ClickBus, pede a ela a lista de viagens.
+1. A página do FastBus detecta a extensão (`src/lib/client/extension-bridge.ts`) e, para a ClickBus, pede a ela a lista de viagens.
 2. A extensão abre a página oficial de resultados numa aba em segundo plano e **observa** a resposta de
    `bff.clickbus.com/web/api/v*/trips` que a própria ClickBus carrega (`capture-main.js`). Não assina nem forja pedidos.
 3. A página envia essa lista a `POST /api/public/browser-search`. O servidor reaproveita `converterTripsClickBus`
@@ -41,7 +41,7 @@ Se a extensão falhar, a busca segue pelo caminho normal do site.
 
 ## Empacotar e testar
 
-- `node scripts/pack-extension.mjs` gera `public/fastbus-extensao.zip` (roda sozinho no `prebuild`).
+- `node scripts/build/pack-extension.mjs` gera `public/fastbus-extensao.zip` (roda sozinho no `prebuild`).
 - Código em `extension/fastbus-clickbus/`. Para testar à mão: `chrome://extensions` → Modo do desenvolvedor → Carregar sem compactação.
 - O Chrome da Google (137+) ignora `--load-extension`; para testes automatizados use o Chromium do Playwright.
 - Para outro domínio do site, inclua-o em `content_scripts[0].matches` no `manifest.json`.

@@ -1,7 +1,7 @@
-import { reportedDate } from "../location";
+import { reportedDate } from "../shared/location";
 import { z } from "zod";
 import { brlCents } from "../../money";
-import { ResultItem, ScraperResult } from "../types";
+import { ResultItem, ScraperResult } from "../shared/types";
 import { fetchWithRetry } from "../../http-client";
 import {
   currentMonitoringBudget,

@@ -106,7 +106,7 @@ https://www.buser.com.br/onibus/rio-de-janeiro-rj/salvador-ba?ida=2026-09-11
 ### Código relacionado
 
 - Cliente: `src/lib/scrapers/buser/client.ts`
-- Orquestração: `src/lib/services/comparador-intervalo.ts`
+- Orquestração: `src/lib/monitoring/search/comparador-intervalo.ts`
 
 ### Implementação serverless
 

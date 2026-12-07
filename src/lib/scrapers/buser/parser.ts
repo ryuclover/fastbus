@@ -1,5 +1,5 @@
-import { commercialCard } from "../raw-contracts";
-import type { OfferStop, ResultItem } from "../types";
+import { commercialCard } from "../shared/raw-contracts";
+import type { OfferStop, ResultItem } from "../shared/types";
 
 /**
  * Buser renders its search page with Nuxt SSR. Two sources inside the HTML are used:

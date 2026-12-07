@@ -9,9 +9,9 @@ import {
   archiveSessionProfile,
   assertSessionArchive,
 } from "../runtime/session-profile";
-import { db, dataDir, transaction } from "../../server/database";
-import { seal, unseal, emailIndex } from "../../server/crypto";
-import { serviceId } from "../../server/whatsapp-service";
+import { db, dataDir, transaction } from "../../server/db/database";
+import { seal, unseal, emailIndex } from "../../server/auth/crypto";
+import { serviceId } from "../../server/cloud/whatsapp-service";
 import { getContact, phoneSchema } from "./contact";
 import { DeliveryUncertain } from "../alerts/delivery";
 import { type AlertPayload } from "../alerts/types";
@@ -22,7 +22,7 @@ import {
   saveSessionBackup,
   readSessionBackup,
   deleteSessionBackup,
-} from "../../server/session-backup";
+} from "../../server/cloud/session-backup";
 import {
   installNavigationRecovery,
   configureWhatsAppNavigation,

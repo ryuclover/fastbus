@@ -1,11 +1,14 @@
 import { z } from "zod";
-import { db, rateLimit } from "../../server/database";
-export { clientKey } from "../../server/client-key";
+import { db, rateLimit } from "../../server/db/database";
+export { clientKey } from "../../server/auth/client-key";
 import { HttpError } from "../../server/http";
-import { cidadesSugeridas, valorCidade } from "../../cidades-sugeridas";
+import { cidadesSugeridas, valorCidade } from "../../client/cidades-sugeridas";
 import { providerIds, type ProvedorId } from "../../../types/providers";
 import type { SearchTrip } from "../../../types/manual-search";
-import type { AcquisitionOutcome, ScraperResult } from "../../scrapers/types";
+import type {
+  AcquisitionOutcome,
+  ScraperResult,
+} from "../../scrapers/shared/types";
 import { today, type MonitorConfig } from "../alerts/schema";
 import { queryProvider } from "../providers/query-provider";
 import type { Query } from "../alerts/types";

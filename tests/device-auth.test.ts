@@ -10,7 +10,7 @@ import {
 import { rmSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { NextRequest } from "next/server";
-import { db, closeDatabase } from "../src/lib/server/db";
+import { db, closeDatabase } from "../src/lib/server/db/db";
 
 const root = resolve("data", `device-auth-test-${randomUUID()}`);
 process.env.FASTBUS_DATA_DIR = root;
@@ -25,8 +25,8 @@ import {
   loginWithDevice,
   type DevicePublicKey,
   type LoginProof,
-} from "../src/lib/server/device-auth";
-import { seal } from "../src/lib/server/crypto";
+} from "../src/lib/server/auth/device-auth";
+import { seal } from "../src/lib/server/auth/crypto";
 import * as inbox from "../src/app/api/extension/inbox/route";
 import * as challengeRoute from "../src/app/api/extension/challenge/route";
 import * as loginRoute from "../src/app/api/extension/login/route";

@@ -13,7 +13,7 @@ import {
   finishSearch,
   listSearches,
 } from "@/lib/monitoring/search/manual-search";
-import { cloudMode, runCloudJob } from "@/lib/server/cloud-jobs";
+import { cloudMode, runCloudJob } from "@/lib/server/cloud/cloud-jobs";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;

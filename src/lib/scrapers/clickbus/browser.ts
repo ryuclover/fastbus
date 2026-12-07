@@ -14,7 +14,7 @@ import {
   converterTripsClickBus,
 } from "./client";
 import { isClickBusChallengeHtml, parseClickBusTripPage } from "./benefits";
-import type { ScraperResult } from "../types";
+import type { ScraperResult } from "../shared/types";
 import { diagnosticCode } from "../../monitoring/runtime/diagnostics";
 import { freeBrowserEgress } from "../../monitoring/providers/free-egress";
 import { publicBrowserEnvironment } from "../../monitoring/runtime/browser-environment";

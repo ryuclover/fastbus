@@ -93,14 +93,6 @@ A validação foi feita em Windows com Chromium visível que permite extensões 
 
 O navegador compartilha o orçamento de oito chamadas de mercado, espaçamento adaptativo de 4 a 8 segundos (até 15 segundos em fontes lentas) e prazo total de 90 segundos. Recursos normais da página não entram nesse contador; as páginas auxiliares de cotas bloqueiam scripts e subrecursos. O worker continua precisando de um ambiente persistente e de acesso ao Chromium. `FASTBUS_PROVIDER_PROXY_URLS` controla o transporte HTTP dos outros provedores; não configura a extensão.
 
-Para uma observação isolada, após a pausa global:
-
-```sh
-npm run map:clickbus -- 2026-11-18
-```
-
-Escolha uma data futura. O comando reserva a fonte no mesmo banco do worker, não envia WhatsApp, não seleciona poltronas e não exporta cookies ou cabeçalhos assinados. Uma falha não sobrescreve o mapeamento validado com um arquivo vazio. O antigo `cli.ts` usa esse mesmo fluxo limitado.
-
 ## Contas e dados
 
 Nome, e-mail, número destinatário, critérios de viagem, alertas, QR Code e backups de WhatsApp são criptografados com AES-256-GCM. Senhas usam scrypt com sal aleatório; tokens de sessão são aleatórios e somente seu SHA-256 é persistido. O índice de e-mail usa HMAC. IDs, horários, contadores e estados operacionais são metadados em texto; o arquivo SQLite inteiro não é criptografado.
@@ -153,7 +145,7 @@ npm run format:check
 # Com o build pronto e Chrome instalado:
 npm run test:e2e
 # Com o site local ativo na URL de FASTBUS_TEST_URL:
-node scripts/verify-ui.mjs
+node scripts/verify/verify-ui.mjs
 ```
 
 Os testes de domínio/API usam um banco temporário e cobrem isolamento, cookies, senhas, criptografia, bloqueios, agendamento e fila de envio com transporte simulado. A verificação visual usa APIs simuladas e não acessa WhatsApp nem fontes reais. Capturas FastBus ficam em `docs/screenshots/fastbus-*.png`.
@@ -179,7 +171,7 @@ No Windows, o perfil ativo usa o caminho curto `data/runtime/sender/RemoteAuth-f
 Para verificar somente metadados de estado, sem imprimir QR Code nem credenciais:
 
 ```sh
-node scripts/diagnose-whatsapp.mjs
+node scripts/verify/diagnose-whatsapp.mjs
 ```
 
 ## Execução diária na Vercel

@@ -33,7 +33,7 @@ Prioridade: **P1**. Status: **concluído localmente em 05/11/2026**.
 - [x] Mobifácil diferencia HTML não reconhecido, JSON inválido, todos os itens inválidos, resultado parcial e vazio válido.
 - [x] Parser separado do transporte com validação runtime e fixtures sintéticas em tests/mobifacil-parser.test.ts.
 - [x] Itens válidos preservados e cobertura parcial retornada pelo adaptador.
-- [x] Matriz completa de capacidades compartilhada com UI/fila (`src/types/providers.ts` e `src/lib/services/provedores.ts`) e revisão das afirmações sobre malha Gontijo.
+- [x] Matriz completa de capacidades compartilhada com UI/fila (`src/types/providers.ts` e `src/lib/scrapers/registry.ts`) e revisão das afirmações sobre malha Gontijo.
 - [x] Contratos e schemas de payload bruto implementados com isolamento de falhas por provedor.
 
 ## Testes executados

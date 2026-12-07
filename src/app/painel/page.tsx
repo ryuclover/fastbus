@@ -27,7 +27,7 @@ import {
   Radio,
   Pencil,
 } from "lucide-react";
-import { cidadesSugeridas, valorCidade } from "@/lib/cidades-sugeridas";
+import { cidadesSugeridas, valorCidade } from "@/lib/client/cidades-sugeridas";
 import {
   providerIds,
   monitorSchema,
@@ -40,8 +40,8 @@ import {
   type ContactStatus,
 } from "@/components/notification-contact";
 import "../fastbus.css";
-import { api } from "@/lib/api-client";
-import { ensureDeviceSession } from "@/lib/extension-bridge";
+import { api } from "@/lib/client/api-client";
+import { ensureDeviceSession } from "@/lib/client/extension-bridge";
 import {
   BrowserNotifications,
   ExtensionLoginHint,

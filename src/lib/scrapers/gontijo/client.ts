@@ -1,4 +1,4 @@
-import type { ScraperResult } from "../types";
+import type { ScraperResult } from "../shared/types";
 
 /**
  * Cliente para direcionamento e orientação de passagens na Gontijo.

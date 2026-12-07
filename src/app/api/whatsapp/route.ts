@@ -1,12 +1,12 @@
 import { NextRequest, after } from "next/server";
 import { z } from "zod";
-import { db, rateLimit, transaction } from "@/lib/server/database";
+import { db, rateLimit, transaction } from "@/lib/server/db/database";
 import {
   requestContact,
   confirmContact,
   VerificationError,
 } from "@/lib/monitoring/contact/contact-verification";
-import { cloudMode, runCloudJob } from "@/lib/server/cloud-jobs";
+import { cloudMode, runCloudJob } from "@/lib/server/cloud/cloud-jobs";
 import {
   body,
   endpoint,
@@ -16,7 +16,7 @@ import {
   requireUser,
 } from "@/lib/server/http";
 import { contactSchema, getContact } from "@/lib/monitoring/contact/contact";
-import { serviceStatus } from "@/lib/server/whatsapp-service";
+import { serviceStatus } from "@/lib/server/cloud/whatsapp-service";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;

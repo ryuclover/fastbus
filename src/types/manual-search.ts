@@ -1,6 +1,9 @@
 import type { MonitorConfig } from "../lib/monitoring/alerts/schema";
 import type { ProvedorId } from "./providers";
-import type { OfferEvidence, AcquisitionOutcome } from "../lib/scrapers/types";
+import type {
+  OfferEvidence,
+  AcquisitionOutcome,
+} from "../lib/scrapers/shared/types";
 export type SearchTrip = {
   evidence?: OfferEvidence;
   departureAt?: number;
@@ -21,8 +24,8 @@ export type SearchTrip = {
 };
 export type SearchTarget = {
   outcome?: AcquisitionOutcome;
-  coverage?: import("../lib/scrapers/types").ScraperResult["coverage"];
-  validation?: import("../lib/scrapers/types").ResultValidation;
+  coverage?: import("../lib/scrapers/shared/types").ScraperResult["coverage"];
+  validation?: import("../lib/scrapers/shared/types").ResultValidation;
   provider: ProvedorId;
   date: string;
   state: "pending" | "complete" | "failed";

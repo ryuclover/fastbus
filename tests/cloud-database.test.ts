@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { rmSync } from "node:fs";
 import { resolve, sep } from "node:path";
-import { db, transaction, closeDatabase } from "../src/lib/server/database";
+import { db, transaction, closeDatabase } from "../src/lib/server/db/database";
 import {
   claimWorker,
   releaseWorker,

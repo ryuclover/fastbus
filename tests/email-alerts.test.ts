@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { rmSync } from "node:fs";
 import { resolve, sep } from "node:path";
-import { db, closeDatabase } from "../src/lib/server/db";
-import { seal } from "../src/lib/server/crypto";
+import { db, closeDatabase } from "../src/lib/server/db/db";
+import { seal } from "../src/lib/server/auth/crypto";
 import {
   EmailError,
   alertEmail,

@@ -9,8 +9,8 @@ A suíte exercita os contratos de dados, o monitoramento, a fila e os controles 
 Pontos de partida no código:
 
 - [`tests/`](../../tests)
-- [`scripts/build-cloud-worker.mjs`](../../scripts/build-cloud-worker.mjs)
-- [`scripts/build-traces.mjs`](../../scripts/build-traces.mjs)
+- [`scripts/build/build-cloud-worker.mjs`](../../scripts/build/build-cloud-worker.mjs)
+- [`scripts/build/build-traces.mjs`](../../scripts/build/build-traces.mjs)
 - [`tests/build-traces.test.ts`](../../tests/build-traces.test.ts)
 - [`package.json`](../../package.json)
 - [`SECURITY.md`](../../.github/SECURITY.md)
@@ -18,9 +18,9 @@ Pontos de partida no código:
 ## Implementação concluída
 
 1. **Pipeline de compilação e build**:
-   - `npm run prebuild`: constrói o cloud worker via `scripts/build-cloud-worker.mjs`.
+   - `npm run prebuild`: constrói o cloud worker via `scripts/build/build-cloud-worker.mjs`.
    - `npm run build`: compila Next.js (`next build --webpack`), gerando rotas estáticas e dinâmicas do App Router.
-   - `npm run postbuild`: executa `scripts/build-traces.mjs`, expurgando caminhos privados dos manifests (`.next`).
+   - `npm run postbuild`: executa `scripts/build/build-traces.mjs`, expurgando caminhos privados dos manifests (`.next`).
 
 2. **Verificação de tipagem estrita**:
    - `npm run typecheck`: valida TypeScript tanto da aplicação Next.js quanto da configuração do worker (`tsconfig.worker.json`) com 0 erros.

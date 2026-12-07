@@ -3,15 +3,15 @@ import assert from "node:assert/strict";
 import { randomUUID, randomBytes } from "node:crypto";
 import { resolve, sep } from "node:path";
 import { rmSync } from "node:fs";
-import { db, closeDatabase } from "../src/lib/server/db";
+import { db, closeDatabase } from "../src/lib/server/db/db";
 import {
   requestContact,
   confirmContact,
   deliverVerification,
 } from "../src/lib/monitoring/contact/contact-verification";
 import { getContact } from "../src/lib/monitoring/contact/contact";
-import { serviceId } from "../src/lib/server/whatsapp-service";
-import { seal } from "../src/lib/server/crypto";
+import { serviceId } from "../src/lib/server/cloud/whatsapp-service";
+import { seal } from "../src/lib/server/auth/crypto";
 import { targetFor } from "../src/lib/monitoring/alerts/matching";
 import {
   monitorSchema,

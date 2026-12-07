@@ -4,8 +4,8 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { rmSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { NextRequest } from "next/server";
-import { db, closeDatabase } from "../src/lib/server/db";
-import { digest, seal } from "../src/lib/server/crypto";
+import { db, closeDatabase } from "../src/lib/server/db/db";
+import { digest, seal } from "../src/lib/server/auth/crypto";
 import {
   enqueueSearch,
   listSearches,
@@ -262,7 +262,7 @@ test("a pause acquired after enqueue or lost worker lease prevents calling the s
 
 test("validated partial offers and counts survive encrypted persistence; valid empty stays empty", async () => {
   const { validateProviderResult } =
-    await import("../src/lib/scrapers/result-contract");
+    await import("../src/lib/scrapers/shared/result-contract");
   const observed = Date.now();
   const a = fixture();
   const id = await enqueueSearch(a.id, { config: config() });

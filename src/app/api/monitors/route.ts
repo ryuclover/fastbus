@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
-import { db, transaction } from "@/lib/server/database";
-import { seal, unseal } from "@/lib/server/crypto";
+import { db, transaction } from "@/lib/server/db/database";
+import { seal, unseal } from "@/lib/server/auth/crypto";
 import {
   body,
   endpoint,

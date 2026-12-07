@@ -1,8 +1,8 @@
 import { NextRequest, after } from "next/server";
-import { cloudMode, runCloudJob } from "@/lib/server/cloud-jobs";
-import { deleteSessionBackup } from "@/lib/server/session-backup";
+import { cloudMode, runCloudJob } from "@/lib/server/cloud/cloud-jobs";
+import { deleteSessionBackup } from "@/lib/server/cloud/session-backup";
 import { z } from "zod";
-import { db, rateLimit } from "@/lib/server/database";
+import { db, rateLimit } from "@/lib/server/db/database";
 import {
   body,
   endpoint,
@@ -11,7 +11,7 @@ import {
   originCheck,
   requireAdmin,
 } from "@/lib/server/http";
-import { serviceId, serviceStatus } from "@/lib/server/whatsapp-service";
+import { serviceId, serviceStatus } from "@/lib/server/cloud/whatsapp-service";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;

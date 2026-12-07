@@ -1,7 +1,7 @@
 "use client";
 import { BellRing, Download } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { askExtension, useExtension } from "@/lib/extension-bridge";
+import { askExtension, useExtension } from "@/lib/client/extension-bridge";
 
 type WatchView = {
   settings: { enabled: boolean; intervalMinutes: number; perRun: number };

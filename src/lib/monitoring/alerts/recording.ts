@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { brlCents, comparableCents } from "../../money";
-import { localInstant } from "../../scrapers/travel-time";
-import { originZone } from "../../scrapers/location-zone";
-import type { ScraperResult } from "../../scrapers/types";
-import { db, transaction } from "../../server/database";
-import { digest, seal } from "../../server/crypto";
+import { localInstant } from "../../scrapers/shared/travel-time";
+import { originZone } from "../../scrapers/shared/location-zone";
+import type { ScraperResult } from "../../scrapers/shared/types";
+import { db, transaction } from "../../server/db/database";
+import { digest, seal } from "../../server/auth/crypto";
 import type { MonitorConfig, MonitorRow } from "./schema";
 import { matches, safePurchaseUrl } from "./matching";
 import type { AlertPayload } from "./types";

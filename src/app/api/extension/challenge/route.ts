@@ -1,8 +1,8 @@
 import { NextRequest } from "next/server";
-import { rateLimit } from "@/lib/server/database";
-import { clientKey } from "@/lib/server/client-key";
+import { rateLimit } from "@/lib/server/db/database";
+import { clientKey } from "@/lib/server/auth/client-key";
 import { endpoint, HttpError, json, originCheck } from "@/lib/server/http";
-import { issueChallenge } from "@/lib/server/device-auth";
+import { issueChallenge } from "@/lib/server/auth/device-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

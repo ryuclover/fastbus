@@ -6,7 +6,7 @@ import { parseBuserHtml, seatKey } from "../src/lib/scrapers/buser/parser";
 import { parseAguiaHtml } from "../src/lib/scrapers/aguiabranca/parser";
 import { scrapeAguiaBranca } from "../src/lib/scrapers/aguiabranca/client";
 import { scrapeBuser } from "../src/lib/scrapers/buser/client";
-import { validateProviderResult } from "../src/lib/scrapers/result-contract";
+import { validateProviderResult } from "../src/lib/scrapers/shared/result-contract";
 
 const fixture = (name: string) =>
   readFileSync(join(__dirname, "fixtures", name), "utf8");

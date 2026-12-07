@@ -1,8 +1,8 @@
 import { NextRequest } from "next/server";
-import { rateLimit, db } from "@/lib/server/database";
-import { unseal } from "@/lib/server/crypto";
+import { rateLimit, db } from "@/lib/server/db/database";
+import { unseal } from "@/lib/server/auth/crypto";
 import { endpoint, HttpError, json } from "@/lib/server/http";
-import { authenticateDevice } from "@/lib/server/device-auth";
+import { authenticateDevice } from "@/lib/server/auth/device-auth";
 import { alertIsCurrent } from "@/lib/monitoring/alerts/alert-validity";
 import type { AlertPayload } from "@/lib/monitoring/alerts/types";
 

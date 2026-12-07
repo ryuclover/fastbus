@@ -4,7 +4,7 @@ import {
   supportsMonitoring,
   capabilityMessage,
 } from "../providers/capabilities";
-import { cidadesSugeridas, valorCidade } from "../../cidades-sugeridas";
+import { cidadesSugeridas, valorCidade } from "../../client/cidades-sugeridas";
 
 import { providerIds } from "../../../types/providers";
 export { providerIds } from "../../../types/providers";

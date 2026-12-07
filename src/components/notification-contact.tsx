@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 import { MessageCircle, ShieldCheck, Bell, BellOff } from "lucide-react";
-import { api } from "@/lib/api-client";
+import { api } from "@/lib/client/api-client";
 export type ContactStatus = {
   cloud?: boolean;
   phone: string;

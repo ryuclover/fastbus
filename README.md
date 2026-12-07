@@ -23,17 +23,20 @@ Compare passagens de ônibus em várias empresas de uma vez, **sem criar conta**
 
 ## Fontes
 
-Estado em 05/12/2026. Ele muda com o tempo; o painel da página mostra o estado atual.
+Estado em 07/12/2026. Ele muda com o tempo; o painel da página mostra o estado atual.
 
-| Fonte | Situação |
-|---|---|
-| Buser | Funciona (preço, horário, operadora real) |
-| Embarca | Funciona (ID Jovem não verificável) |
-| Águia Branca | Funciona (ID Jovem só orientativo) |
-| Guanabara | Funciona para viagens diretas; ID Jovem quando há vaga |
-| Mobifácil | Só orientação (link oficial da rota); a Cloudflare bloqueia consulta automática. `MOBIFACIL_LIVE=true` reativa a consulta real |
-| ClickBus | Só orientação: não consultamos horários; mostramos o menor preço listado para a rota e o link oficial |
-| Gontijo | Só orientação (busca protegida por CAPTCHA); abre o portal com a rota |
+| Fonte          | Situação                                                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Buser          | Funciona (preço, horário, operadora real)                                                                                                               |
+| Embarca        | Funciona (ID Jovem não verificável)                                                                                                                     |
+| Águia Branca   | Funciona (ID Jovem só orientativo)                                                                                                                      |
+| Guanabara      | Funciona para viagens diretas; ID Jovem quando há vaga                                                                                                  |
+| Mobifácil      | Pela extensão do navegador (a Cloudflare bloqueia o servidor); sem a extensão, só orientação. `MOBIFACIL_LIVE=true` reativa a consulta real no servidor |
+| Pássaro Marron | Funciona (API aberta do site; ID Jovem só orientativo)                                                                                                  |
+| Andorinha      | Funciona (marca branca da ClickBus; ID Jovem só orientativo)                                                                                            |
+| Reunidas       | Funciona (marca branca da ClickBus; ID Jovem só orientativo)                                                                                            |
+| ClickBus       | Só orientação: não consultamos horários; mostramos o menor preço listado para a rota e o link oficial                                                   |
+| Gontijo        | Só orientação (busca protegida por CAPTCHA); abre o portal com a rota                                                                                   |
 
 Detalhes e histórico em [docs/provedores/](docs/provedores/resultados.md). Ideias de integrações legítimas (afiliados, APIs de parceiros, dados abertos) em [docs/provedores/ideias-de-integracao.md](docs/provedores/ideias-de-integracao.md).
 
@@ -52,15 +55,18 @@ A busca pública funciona logo de cara. Para alertas, rode o worker em outro ter
 ## Como é organizado
 
 ```
-src/app/            páginas (/ busca pública, /painel alertas e conta, /admin) e rotas de API
-src/components/     componentes React
-src/lib/scrapers/   um adaptador por provedor
-src/lib/monitoring/ busca pública, monitoramento, alertas, e-mail, WhatsApp, saúde das fontes
-src/lib/server/     banco (SQLite local, Turso na nuvem), criptografia, HTTP, jobs
-tests/              testes e fixtures
-scripts/            worker, administração, build e verificações (veja scripts/README.md)
-docs/               documentação
-.github/            CI, monitor de disponibilidade, modelos de issue/PR, CONTRIBUTING e SECURITY
+src/app/                  páginas (/ busca pública, /painel alertas e conta, /admin) e rotas de API
+src/components/           componentes React
+src/lib/client/           código do navegador: chamadas à API, ponte com a extensão, links de busca
+src/lib/scrapers/         registry.ts liga cada provedor ao seu adaptador (uma pasta por provedor)
+src/lib/scrapers/shared/  contrato de resultado, validação, localidades e tipos comuns
+src/lib/monitoring/       alerts/ contact/ providers/ (transporte, limites, saúde) runtime/ search/
+src/lib/server/           db/ (banco e esquemas), auth/ (criptografia, aparelhos), cloud/ (jobs, WhatsApp), http.ts
+extension/                extensão do navegador (empacotada em public/fastbus-extensao.zip)
+tests/                    testes e fixtures
+scripts/                  build/ cloud/ dev/ verify/ (veja scripts/README.md)
+docs/                     documentação
+.github/                  CI, aquecimento do cache, monitor de disponibilidade, modelos de issue/PR
 ```
 
 ## Publicação

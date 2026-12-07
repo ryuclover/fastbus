@@ -49,7 +49,7 @@ Necessário: preservar um diagnóstico sanitizado por execução e verificar uma
 
 Sem backup, o worker não consegue restaurar o WhatsApp para enviar. O destinatário continua desativado porque o código real não foi enviado/confirmado. É necessário concluir pareamento, aguardar backup, enviar código, confirmar pela interface e testar novamente após encerrar e reabrir o navegador. Gerar QR é somente uma etapa intermediária.
 
-Referências: `scripts/cloud-worker.ts:56`, `lib/monitoring/contact/whatsapp.ts:153`, `lib/monitoring/contact/contact-verification.ts`.
+Referências: `scripts/cloud/cloud-worker.ts:56`, `lib/monitoring/contact/whatsapp.ts:153`, `lib/monitoring/contact/contact-verification.ts`.
 
 ### P1 — Janela de 14 dias pode deixar datas permanentemente sem consulta
 
@@ -76,7 +76,7 @@ Reprodução isolada: uma fila com um alerta vencido seguido de um válido resul
 
 Além disso, pedidos de código que chegam enquanto outro Sandbox está ocupado podem ficar pendentes. Um código que dura dez minutos não pode depender da chamada diária seguinte. `confirmContact` ativa o destinatário, mas não retoma por si só a fila de oportunidades.
 
-Referências: `scripts/cloud-worker.ts:82`, `lib/monitoring/alerts/engine.ts:268`, `app/api/whatsapp/route.ts`. Reprodução: `npx tsx scratch/audit-alert-queue.ts`.
+Referências: `scripts/cloud/cloud-worker.ts:82`, `lib/monitoring/alerts/engine.ts:268`, `app/api/whatsapp/route.ts`. Reprodução: `npx tsx scratch/audit-alert-queue.ts`.
 
 Necessário: processar itens elegíveis dentro do orçamento da execução e ter retomada compatível com os prazos de código/alerta, com limites claros de chamadas e custo. Tratar vencidos sem consumir toda a chance de entrega.
 
@@ -116,7 +116,7 @@ O advisory do Zod é `GHSA-mrhx-c7xc-m3w5` (consumo de memória ao validar cole�
 - Simulações adicionais: cobertura móvel com relógio avançando; fila com item vencido antes de item válido.
 - Não foram executados pareamento, envio real, reserva, novas consultas ClickBus ou mudanças em produção.
 
-Os testes existentes são úteis e cobrem o painel e regras importantes, mas `scripts/verify-e2e.ts:28` declara explicitamente que provedores e transporte são fixtures. Portanto, o teste integrado não é prova de coleta e entrega reais.
+Os testes existentes são úteis e cobrem o painel e regras importantes, mas `scripts/verify/verify-e2e.ts:28` declara explicitamente que provedores e transporte são fixtures. Portanto, o teste integrado não é prova de coleta e entrega reais.
 
 ## Ordem recomendada
 

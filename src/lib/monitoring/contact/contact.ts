@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { db } from "../../server/database";
-import { unseal } from "../../server/crypto";
+import { db } from "../../server/db/database";
+import { unseal } from "../../server/auth/crypto";
 export const phoneSchema = z
   .string()
   .trim()

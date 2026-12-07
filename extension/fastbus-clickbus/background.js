@@ -181,8 +181,16 @@ const REMOTE_HOSTS = new Set([
   "www.embarca.ai",
   "viajeguanabara.com.br",
   "www.mobifacil.com.br",
+  "producao-api-dex.passaromarron.com.br",
+  "andorinha.clickbus.com.br",
+  "passagens.reunidas.com.br",
 ]);
-const FORWARDED = new Set(["accept", "accept-language", "content-type"]);
+const FORWARDED = new Set([
+  "accept",
+  "accept-language",
+  "content-type",
+  "x-parse-application-id",
+]);
 const MAX_BODY_CHARS = 2800000;
 const lastByHost = new Map();
 let ruleId = 1000;

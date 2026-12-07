@@ -11,7 +11,7 @@ import { scrapeGontijo } from "../src/lib/scrapers/gontijo/client";
 import { PROVIDER_CAPABILITIES } from "../src/types/providers";
 import { matches } from "../src/lib/monitoring/alerts/matching";
 import { today, type MonitorConfig } from "../src/lib/monitoring/alerts/schema";
-import { validateProviderResult } from "../src/lib/scrapers/result-contract";
+import { validateProviderResult } from "../src/lib/scrapers/shared/result-contract";
 
 const config: MonitorConfig = {
   origin: "Rio de Janeiro::RJ",

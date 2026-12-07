@@ -42,7 +42,7 @@ Um workflow do GitHub Actions (`.github/workflows/uptime.yml`) consulta esse end
 
 ## Links compartilháveis e intervalo de datas
 
-A busca vive na URL (`src/lib/search-link.ts`), então qualquer resultado pode ser enviado a outra pessoa:
+A busca vive na URL (`src/lib/client/search-link.ts`), então qualquer resultado pode ser enviado a outra pessoa:
 
 ```
 /?de=rio-de-janeiro-rj&para=sao-paulo-sp&data=2026-12-20&dias=mm1&tipo=id50&fontes=buser,guanabara

@@ -45,6 +45,7 @@ const FORWARDED_HEADERS = new Set([
   "accept-language",
   "content-type",
   "referer",
+  "x-parse-application-id",
 ]);
 export function requestKey(method: string, url: string, body?: string) {
   const digest = body

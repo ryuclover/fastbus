@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validateProviderResult } from "../src/lib/scrapers/result-contract";
+import { validateProviderResult } from "../src/lib/scrapers/shared/result-contract";
 
 const date = "2026-12-01";
 function parse(resultados: unknown[], extra = {}) {

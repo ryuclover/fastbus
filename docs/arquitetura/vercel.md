@@ -26,7 +26,7 @@ Banco remoto assíncrono com transações de escrita, limites atômicos e chaves
 
 `npm run build` prepara `.fastbus-cloud/worker.cjs`. Para publicar a extensão, esse diretório também deve conter `browsec.tar.gz`, gerado a partir da instalação local em `data/browser-extensions/browsec`. A extensão é código; perfis pessoais não são empacotados. Em um clone limpo, preparar esse artefato antes do deploy.
 
-Variáveis: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `BLOB_READ_WRITE_TOKEN`, `FASTBUS_DATA_KEY`, `CRON_SECRET`, `FASTBUS_SANDBOX_SNAPSHOT`, `FASTBUS_CLOUD_MODE=daily`, `NEXT_PUBLIC_FASTBUS_CLOUD_MODE=daily`. Origem HTTPS: `APP_ORIGIN`, ou domínio de produção fornecido pela Vercel em `VERCEL_PROJECT_PRODUCTION_URL`. `scripts/prepare-cloud.ts` prepara um novo snapshot limpo usando a autenticação da Vercel; configurar o identificador retornado antes do deploy.
+Variáveis: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `BLOB_READ_WRITE_TOKEN`, `FASTBUS_DATA_KEY`, `CRON_SECRET`, `FASTBUS_SANDBOX_SNAPSHOT`, `FASTBUS_CLOUD_MODE=daily`, `NEXT_PUBLIC_FASTBUS_CLOUD_MODE=daily`. Origem HTTPS: `APP_ORIGIN`, ou domínio de produção fornecido pela Vercel em `VERCEL_PROJECT_PRODUCTION_URL`. `scripts/cloud/prepare-cloud.ts` prepara um novo snapshot limpo usando a autenticação da Vercel; configurar o identificador retornado antes do deploy.
 
 ## Verificações
 

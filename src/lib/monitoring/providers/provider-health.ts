@@ -1,10 +1,10 @@
-import { db } from "../../server/database";
+import { db } from "../../server/db/database";
 import {
   PROVIDER_CAPABILITIES,
   providerIds,
   type ProvedorId,
 } from "../../../types/providers";
-import type { ScraperResult } from "../../scrapers/types";
+import type { ScraperResult } from "../../scrapers/shared/types";
 
 const WINDOW_MS = 24 * 3600_000;
 /** Codes that mean "the source answered", even if there is nothing to show. */

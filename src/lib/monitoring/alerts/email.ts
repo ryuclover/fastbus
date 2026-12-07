@@ -1,6 +1,6 @@
 import { randomInt, timingSafeEqual } from "node:crypto";
-import { db, rateLimit } from "../../server/database";
-import { emailIndex, unseal } from "../../server/crypto";
+import { db, rateLimit } from "../../server/db/database";
+import { emailIndex, unseal } from "../../server/auth/crypto";
 import { alertIsCurrent } from "./alert-validity";
 import type { AlertPayload } from "./types";
 

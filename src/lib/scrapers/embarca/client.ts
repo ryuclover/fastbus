@@ -1,8 +1,8 @@
-import { reportedDate } from "../location";
-import { embarcaTrip, parseRows } from "../raw-contracts";
+import { reportedDate } from "../shared/location";
+import { embarcaTrip, parseRows } from "../shared/raw-contracts";
 import { monitoredFetch } from "../../monitoring/providers/request-budget";
 import { diagnosticCode } from "../../monitoring/runtime/diagnostics";
-import { ResultItem, ScraperResult } from "../types";
+import { ResultItem, ScraperResult } from "../shared/types";
 
 function normalizarTexto(texto: string): string {
   return texto

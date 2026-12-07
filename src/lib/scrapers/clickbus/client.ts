@@ -1,11 +1,11 @@
-import { clickTrip, parseRows } from "../raw-contracts";
+import { clickTrip, parseRows } from "../shared/raw-contracts";
 import {
   monitoredFetch,
   remainingMonitoringRequests,
   blockMonitoringRequests,
 } from "../../monitoring/providers/request-budget";
-import { ResultItem, ScraperResult } from "../types";
-import { cityMatches } from "../location";
+import { ResultItem, ScraperResult } from "../shared/types";
+import { cityMatches } from "../shared/location";
 import {
   parseClickBusTripPage,
   isClickBusChallengeHtml,

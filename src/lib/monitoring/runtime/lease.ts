@@ -1,4 +1,4 @@
-import { db } from "../../server/database";
+import { db } from "../../server/db/database";
 
 export async function claimWorker(owner: string) {
   const row = (await db()

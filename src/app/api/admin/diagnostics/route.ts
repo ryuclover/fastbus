@@ -14,7 +14,7 @@ import {
   enqueueDiagnostic,
   finishDiagnostic,
 } from "@/lib/monitoring/runtime/health-checks";
-import { cloudMode, runCloudJob } from "@/lib/server/cloud-jobs";
+import { cloudMode, runCloudJob } from "@/lib/server/cloud/cloud-jobs";
 import { providerIds } from "@/types/providers";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

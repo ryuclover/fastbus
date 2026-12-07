@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { api } from "../src/lib/api-client";
+import { api } from "../src/lib/client/api-client";
 
 test("interface JSON requests preserve cookies, no-store and mutation payloads", async () => {
   const original = globalThis.fetch;

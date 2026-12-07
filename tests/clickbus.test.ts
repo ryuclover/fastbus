@@ -150,7 +150,7 @@ test("ClickBus route page yields a reference price without inventing trips", asy
 
 test("through the provider contract ClickBus is reported as guidance only, never as empty", async () => {
   const { adaptadoresProvedores } =
-    await import("../src/lib/services/provedores");
+    await import("../src/lib/scrapers/registry");
   const result = await adaptadoresProvedores.ClickBus.consultar({
     origem: "Rio de Janeiro",
     origemUF: "RJ",

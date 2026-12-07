@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import HomePage from "@/components/home-page";
-import { cidadesSugeridas, valorCidade } from "@/lib/cidades-sugeridas";
+import { cidadesSugeridas, valorCidade } from "@/lib/client/cidades-sugeridas";
 import { today } from "@/lib/monitoring/alerts/schema";
-import { parseSearchQuery } from "@/lib/search-link";
+import { parseSearchQuery } from "@/lib/client/search-link";
 
 type Props = { searchParams: Promise<Record<string, string | string[]>> };
 

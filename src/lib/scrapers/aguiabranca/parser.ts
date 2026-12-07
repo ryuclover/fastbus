@@ -1,6 +1,6 @@
-import { reportedDate } from "../location";
-import { commercialCard, decimalPrice } from "../raw-contracts";
-import type { ResultItem } from "../types";
+import { reportedDate } from "../shared/location";
+import { commercialCard, decimalPrice } from "../shared/raw-contracts";
+import type { ResultItem } from "../shared/types";
 
 /**
  * Águia Branca renders results server side (SAP Hybris). Each trip has a hidden

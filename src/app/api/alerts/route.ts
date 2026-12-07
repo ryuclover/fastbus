@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/server/database";
-import { unseal } from "@/lib/server/crypto";
+import { db } from "@/lib/server/db/database";
+import { unseal } from "@/lib/server/auth/crypto";
 import {
   body,
   endpoint,

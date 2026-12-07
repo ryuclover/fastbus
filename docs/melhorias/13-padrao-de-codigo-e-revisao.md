@@ -8,7 +8,7 @@ Este guia complementa os passos funcionais dos guias 01–11 e define os padrõe
 
 - TypeScript com strict habilitado; aplicação (`tsconfig.json`) e worker (`tsconfig.worker.json`) validados via `npm run typecheck`.
 - Suíte completa com 141 testes em `node:test` e `node:assert/strict`, executados via `tsx --test`.
-- Postbuild automatizado para expurgo de caminhos privados em traces (`scripts/build-traces.mjs`).
+- Postbuild automatizado para expurgo de caminhos privados em traces (`scripts/build/build-traces.mjs`).
 - Next.js em conformidade com as diretrizes do `AGENTS.md` e regras de Server Components/APIs.
 - Persistência com suporte idempotente tanto para SQLite local quanto para Turso Cloud.
 

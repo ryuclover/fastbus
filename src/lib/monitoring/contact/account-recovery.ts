@@ -1,9 +1,14 @@
 import { isUserId, lookupRecipient } from "./number";
 import { randomInt, randomUUID, timingSafeEqual } from "node:crypto";
-import { db, transaction, rateLimit } from "../../server/database";
-import { emailIndex, seal, unseal, hashPassword } from "../../server/crypto";
+import { db, transaction, rateLimit } from "../../server/db/database";
+import {
+  emailIndex,
+  seal,
+  unseal,
+  hashPassword,
+} from "../../server/auth/crypto";
 import { VerificationError } from "./contact-verification";
-import { serviceId } from "../../server/whatsapp-service";
+import { serviceId } from "../../server/cloud/whatsapp-service";
 import type { AlertTransport } from "./whatsapp";
 const recoveryHash = (id: string, user: string, code: string) =>
   emailIndex(`password-recovery:${id}:${user}:${code}`);

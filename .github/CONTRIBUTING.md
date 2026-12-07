@@ -36,7 +36,7 @@ O CI roda `typecheck` e `test` em todo push e PR.
 
 ## Regras para os provedores
 
-- Teste novos adaptadores **pelo pipeline real** (`adaptadoresProvedores` em `src/lib/services/provedores.ts`), que inclui a validação de contrato. Chamar só o scraper cru esconde erros.
+- Teste novos adaptadores **pelo pipeline real** (`adaptadoresProvedores` em `src/lib/scrapers/registry.ts`), que inclui a validação de contrato. Chamar só o scraper cru esconde erros.
 - Respeite `docs/provedores/cuidados-de-scraping.md`: poucas requisições, espaçadas, nada de burlar CAPTCHA, assinatura anti-abuso ou limite de taxa.
 - Rota que a fonte não atende deve virar `COVERAGE_NOT_IMPLEMENTED`, nunca bloqueio nem falha.
 - Use fixtures sanitizadas em `tests/fixtures/` em vez de chamar a rede nos testes.

@@ -1,8 +1,8 @@
 import { NextRequest } from "next/server";
-import { rateLimit } from "@/lib/server/database";
-import { clientKey } from "@/lib/server/client-key";
-import { digest, token } from "@/lib/server/crypto";
-import { db, transaction } from "@/lib/server/database";
+import { rateLimit } from "@/lib/server/db/database";
+import { clientKey } from "@/lib/server/auth/client-key";
+import { digest, token } from "@/lib/server/auth/crypto";
+import { db, transaction } from "@/lib/server/db/database";
 import {
   body,
   cookieName,
@@ -13,7 +13,7 @@ import {
   originCheck,
   sessionCookieOptions,
 } from "@/lib/server/http";
-import { loginProof, loginWithDevice } from "@/lib/server/device-auth";
+import { loginProof, loginWithDevice } from "@/lib/server/auth/device-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

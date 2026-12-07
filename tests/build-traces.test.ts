@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dirname, relative, resolve } from "node:path";
-import { isPrivateBuildFile } from "../scripts/build-traces.mjs";
+import { isPrivateBuildFile } from "../scripts/build/build-traces.mjs";
 
 test("production tracing excludes private runtime files without excluding application dependencies", () => {
   const trace = resolve(".next/server/app/api/monitors/route.js.nft.json");

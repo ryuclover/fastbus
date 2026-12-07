@@ -54,7 +54,7 @@ O resultado completo está em [clickbus-id-jovem-browser.json](clickbus-id-jovem
 
 O código corrigido passou em **48 testes locais**, verificação de tipos, formatação dos arquivos alterados e compilação de produção. O worker foi reiniciado com as correções e o remetente WhatsApp voltou ao estado `ready` a partir do backup existente. A integração Browsec é apenas um diagnóstico isolado: o worker continua com conexão direta, sem extensão.
 
-O script `scripts/verify-clickbus-browser.mjs` permite rodar o mesmo adaptador em Chromium isolado com a extensão local, selecionando EUA e verificando o país de saída. Usa somente GET de documentos, bloqueia scripts e subrecursos das páginas consultadas e não acessa conta, checkout ou poltronas. O worker normal continua com o transporte já configurado; o script não instala a extensão nele.
+O script `scripts/verify/verify-clickbus-browser.mjs` permite rodar o mesmo adaptador em Chromium isolado com a extensão local, selecionando EUA e verificando o país de saída. Usa somente GET de documentos, bloqueia scripts e subrecursos das páginas consultadas e não acessa conta, checkout ou poltronas. O worker normal continua com o transporte já configurado; o script não instala a extensão nele.
 
 O script respeita as pausas registradas nos dois diagnósticos e no banco antes de abrir o navegador. Antes da consulta, reserva atomicamente uma pausa de sete minutos no controle global, evitando sobreposição com o worker. Uma negativa de acesso estende essa pausa para pelo menos 15 minutos. Exemplo em PowerShell, após o fim da pausa:
 
@@ -62,7 +62,7 @@ O script respeita as pausas registradas nos dois diagnósticos e no banco antes 
 $env:BROWSEC_EXTENSION_PATH = 'C:/caminho/para/extensao-extraida'
 $env:CLICKBUS_TEST_CHROME_PATH = 'C:/caminho/para/chromium/chrome.exe'
 $env:CLICKBUS_TEST_DATE = '2026-11-18'
-node --import tsx scripts/verify-clickbus-browser.mjs
+node --import tsx scripts/verify/verify-clickbus-browser.mjs
 ```
 
 É necessário um Chromium que permita extensões locais e uma cópia oficial do Browsec. Use perfil isolado, nunca o perfil pessoal nem o do WhatsApp. O arquivo do resultado é `clickbus-id-jovem-browser.json`. As pausas são precauções do FastBus, não limites oficiais publicados pelo ClickBus nem garantia de evitar bloqueios.

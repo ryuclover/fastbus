@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
 import { z } from "zod";
-import { db, rateLimit, transaction } from "@/lib/server/database";
-import { clientKey } from "@/lib/server/client-key";
+import { db, rateLimit, transaction } from "@/lib/server/db/database";
+import { clientKey } from "@/lib/server/auth/client-key";
 import {
   digest,
   emailIndex,
@@ -10,7 +10,7 @@ import {
   seal,
   token,
   verifyPassword,
-} from "@/lib/server/crypto";
+} from "@/lib/server/auth/crypto";
 import {
   body,
   cookieName,

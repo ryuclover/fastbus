@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { adaptadoresProvedores } from "../src/lib/services/provedores";
-import { compararPrecosIntervalo } from "../src/lib/services/comparador-intervalo";
+import { adaptadoresProvedores } from "../src/lib/scrapers/registry";
+import { compararPrecosIntervalo } from "../src/lib/monitoring/search/comparador-intervalo";
 import { converterTripsClickBus } from "../src/lib/scrapers/clickbus/client";
-import { cidadesSugeridas } from "../src/lib/cidades-sugeridas";
-import { validateProviderResult } from "../src/lib/scrapers/result-contract";
+import { cidadesSugeridas } from "../src/lib/client/cidades-sugeridas";
+import { validateProviderResult } from "../src/lib/scrapers/shared/result-contract";
 const ctx = {
   origem: "Rio de Janeiro",
   origemUF: "RJ",

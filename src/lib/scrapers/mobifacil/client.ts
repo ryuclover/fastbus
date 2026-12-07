@@ -1,9 +1,13 @@
 import { parseMobifacilServices } from "./parser";
-import { canonicalCity, resolveExactSlug, reportedDate } from "../location";
+import {
+  canonicalCity,
+  resolveExactSlug,
+  reportedDate,
+} from "../shared/location";
 import { monitoredFetch } from "../../monitoring/providers/request-budget";
 import { currentRemote } from "../../monitoring/providers/remote-transport";
-import { mappedCity } from "../../server/location-mappings";
-import { ResultItem, ScraperResult } from "../types";
+import { mappedCity } from "../../server/db/location-mappings";
+import { ResultItem, ScraperResult } from "../shared/types";
 
 function normalizarNome(texto: string): string {
   return texto

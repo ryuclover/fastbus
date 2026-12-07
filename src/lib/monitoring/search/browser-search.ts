@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { rateLimit } from "../../server/database";
+import { rateLimit } from "../../server/db/database";
 import { HttpError } from "../../server/http";
 import {
   converterTripsClickBus,
@@ -9,7 +9,7 @@ import {
   isClickBusChallengeHtml,
   parseClickBusTripPage,
 } from "../../scrapers/clickbus/benefits";
-import type { ScraperResult } from "../../scrapers/types";
+import type { ScraperResult } from "../../scrapers/shared/types";
 import type { MonitorConfig } from "../alerts/schema";
 import { tripsFromResult } from "./manual-search";
 import {
@@ -17,7 +17,7 @@ import {
   publicSearchSchema,
   type PublicSearchResult,
 } from "./public-search";
-import { adaptadoresProvedores } from "../../services/provedores";
+import { adaptadoresProvedores } from "../../scrapers/registry";
 import { withRequestBudget } from "../providers/request-budget";
 import {
   newRemoteSession,

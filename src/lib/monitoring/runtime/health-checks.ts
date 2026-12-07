@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { db, transaction, rateLimit } from "../../server/database";
-import { digest, seal, unseal } from "../../server/crypto";
-import { serviceId, serviceStatus } from "../../server/whatsapp-service";
+import { db, transaction, rateLimit } from "../../server/db/database";
+import { digest, seal, unseal } from "../../server/auth/crypto";
+import { serviceId, serviceStatus } from "../../server/cloud/whatsapp-service";
 import { getContact } from "../contact/contact";
 import { supportsMonitoring } from "../providers/capabilities";
 import { targetFor } from "../alerts/matching";

@@ -1,6 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { api } from "@/lib/api-client";
+import { api } from "@/lib/client/api-client";
 export function AccountRecovery() {
   const [open, setOpen] = useState(false),
     [sent, setSent] = useState(false),

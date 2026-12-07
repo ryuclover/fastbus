@@ -1,6 +1,6 @@
 import type { AlertPayload } from "./types";
-import { localInstant } from "../../scrapers/travel-time";
-import { originZone } from "../../scrapers/location-zone";
+import { localInstant } from "../../scrapers/shared/travel-time";
+import { originZone } from "../../scrapers/shared/location-zone";
 import { brlCents } from "../../money";
 
 export function alertIsCurrent(payload: AlertPayload, now = Date.now()) {

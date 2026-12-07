@@ -1,6 +1,6 @@
 import { brlCents, comparableCents } from "../../money";
-import { locationKey } from "../../scrapers/location";
-import type { ResultItem } from "../../scrapers/types";
+import { locationKey } from "../../scrapers/shared/location";
+import type { ResultItem } from "../../scrapers/shared/types";
 import { supportsMonitoring } from "../providers/capabilities";
 import { today, type MonitorConfig } from "./schema";
 
@@ -13,6 +13,9 @@ const sourceDomains: Record<string, string[]> = {
   Embarca: ["embarca.ai"],
   AguiaBranca: ["aguiabranca.com.br"],
   Mobifacil: ["mobifacil.com.br"],
+  PassaroMarron: ["passaromarron.com.br"],
+  Andorinha: ["andorinha.clickbus.com.br", "andorinha.com"],
+  Reunidas: ["reunidas.com.br", "reunidas.clickbus.com.br"],
 };
 export function safePurchaseUrl(
   value: string | undefined,

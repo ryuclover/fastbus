@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Mail } from "lucide-react";
-import { api } from "@/lib/api-client";
+import { api } from "@/lib/client/api-client";
 
 type EmailStatus = {
   configured: boolean;

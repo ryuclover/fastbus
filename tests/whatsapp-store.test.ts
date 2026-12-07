@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { mkdirSync, rmSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve, join, sep } from "node:path";
-import { db, closeDatabase } from "../src/lib/server/db";
-import { seal } from "../src/lib/server/crypto";
+import { db, closeDatabase } from "../src/lib/server/db/db";
+import { seal } from "../src/lib/server/auth/crypto";
 import {
   serviceId,
   serviceStatus,
   finishWhatsAppExecution,
-} from "../src/lib/server/whatsapp-service";
+} from "../src/lib/server/cloud/whatsapp-service";
 import {
   archiveSessionProfile,
   assertSessionArchive,

@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { api } from "@/lib/api-client";
+import { api } from "@/lib/client/api-client";
 import {
   diagnosticMessages,
   type DiagnosticKind,

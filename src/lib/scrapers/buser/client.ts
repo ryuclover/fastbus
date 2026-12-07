@@ -1,6 +1,6 @@
-import { commercialCard } from "../raw-contracts";
+import { commercialCard } from "../shared/raw-contracts";
 import { parseBuserHtml } from "./parser";
-import { ResultItem, ScraperResult } from "../types";
+import { ResultItem, ScraperResult } from "../shared/types";
 import { fetchWithRetry } from "../../http-client";
 import { isMonitoringRequest } from "../../monitoring/providers/request-budget";
 

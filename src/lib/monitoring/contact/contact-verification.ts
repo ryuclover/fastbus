@@ -1,9 +1,9 @@
 import { isUserId, lookupRecipient } from "./number";
 import { randomInt, randomUUID, timingSafeEqual } from "node:crypto";
-import { db, transaction, rateLimit } from "../../server/database";
-import { seal, unseal, emailIndex } from "../../server/crypto";
+import { db, transaction, rateLimit } from "../../server/db/database";
+import { seal, unseal, emailIndex } from "../../server/auth/crypto";
 import { getContact } from "./contact";
-import { serviceId } from "../../server/whatsapp-service";
+import { serviceId } from "../../server/cloud/whatsapp-service";
 import type { AlertTransport } from "./whatsapp";
 
 export class VerificationError extends Error {

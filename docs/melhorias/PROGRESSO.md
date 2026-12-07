@@ -19,7 +19,7 @@ Status consolidado: **Todos os guias (01 ao 13) concluídos localmente com suít
 
 - **Publicação, Build e Traces (11)**:
   - Pipeline completo verificado com `npm run build` (`prebuild` com worker, `next build --webpack` e `postbuild`).
-  - `scripts/build-traces.mjs` remove referências a dados privados dos manifests de build sem danificar dependências da aplicação.
+  - `scripts/build/build-traces.mjs` remove referências a dados privados dos manifests de build sem danificar dependências da aplicação.
   - Teste automatizado validado em `tests/build-traces.test.ts`.
 - **Referências e Decisões (12)**:
   - Matriz de decisões consolidadas atualizada cobrindo cobertura, orçamento de requisições, frescor, precificação em centavos, identidade de rotas, entrega recuperável, concorrência e compatibilidade.
@@ -42,7 +42,7 @@ Status consolidado: **Todos os guias (01 ao 13) concluídos localmente com suít
 ## Guia 09 concluído localmente
 
 - Ciclo de vida da sessão e perfil do WhatsApp isolado em `src/lib/monitoring/runtime/session-profile.ts` com lock exclusivo e encerramento limpo sem logout acidental.
-- Protocolo do Daytona (`src/lib/server/daytona-transport.ts`) estritamente tipado por jobs RPC, sem exposição de comandos bash arbitrários.
+- Protocolo do Daytona (`src/lib/server/cloud/daytona-transport.ts`) estritamente tipado por jobs RPC, sem exposição de comandos bash arbitrários.
 - Preservação de ambientes compartilhados (Olympus) respeitando ownership de processos.
 - Testes validados em `tests/admin-whatsapp.test.ts`, `tests/daytona-jobs.test.ts`, `tests/daytona-protocol.test.ts` e `tests/whatsapp-profile.test.ts`.
 
@@ -87,7 +87,7 @@ Status consolidado: **Todos os guias (01 ao 13) concluídos localmente com suít
 
 ## Guia 04 concluído localmente
 
-- Matriz formal de capacidades dos provedores implementada em `src/types/providers.ts` e exposta em `src/lib/services/provedores.ts` (`PROVIDER_CAPABILITIES`).
+- Matriz formal de capacidades dos provedores implementada em `src/types/providers.ts` e exposta em `src/lib/scrapers/registry.ts` (`PROVIDER_CAPABILITIES`).
 - Gontijo configurada honestamente como busca manual/orientativa (`outcome: "manual"`), sem prometer inventário automatizado inexistente.
 - Testes validados em `tests/providers.test.ts` (9/9 testes passando).
 

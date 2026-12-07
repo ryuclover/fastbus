@@ -10,7 +10,7 @@ Pontos de partida no código:
 
 - [`src/lib/monitoring/contact/whatsapp.ts`](../../src/lib/monitoring/contact/whatsapp.ts)
 - [`src/lib/monitoring/runtime/session-profile.ts`](../../src/lib/monitoring/runtime/session-profile.ts)
-- [`src/lib/server/daytona-transport.ts`](../../src/lib/server/daytona-transport.ts)
+- [`src/lib/server/cloud/daytona-transport.ts`](../../src/lib/server/cloud/daytona-transport.ts)
 - [`src/app/api/whatsapp/route.ts`](../../src/app/api/whatsapp/route.ts)
 - [`src/app/api/admin/whatsapp/route.ts`](../../src/app/api/admin/whatsapp/route.ts)
 - [`tests/admin-whatsapp.test.ts`](../../tests/admin-whatsapp.test.ts)
@@ -29,7 +29,7 @@ Pontos de partida no código:
    - Remetente roda sob processo isolado do Daytona / worker com lease atômico.
 
 3. **Protocolo Daytona seguro e restrito**:
-   - `src/lib/server/daytona-transport.ts` encapsula a comunicação via jobs RPC tipados com schema estrito, impedindo execução arbitrária de comandos bash.
+   - `src/lib/server/cloud/daytona-transport.ts` encapsula a comunicação via jobs RPC tipados com schema estrito, impedindo execução arbitrária de comandos bash.
    - A API do Daytona usa `DAYTONA_API_KEY` no backend. O canal do job exige um segredo Bearer temporário e separado, gerado para aquela execução.
 
 4. **Preservação de co-locação (Olympus / Daytona)**:

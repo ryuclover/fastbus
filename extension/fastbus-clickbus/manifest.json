@@ -13,6 +13,10 @@
     "https://www.embarca.ai/*",
     "https://viajeguanabara.com.br/*",
     "https://www.mobifacil.com.br/*",
+    "https://producao-api-dex.passaromarron.com.br/*",
+    "https://andorinha.clickbus.com.br/*",
+    "https://reunidas.clickbus.com.br/*",
+    "https://passagens.reunidas.com.br/*",
     "https://fastbus-five.vercel.app/*",
     "http://localhost:3000/*",
     "http://localhost:3100/*"

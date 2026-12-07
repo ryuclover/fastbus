@@ -1,8 +1,8 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
-import { rateLimit } from "@/lib/server/database";
+import { rateLimit } from "@/lib/server/db/database";
 import { body, endpoint, HttpError, json } from "@/lib/server/http";
-import { authenticateDevice } from "@/lib/server/device-auth";
+import { authenticateDevice } from "@/lib/server/auth/device-auth";
 import {
   planDeviceTask,
   runDeviceTask,

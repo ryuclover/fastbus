@@ -10,7 +10,7 @@ import {
 import { readFileSync, rmSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { NextRequest } from "next/server";
-import { db, closeDatabase } from "../src/lib/server/db";
+import { db, closeDatabase } from "../src/lib/server/db/db";
 
 const root = resolve("data", `device-watch-test-${randomUUID()}`);
 process.env.FASTBUS_DATA_DIR = root;
@@ -23,8 +23,8 @@ import {
   keyHash,
   loginWithDevice,
   type DevicePublicKey,
-} from "../src/lib/server/device-auth";
-import { seal } from "../src/lib/server/crypto";
+} from "../src/lib/server/auth/device-auth";
+import { seal } from "../src/lib/server/auth/crypto";
 import * as watch from "../src/app/api/extension/watch/route";
 import * as inbox from "../src/app/api/extension/inbox/route";
 

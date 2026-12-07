@@ -1,13 +1,13 @@
-import { offerEvidence } from "../src/lib/scrapers/offer-evidence";
+import { offerEvidence } from "../src/lib/scrapers/shared/offer-evidence";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID, randomBytes } from "node:crypto";
 import { mkdirSync, rmSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { NextRequest } from "next/server";
-import { db, closeDatabase } from "../src/lib/server/db";
-import { seal } from "../src/lib/server/crypto";
-import { serviceId } from "../src/lib/server/whatsapp-service";
+import { db, closeDatabase } from "../src/lib/server/db/db";
+import { seal } from "../src/lib/server/auth/crypto";
+import { serviceId } from "../src/lib/server/cloud/whatsapp-service";
 import {
   sendWithTransport,
   type AlertTransport,
