@@ -68,3 +68,17 @@ a chave do dispositivo (válido por 1 minuto, sem cookie), e mostra uma notifica
 O clique abre a oferta. O servidor usa os mesmos alertas que alimentam WhatsApp e e-mail (`alerts`), então o critério
 de "apareceu a passagem" é o mesmo; só entram alertas ainda válidos. A frequência com que os alertas **nascem**
 continua sendo a do monitoramento do servidor.
+
+## Busca automática no computador (v1.3.0)
+
+A extensão pode procurar sozinha os alertas da conta, pela conexão da pessoa, no intervalo que ela
+escolher (15 min a 24 h, consultas por rodada, horário de silêncio). Configura-se no ícone da
+extensão ou no card "Avisos no navegador" do painel (ações `watch-get`/`watch-set`/`watch-run`).
+
+Cada rodada (alarme `fastbus-watch`): `POST /api/extension/watch` assinado com a chave do aparelho.
+Sem corpo, o servidor escolhe a próxima combinação rota/data/fonte do alerta (mesma rotação do
+agendador) e devolve `{task}` ou `{idle}`. Com `task`, a extensão busca o que o servidor pedir
+(`fetch`/`need`, como na busca manual) e o servidor interpreta, grava o aviso (mesma tabela
+`alerts`, com a mesma deduplicação) e responde `{done, found, blocked, retryAt}`. Bloqueio da fonte
+pausa as rodadas até `retryAt`. Depois da rodada a caixa de avisos é lida e a notificação aparece.
+O navegador precisa estar aberto; nada disso exige senha nem expõe a chave do aparelho.

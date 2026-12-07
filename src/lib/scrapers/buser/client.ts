@@ -114,14 +114,30 @@ export class BuserSession {
 
     let layoutChanged: string | undefined;
     try {
-      const response = await fetchWithRetry(siteUrl, {
-        headers: {
-          Accept: "text/html,application/xhtml+xml",
-          "Accept-Language": "pt-BR,pt;q=0.9",
-          Referer: "https://www.buser.com.br/",
-        },
-        timeoutMs: 12000,
-      });
+      // A Buser às vezes devolve uma página reduzida, sem as viagens, que parece "sem horários".
+      // Antes de dizer que não há passagens, confirma uma vez com uma segunda leitura.
+      let response!: Response;
+      let parsed!: ReturnType<typeof parseBuserHtml>;
+      for (const url of [siteUrl, `${siteUrl}&tentativa=2`]) {
+        response = await fetchWithRetry(url, {
+          headers: {
+            Accept: "text/html,application/xhtml+xml",
+            "Accept-Language": "pt-BR,pt;q=0.9",
+            Referer: "https://www.buser.com.br/",
+          },
+          timeoutMs: 12000,
+        });
+        if (!response.ok) break;
+        parsed = parseBuserHtml(await response.text(), {
+          date: dataIso,
+          origem,
+          origemUF,
+          destino,
+          destinoUF,
+          url: siteUrl,
+        });
+        if (parsed.outcome !== "empty") break;
+      }
       if (response.status === 404) {
         // Buser answers 404 for a city slug it does not know.
         return {
@@ -139,14 +155,6 @@ export class BuserSession {
       if ([401, 403, 429].includes(response.status))
         throw new Error("PROVIDER_BLOCKED");
       if (!response.ok) throw new Error("BUSER_HTTP_" + response.status);
-      const parsed = parseBuserHtml(await response.text(), {
-        date: dataIso,
-        origem,
-        origemUF,
-        destino,
-        destinoUF,
-        url: siteUrl,
-      });
       const checked = parsed.candidates - parsed.skipped;
       if (parsed.outcome === "trips") {
         return {

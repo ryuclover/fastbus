@@ -54,4 +54,7 @@ CREATE TABLE IF NOT EXISTS devices (
  key_hash TEXT NOT NULL UNIQUE,public_key TEXT NOT NULL,created_at INTEGER NOT NULL,last_seen_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS devices_owner ON devices(user_id);
-CREATE TABLE IF NOT EXISTS device_challenges (nonce TEXT PRIMARY KEY,expires_at INTEGER NOT NULL);`;
+CREATE TABLE IF NOT EXISTS device_challenges (nonce TEXT PRIMARY KEY,expires_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS monitor_device_runs (
+ monitor_id TEXT PRIMARY KEY REFERENCES monitors(id) ON DELETE CASCADE,cursor INTEGER NOT NULL DEFAULT 0,checked_at INTEGER NOT NULL
+);`;

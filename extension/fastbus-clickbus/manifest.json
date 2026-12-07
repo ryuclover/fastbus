@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "FastBus: buscar com meu navegador",
   "short_name": "FastBus",
-  "version": "1.2.0",
-  "description": "Busca passagens pela sua conexão, entra no FastBus sem senha e avisa quando aparece a passagem que você pediu.",
+  "version": "1.3.0",
+  "description": "Busca passagens pela sua conexão, entra no FastBus sem senha, procura os seus alertas sozinha no intervalo que você escolher e avisa quando aparece.",
   "minimum_chrome_version": "111",
   "host_permissions": [
     "https://www.clickbus.com.br/*",
@@ -62,5 +62,9 @@
     "32": "icons/icon-32.png",
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "FastBus",
+    "default_popup": "popup.html"
   }
 }

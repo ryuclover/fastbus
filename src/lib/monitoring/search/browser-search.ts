@@ -82,14 +82,26 @@ export async function browserSearch(
     : remoteSearch(input);
 }
 
+type SearchLike = BrowserSearchInput["search"];
+export type ScrapeStep =
+  | { need: string[] }
+  | { fetch: RemoteRequest[] }
+  | {
+      scraped: ScraperResult;
+      blockedUntil: number;
+      limited: boolean;
+      /** ClickBus: there are ID Jovem trips, but their benefit needs a manual request. */
+      manualOnly?: boolean;
+    };
+
 /** Runs the regular provider scraper, with every HTTP call answered by the visitor's browser. */
-async function remoteSearch(
-  input: BrowserSearchInput,
-): Promise<BrowserSearchAnswer> {
-  const { search } = input;
+export async function scrapeWithRemote(
+  search: SearchLike,
+  responses?: BrowserSearchInput["responses"],
+): Promise<ScrapeStep> {
   const [origem, origemUF] = search.origin.split("::");
   const [destino, destinoUF] = search.destination.split("::");
-  const session = newRemoteSession(input.responses);
+  const session = newRemoteSession(responses);
   const { result, budget } = await withRequestBudget(() =>
     runWithRemote(session, async () => {
       try {
@@ -118,19 +130,32 @@ async function remoteSearch(
   // Something is still missing: say what the browser has to fetch for the next round.
   if (session.needs.size) return { fetch: [...session.needs.values()] };
   return {
+    scraped: result,
+    blockedUntil: budget.blockedUntil,
+    limited: budget.limited,
+  };
+}
+
+async function remoteSearch(
+  input: BrowserSearchInput,
+): Promise<BrowserSearchAnswer> {
+  const step = await scrapeWithRemote(input.search, input.responses);
+  if ("fetch" in step || "need" in step) return step;
+  return {
     result: publicResultFrom(
-      search,
-      result,
-      budget.blockedUntil,
-      budget.limited,
+      input.search,
+      step.scraped,
+      step.blockedUntil,
+      step.limited,
     ),
   };
 }
 
-async function clickBusSearch(
-  input: BrowserSearchInput,
-): Promise<BrowserSearchAnswer> {
-  const { search } = input;
+/** ClickBus: trips seen by the browser plus, for ID Jovem, the trip pages it read. */
+export async function scrapeClickBusFromBrowser(
+  search: SearchLike,
+  data: Pick<BrowserSearchInput, "trips" | "pages" | "offset">,
+): Promise<ScrapeStep> {
   const [origem, origemUF] = search.origin.split("::");
   const [destino, destinoUF] = search.destination.split("::");
   const benefit = search.benefit !== "any";
@@ -141,40 +166,71 @@ async function clickBusSearch(
   if (benefit) siteUrl.searchParams.set("gratuity", "true");
 
   const wanted = new Set<string>();
-  const pages = input.pages;
-  const convert = () =>
-    converterTripsClickBus(
-      input.trips,
-      origem,
-      origemUF,
-      destino,
-      destinoUF,
-      search.date,
-      siteUrl.toString(),
-      benefit,
-      async (tripId) => {
-        wanted.add(tripId);
-        const html = pages?.[tripId];
-        if (!html || isClickBusChallengeHtml(html)) return null;
-        return parseClickBusTripPage(html, tripId);
-      },
-      input.offset,
-    );
-  const converted = await convert();
+  const pages = data.pages;
+  const converted = await converterTripsClickBus(
+    data.trips,
+    origem,
+    origemUF,
+    destino,
+    destinoUF,
+    search.date,
+    siteUrl.toString(),
+    benefit,
+    async (tripId) => {
+      wanted.add(tripId);
+      const html = pages?.[tripId];
+      if (!html || isClickBusChallengeHtml(html)) return null;
+      return parseClickBusTripPage(html, tripId);
+    },
+    data.offset,
+  );
   // First round of an ID Jovem search: say which trip pages the browser still has to read.
   if (benefit && !pages && wanted.size) return { need: [...wanted] };
-
-  const result: ScraperResult = {
-    disponivel: converted.resultados.length > 0,
-    vagasIdJovem: 0,
-    detalhes: "",
-    siteUrl: siteUrl.toString(),
-    provedor: "ClickBus",
-    empresa: "ClickBus",
-    dataConsultada: search.date,
-    resultados: converted.resultados,
-    coverage: converted.coverage,
+  const manualOnly =
+    benefit &&
+    !converted.resultados.length &&
+    data.trips.some((trip) => {
+      const options = (trip as { options?: Record<string, unknown> } | null)
+        ?.options;
+      return (
+        options?.isGratuityTrip === true && options.hasGratuityCheckout !== true
+      );
+    });
+  const partial = !!(converted.partial || converted.unconfirmed);
+  return {
+    scraped: {
+      disponivel: converted.resultados.length > 0,
+      vagasIdJovem: converted.resultados.reduce(
+        (sum, item) => sum + (item.vagasIdJovem || 0),
+        0,
+      ),
+      detalhes: "",
+      siteUrl: siteUrl.toString(),
+      provedor: "ClickBus",
+      empresa: "ClickBus",
+      dataConsultada: search.date,
+      resultados: converted.resultados,
+      coverage: converted.coverage,
+      error:
+        benefit && !converted.resultados.length && (partial || manualOnly)
+          ? "ID_JOVEM_UNCONFIRMED"
+          : undefined,
+    },
+    blockedUntil: 0,
+    limited: false,
+    manualOnly,
   };
+}
+
+async function clickBusSearch(
+  input: BrowserSearchInput,
+): Promise<BrowserSearchAnswer> {
+  const { search } = input;
+  const step = await scrapeClickBusFromBrowser(search, input);
+  if ("need" in step || "fetch" in step) return step;
+  const result = step.scraped;
+  const siteUrl = result.siteUrl;
+  const benefit = search.benefit !== "any";
   const config: MonitorConfig = {
     origin: search.origin,
     destination: search.destination,
@@ -187,17 +243,9 @@ async function clickBusSearch(
   };
   const trips = tripsFromResult(result, "ClickBus", search.date, config, 200);
   trips.sort((a, b) => a.price - b.price);
-  const manualOnly =
-    benefit &&
-    !trips.length &&
-    input.trips.some((trip) => {
-      const options = (trip as { options?: Record<string, unknown> } | null)
-        ?.options;
-      return (
-        options?.isGratuityTrip === true && options.hasGratuityCheckout !== true
-      );
-    });
-  const partial = !!(converted.partial || converted.unconfirmed);
+  const manualOnly = !!step.manualOnly;
+  const partial = !!(result.coverage?.partial || result.coverage?.unconfirmed);
+  const checked = result.coverage?.checked ?? 0;
   return {
     result: {
       provider: "ClickBus",
@@ -206,14 +254,14 @@ async function clickBusSearch(
       code: trips.length ? "BROWSER_EXTENSION" : "BROWSER_EXTENSION_EMPTY",
       detail: trips.length
         ? `${trips.length} opção(ões) lidas pelo seu navegador${partial ? "; verificação parcial das cotas" : ""}.`
-        : benefit && converted.coverage.checked > 0 && !converted.unconfirmed
-          ? `Sem vagas de ID Jovem nas ${converted.coverage.checked} viagens verificadas${manualOnly ? "; outras exigem solicitação manual do benefício no site" : ""}.`
+        : benefit && checked > 0 && !result.coverage?.unconfirmed
+          ? `Sem vagas de ID Jovem nas ${checked} viagens verificadas${manualOnly ? "; outras exigem solicitação manual do benefício no site" : ""}.`
           : manualOnly
             ? "Há viagens com ID Jovem, mas o benefício precisa ser solicitado manualmente no site."
             : partial
               ? "Não deu para confirmar vagas nas viagens verificadas."
               : "Nenhuma passagem encontrada pela sua conexão.",
-      siteUrl: siteUrl.toString(),
+      siteUrl,
       trips,
       partial,
       checkedAt: Date.now(),

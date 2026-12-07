@@ -4,6 +4,7 @@ import { ExtensionCard } from "@/components/extension-card";
 import {
   EXTENSION_PROVIDERS,
   detectExtension,
+  ensureDeviceSession,
   searchWithExtension,
 } from "@/lib/extension-bridge";
 import {
@@ -101,9 +102,17 @@ const benefitLabels: Record<Benefit, string> = {
   id100: "ID Jovem 100%",
 };
 
+/** Motivo curto e legível da falha, no lugar de uma mensagem genérica. */
+function reason(text: string | undefined, fallback: string) {
+  const clean = (text || "").replace(/\s+/g, " ").trim();
+  if (!clean || /^[A-Z0-9_]+$/.test(clean)) return fallback;
+  return clean.length > 110 ? `${clean.slice(0, 107)}…` : clean;
+}
+
 function slotSummary(slot: Slot | undefined) {
   if (!slot) return { tone: "idle", text: "Aguardando" };
-  if (!isResult(slot)) return { tone: "bad", text: "Falhou. Tente de novo." };
+  if (!isResult(slot))
+    return { tone: "bad", text: reason(slot.error, "Falhou. Tente de novo.") };
   switch (slot.state) {
     case "ok":
       return {
@@ -129,7 +138,10 @@ function slotSummary(slot: Slot | undefined) {
         text: slot.retryAt ? `Em pausa até ${clock(slot.retryAt)}` : "Em pausa",
       };
     default:
-      return { tone: "bad", text: "Falhou. Tente de novo." };
+      return {
+        tone: "bad",
+        text: reason(slot.detail, "Falhou. Tente de novo."),
+      };
   }
 }
 
@@ -157,6 +169,9 @@ export default function Home() {
   const [onlyDate, setOnlyDate] = useState("");
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(false);
+  const [alertPrice, setAlertPrice] = useState("");
+  const [alertBusy, setAlertBusy] = useState("");
+  const [alertNote, setAlertNote] = useState("");
   const [shown, setShown] = useState(20);
   const run = useRef(0);
 
@@ -379,6 +394,127 @@ export default function Home() {
     if (run.current === id) void loadStatus();
   }
 
+  /** Repete só os dias que falharam ou ficaram em pausa de uma fonte. */
+  async function retryProvider(provider: ProvedorId) {
+    if (!searched) return;
+    const id = run.current;
+    const failed = Object.entries(progress[provider]?.slots || {})
+      .filter(
+        ([, slot]) =>
+          !isResult(slot) ||
+          slot.state === "failed" ||
+          slot.state === "blocked",
+      )
+      .map(([day]) => day);
+    if (!failed.length) return;
+    setProgress((p) => ({
+      ...p,
+      [provider]: { loading: true, slots: p[provider]?.slots || {} },
+    }));
+    for (const day of failed) {
+      const slot = await ask(
+        provider,
+        day,
+        searched.origin,
+        searched.destination,
+        searched.benefit,
+      );
+      if (run.current !== id) return;
+      setProgress((p) => ({
+        ...p,
+        [provider]: {
+          loading: true,
+          slots: { ...p[provider]?.slots, [day]: slot },
+        },
+      }));
+    }
+    setProgress((p) => ({
+      ...p,
+      [provider]: { loading: false, slots: p[provider]?.slots || {} },
+    }));
+  }
+
+  /** Cria o alerta daqui mesmo; só sem conta nenhuma cai no formulário do painel. */
+  async function saveAlert(
+    key: string,
+    config: {
+      startDate: string;
+      endDate: string;
+      maxPrice: number;
+      providers: string[];
+    },
+  ) {
+    if (!searched) return;
+    const full = {
+      origin: searched.origin,
+      destination: searched.destination,
+      intervalMinutes: dailyCloud ? 1440 : 60,
+      benefit: searched.benefit,
+      ...config,
+    };
+    setAlertBusy(key);
+    setAlertNote("");
+    try {
+      let me = await api<{ user: unknown }>("/api/account/me");
+      if (
+        !me.user &&
+        (await detectExtension()) &&
+        (await ensureDeviceSession())
+      )
+        me = await api<{ user: unknown }>("/api/account/me");
+      if (!me.user) {
+        try {
+          sessionStorage.setItem("fastbus-monitor-draft", JSON.stringify(full));
+        } catch {
+          /* the dashboard still opens */
+        }
+        window.location.assign("/painel?criar-alerta=1");
+        return;
+      }
+      await api("/api/monitors", "POST", full);
+      setAlertNote(
+        `Alerta criado: avisamos se aparecer até ${money(config.maxPrice)}.`,
+      );
+    } catch (e) {
+      setAlertNote(
+        e instanceof Error ? e.message : "Não foi possível criar o alerta.",
+      );
+    } finally {
+      setAlertBusy("");
+    }
+  }
+  function alertAll() {
+    if (!searched) return;
+    const providers = searched.providers.filter((p) =>
+      supportsMonitoring(p, searched.benefit),
+    );
+    const typed = Number(alertPrice.replace(",", "."));
+    void saveAlert("all", {
+      startDate: searched.dates[0],
+      endDate: searched.dates[searched.dates.length - 1],
+      maxPrice:
+        Number.isFinite(typed) && typed > 0
+          ? Math.min(10000, typed)
+          : cheapest
+            ? Math.ceil(cheapest)
+            : 150,
+      providers: providers.length ? providers : ["Guanabara"],
+    });
+  }
+  function alertTrip(t: SearchTrip) {
+    if (!searched) return;
+    void saveAlert(t.id, {
+      startDate: t.date,
+      endDate: t.date,
+      maxPrice: Math.max(1, Math.floor(t.price - 1)),
+      providers: [
+        supportsMonitoring(t.provider, searched.benefit)
+          ? t.provider
+          : "Guanabara",
+      ],
+    });
+  }
+
   async function copyLink() {
     if (!searched) return;
     const url = `${window.location.origin}/?${buildSearchQuery({
@@ -478,29 +614,6 @@ export default function Home() {
   const oldest = slotResults.length
     ? Math.min(...slotResults.map((s) => s.checkedAt))
     : null;
-
-  function createAlert() {
-    if (!searched) return;
-    const providers = searched.providers.filter((p) =>
-      supportsMonitoring(p, searched.benefit),
-    );
-    const config = {
-      origin: searched.origin,
-      destination: searched.destination,
-      startDate: searched.dates[0],
-      endDate: searched.dates[searched.dates.length - 1],
-      maxPrice: cheapest ? Math.ceil(cheapest) : 150,
-      intervalMinutes: dailyCloud ? 1440 : 60,
-      benefit: searched.benefit,
-      providers: providers.length ? providers : ["Guanabara"],
-    };
-    try {
-      sessionStorage.setItem("fastbus-monitor-draft", JSON.stringify(config));
-    } catch {
-      /* the dashboard still opens */
-    }
-    window.location.assign("/painel?criar-alerta=1");
-  }
 
   const working = statuses.filter((s) => s.state === "working").length;
   const known = statuses.filter(
@@ -814,6 +927,15 @@ export default function Home() {
                             ? `${total} ${total === 1 ? "opção" : "opções"}`
                             : summary.text}
                         </small>
+                        {finished && trouble && (
+                          <button
+                            type="button"
+                            className="hm-retry"
+                            onClick={() => void retryProvider(p)}
+                          >
+                            Tentar de novo
+                          </button>
+                        )}
                       </span>
                     </li>
                   );
@@ -972,6 +1094,15 @@ export default function Home() {
                       <a href={t.url} target="_blank" rel="noopener noreferrer">
                         Ver na fonte <ExternalLink size={14} />
                       </a>
+                      <button
+                        type="button"
+                        className="hm-trip-alert"
+                        disabled={!!alertBusy}
+                        onClick={() => alertTrip(t)}
+                      >
+                        <Bell size={13} /> Avisar se baixar de{" "}
+                        {money(Math.max(1, Math.floor(t.price - 1)))}
+                      </button>
                     </div>
                   </li>
                 ))}
@@ -1009,9 +1140,29 @@ export default function Home() {
                       não precisa ficar procurando. Pede conta só neste passo.
                     </p>
                   </div>
-                  <button type="button" onClick={createAlert}>
-                    Criar alerta
+                  <label className="hm-alert-price">
+                    Avisar até R$
+                    <input
+                      inputMode="decimal"
+                      value={alertPrice}
+                      placeholder={
+                        cheapest ? String(Math.ceil(cheapest)) : "150"
+                      }
+                      onChange={(event) => setAlertPrice(event.target.value)}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={alertAll}
+                    disabled={!!alertBusy}
+                  >
+                    {alertBusy === "all" ? "Criando…" : "Criar alerta"}
                   </button>
+                  {alertNote && (
+                    <p className="hm-alert-note" role="status">
+                      {alertNote} <a href="/painel">Ver meus alertas</a>
+                    </p>
+                  )}
                 </div>
               )}
               <p className="hm-fine">

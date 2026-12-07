@@ -28,9 +28,11 @@ function loadDevice() {
   devicePromise ??= (async () => {
     const saved = await idb("readonly", (store) => store.get("device"));
     if (saved) return saved;
-    const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, [
-      "sign",
-    ]);
+    const pair = await crypto.subtle.generateKey(
+      { name: "ECDSA", namedCurve: "P-256" },
+      false,
+      ["sign"],
+    );
     const jwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
     const device = {
       privateKey: pair.privateKey,
@@ -52,19 +54,35 @@ async function signMessage(message) {
   const { privateKey } = await loadDevice();
   const bytes = new TextEncoder().encode(message);
   // O WebCrypto já devolve a assinatura no formato r||s que o servidor espera.
-  return base64url(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, privateKey, bytes));
+  return base64url(
+    await crypto.subtle.sign(
+      { name: "ECDSA", hash: "SHA-256" },
+      privateKey,
+      bytes,
+    ),
+  );
 }
 async function deviceKeyId() {
   const { publicKey } = await loadDevice();
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${publicKey.x}.${publicKey.y}`));
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(`${publicKey.x}.${publicKey.y}`),
+  );
+  return [...new Uint8Array(digest)]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
 }
 
 // Prova de login para a página do FastBus: assina o desafio que o servidor acabou de emitir.
 async function loginProof(nonce) {
-  if (typeof nonce !== "string" || !/^[A-Za-z0-9_-]{32}$/.test(nonce)) throw new Error("INVALID_INPUT");
+  if (typeof nonce !== "string" || !/^[A-Za-z0-9_-]{32}$/.test(nonce))
+    throw new Error("INVALID_INPUT");
   const { publicKey } = await loadDevice();
-  return { nonce, publicKey, signature: await signMessage(`fastbus-device-login-v1:${nonce}`) };
+  return {
+    nonce,
+    publicKey,
+    signature: await signMessage(`fastbus-device-login-v1:${nonce}`),
+  };
 }
 // Cabeçalhos para pedidos feitos pela própria extensão (sem cookie), válidos por um minuto.
 async function signedHeaders(method, pathAndQuery) {
@@ -72,6 +90,8 @@ async function signedHeaders(method, pathAndQuery) {
   return {
     "x-fastbus-key": await deviceKeyId(),
     "x-fastbus-ts": stamp,
-    "x-fastbus-sig": await signMessage(`fastbus-device-request-v1:${method}:${pathAndQuery}:${stamp}`),
+    "x-fastbus-sig": await signMessage(
+      `fastbus-device-request-v1:${method}:${pathAndQuery}:${stamp}`,
+    ),
   };
 }

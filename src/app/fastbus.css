@@ -1251,3 +1251,17 @@ html[data-theme="dark"] .fb-app .fb-primary:hover {
     padding-top: 24px;
   }
 }
+
+.fb-watch {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line, #dfe6df);
+}
+.fb-watch label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}

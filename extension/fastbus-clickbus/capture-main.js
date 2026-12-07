@@ -3,17 +3,26 @@
 (() => {
   const TRIPS = /^https:\/\/bff\.clickbus\.com\/web\/api\/v\d+\/trips\/?(\?|$)/;
   const report = (url, status, data) =>
-    window.postMessage({ __fastbusTrips: true, url, status, data }, window.location.origin);
+    window.postMessage(
+      { __fastbusTrips: true, url, status, data },
+      window.location.origin,
+    );
 
   const nativeFetch = window.fetch;
   window.fetch = function (...args) {
     const promise = nativeFetch.apply(this, args);
     try {
       const request = args[0];
-      const url = typeof request === "string" ? request : request && request.url;
+      const url =
+        typeof request === "string" ? request : request && request.url;
       if (url && TRIPS.test(new URL(url, location.href).href)) {
         promise
-          .then((response) => response.clone().json().then((data) => report(response.url, response.status, data)))
+          .then((response) =>
+            response
+              .clone()
+              .json()
+              .then((data) => report(response.url, response.status, data)),
+          )
           .catch(() => {});
       }
     } catch (_) {}

@@ -42,7 +42,15 @@ function install() {
 }
 
 export function askExtension<T>(
-  action: "ping" | "clickbus-trips" | "clickbus-pages" | "fetch" | "login",
+  action:
+    | "ping"
+    | "clickbus-trips"
+    | "clickbus-pages"
+    | "fetch"
+    | "login"
+    | "watch-get"
+    | "watch-set"
+    | "watch-run",
   payload: unknown,
   timeoutMs: number,
 ): Promise<T> {

@@ -978,3 +978,49 @@ html[data-theme="dark"] .hm .hm-alert button {
     width: auto;
   }
 }
+
+.hm .hm-retry {
+  margin-top: 4px;
+  padding: 3px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.hm .hm-trip-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+  opacity: 0.8;
+}
+.hm .hm-alert-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.hm .hm-alert-price input {
+  width: 84px;
+  padding: 6px 8px;
+  border: 1px solid var(--hm-line, #cdd8cf);
+  border-radius: 8px;
+  font: inherit;
+  background: transparent;
+  color: inherit;
+}
+.hm .hm-alert-note {
+  flex-basis: 100%;
+  margin: 0;
+}

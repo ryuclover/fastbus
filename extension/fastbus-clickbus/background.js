@@ -32,14 +32,34 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || typeof message.action !== "string") return false;
   if (message.action === "trips-seen") {
     const entry = sender.tab && waiting.get(sender.tab.id);
-    if (entry && entry.match(message.url) && message.status === 200 && message.data)
+    if (
+      entry &&
+      entry.match(message.url) &&
+      message.status === 200 &&
+      message.data
+    )
       entry.resolve(message.data);
     return false;
+  }
+  const WATCH = {
+    "watch-get": () => watchStatus(),
+    "watch-set": (payload) => saveWatch(payload),
+    "watch-run": () => runWatch({ manual: true }).then(watchStatus),
+  };
+  // A janela da própria extensão (popup) configura a busca automática.
+  if (sender.id === chrome.runtime.id && !sender.tab && WATCH[message.action]) {
+    WATCH[message.action](message.payload)
+      .then(sendResponse)
+      .catch((error) =>
+        sendResponse({ error: String((error && error.message) || error) }),
+      );
+    return true;
   }
   // Pedidos do site só valem se vierem de uma aba do FastBus (script de conteúdo do bridge).
   if (!sender.tab || !sender.url) return false;
   rememberSite(sender.url);
   const handler = {
+    ...WATCH,
     login: (payload) => loginProof(payload && payload.nonce),
     ping: async () => ({ version: chrome.runtime.getManifest().version }),
     "clickbus-trips": (payload) => queued(() => searchTrips(payload)),
@@ -49,7 +69,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!handler) return false;
   handler(message.payload)
     .then(sendResponse)
-    .catch((error) => sendResponse({ error: String((error && error.message) || error) }));
+    .catch((error) =>
+      sendResponse({ error: String((error && error.message) || error) }),
+    );
   return true;
 });
 
@@ -66,7 +88,8 @@ async function searchTrips(payload) {
       const target = new URL(seen);
       return (
         target.hostname === "bff.clickbus.com" &&
-        (target.searchParams.get("departureDate") || "").slice(0, 10) === date &&
+        (target.searchParams.get("departureDate") || "").slice(0, 10) ===
+          date &&
         base(target.searchParams.get("from")) === base(from) &&
         base(target.searchParams.get("to")) === base(to)
       );
@@ -78,7 +101,10 @@ async function searchTrips(payload) {
   const tab = await chrome.tabs.create({ url: url.toString(), active: false });
   try {
     const data = await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error("TIMEOUT")), SEARCH_TIMEOUT_MS);
+      const timer = setTimeout(
+        () => reject(new Error("TIMEOUT")),
+        SEARCH_TIMEOUT_MS,
+      );
       waiting.set(tab.id, {
         match,
         resolve: (value) => {
@@ -87,7 +113,8 @@ async function searchTrips(payload) {
         },
       });
     });
-    if (!data || !Array.isArray(data.trips)) return { error: "INVALID_RESPONSE" };
+    if (!data || !Array.isArray(data.trips))
+      return { error: "INVALID_RESPONSE" };
     return { trips: data.trips };
   } catch (error) {
     return { error: String((error && error.message) || error) };
@@ -105,11 +132,15 @@ function trim(html) {
   return keep.join("\n");
 }
 function looksBlocked(html) {
-  return /just a moment|cf-chl|attention required|captcha/i.test(html.slice(0, 20000));
+  return /just a moment|cf-chl|attention required|captcha/i.test(
+    html.slice(0, 20000),
+  );
 }
 
 async function readPages(payload) {
-  const ids = Array.isArray(payload && payload.ids) ? payload.ids.slice(0, MAX_PAGES) : [];
+  const ids = Array.isArray(payload && payload.ids)
+    ? payload.ids.slice(0, MAX_PAGES)
+    : [];
   if (!ids.every((id) => typeof id === "string" && TRIP_ID.test(id)))
     return { error: "INVALID_INPUT" };
   const pages = {};
@@ -156,7 +187,9 @@ const lastByHost = new Map();
 let ruleId = 1000;
 
 async function fetchRemote(payload) {
-  const list = Array.isArray(payload && payload.requests) ? payload.requests.slice(0, 8) : [];
+  const list = Array.isArray(payload && payload.requests)
+    ? payload.requests.slice(0, 8)
+    : [];
   const responses = {};
   let stopped = null;
   for (const item of list) {
@@ -166,33 +199,49 @@ async function fetchRemote(payload) {
     } catch (_) {
       return { error: "INVALID_INPUT" };
     }
-    const method = item.method === "POST" ? "POST" : item.method === "GET" ? "GET" : null;
+    const method =
+      item.method === "POST" ? "POST" : item.method === "GET" ? "GET" : null;
     if (
       typeof item.key !== "string" ||
       url.protocol !== "https:" ||
       !REMOTE_HOSTS.has(url.hostname) ||
       !method ||
-      (item.body !== undefined && (typeof item.body !== "string" || item.body.length > 20000))
+      (item.body !== undefined &&
+        (typeof item.body !== "string" || item.body.length > 20000))
     )
       return { error: "INVALID_INPUT" };
     // Espaça as chamadas à mesma empresa, como o servidor já fazia.
-    const gap = (lastByHost.get(url.hostname) || 0) + 1500 + Math.random() * 1500 - Date.now();
+    const gap =
+      (lastByHost.get(url.hostname) || 0) +
+      1500 +
+      Math.random() * 1500 -
+      Date.now();
     if (gap > 0) await sleep(gap);
     const headers = {};
     for (const [name, value] of Object.entries(item.headers || {}))
-      if (FORWARDED.has(String(name).toLowerCase())) headers[name] = String(value);
+      if (FORWARDED.has(String(name).toLowerCase()))
+        headers[name] = String(value);
     // Referer e Origin o navegador não deixa definir direto; uma regra temporária faz isso.
     const id = ++ruleId;
-    const referer = typeof (item.headers || {}).referer === "string" ? item.headers.referer : "";
+    const referer =
+      typeof (item.headers || {}).referer === "string"
+        ? item.headers.referer
+        : "";
     const requestHeaders = [
       {
         header: "referer",
         operation: "set",
-        value: referer.startsWith(`https://${url.hostname}/`) ? referer : `https://${url.hostname}/`,
+        value: referer.startsWith(`https://${url.hostname}/`)
+          ? referer
+          : `https://${url.hostname}/`,
       },
     ];
     if (method === "POST")
-      requestHeaders.push({ header: "origin", operation: "set", value: `https://${url.hostname}` });
+      requestHeaders.push({
+        header: "origin",
+        operation: "set",
+        value: `https://${url.hostname}`,
+      });
     await chrome.declarativeNetRequest.updateSessionRules({
       addRules: [
         {
@@ -233,7 +282,9 @@ async function fetchRemote(payload) {
       break;
     } finally {
       lastByHost.set(url.hostname, Date.now());
-      await chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: [id] }).catch(() => {});
+      await chrome.declarativeNetRequest
+        .updateSessionRules({ removeRuleIds: [id] })
+        .catch(() => {});
     }
   }
   return { responses, stopped };
@@ -243,7 +294,11 @@ async function fetchRemote(payload) {
 // Avisos: de tempos em tempos a extensão pergunta ao FastBus se apareceu a passagem que a pessoa
 // pediu (os alertas da conta deste navegador) e mostra uma notificação do navegador.
 
-const SITES = ["https://fastbus-five.vercel.app", "http://localhost:3000", "http://localhost:3100"];
+const SITES = [
+  "https://fastbus-five.vercel.app",
+  "http://localhost:3000",
+  "http://localhost:3100",
+];
 const POLL_MINUTES = 15;
 
 function rememberSite(url) {
@@ -254,7 +309,10 @@ function rememberSite(url) {
 }
 
 chrome.runtime.onInstalled.addListener((details) => {
-  chrome.alarms.create("fastbus-inbox", { periodInMinutes: POLL_MINUTES, delayInMinutes: 1 });
+  chrome.alarms.create("fastbus-inbox", {
+    periodInMinutes: POLL_MINUTES,
+    delayInMinutes: 1,
+  });
   if (details.reason === "install") {
     // Só avisa de passagens que aparecerem daqui para a frente.
     chrome.storage.local.set({ cursor: Date.now() });
@@ -262,14 +320,21 @@ chrome.runtime.onInstalled.addListener((details) => {
   }
 });
 chrome.runtime.onStartup.addListener(() => {
-  chrome.alarms.create("fastbus-inbox", { periodInMinutes: POLL_MINUTES, delayInMinutes: 1 });
+  chrome.alarms.create("fastbus-inbox", {
+    periodInMinutes: POLL_MINUTES,
+    delayInMinutes: 1,
+  });
 });
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === "fastbus-inbox") pollInbox();
+  if (alarm.name === "fastbus-watch") runWatch();
 });
 
 async function pollInbox() {
-  const { site = SITES[0], cursor } = await chrome.storage.local.get(["site", "cursor"]);
+  const { site = SITES[0], cursor } = await chrome.storage.local.get([
+    "site",
+    "cursor",
+  ]);
   const after = Number.isFinite(cursor) ? cursor : Date.now();
   const path = `/api/extension/inbox?after=${after}`;
   let data;
@@ -286,7 +351,10 @@ async function pollInbox() {
     return;
   }
   for (const item of data.notifications || []) {
-    const url = typeof item.url === "string" && item.url.startsWith("https://") ? item.url : site + "/painel";
+    const url =
+      typeof item.url === "string" && item.url.startsWith("https://")
+        ? item.url
+        : site + "/painel";
     await chrome.storage.local.set({ ["n:" + item.id]: url });
     chrome.notifications.create(item.id, {
       type: "basic",
@@ -298,13 +366,246 @@ async function pollInbox() {
       buttons: [{ title: "Ver passagem" }],
     });
   }
-  if (Number.isFinite(data.cursor)) await chrome.storage.local.set({ cursor: data.cursor });
+  if (Number.isFinite(data.cursor))
+    await chrome.storage.local.set({ cursor: data.cursor });
 }
 
 async function openNotification(id) {
-  const { site = SITES[0], ...saved } = await chrome.storage.local.get(["site", "n:" + id]);
+  const { site = SITES[0], ...saved } = await chrome.storage.local.get([
+    "site",
+    "n:" + id,
+  ]);
   await chrome.tabs.create({ url: saved["n:" + id] || site + "/painel" });
   chrome.notifications.clear(id);
 }
 chrome.notifications.onClicked.addListener(openNotification);
 chrome.notifications.onButtonClicked.addListener((id) => openNotification(id));
+
+// ---------------------------------------------------------------------------------------------
+// Busca automática: de tempos em tempos a extensão consulta, pelo computador da pessoa, os
+// alertas da conta dela. O servidor escolhe a próxima consulta e interpreta as respostas; o
+// aviso nasce como qualquer outro e chega pela caixa de avisos acima.
+
+const WATCH_DEFAULTS = {
+  enabled: false,
+  intervalMinutes: 60,
+  perRun: 4,
+  quiet: { enabled: false, from: "23:00", to: "07:00" },
+};
+const INTERVAL_MIN = 15;
+const INTERVAL_MAX = 1440;
+let watching = false;
+
+async function loadWatch() {
+  const { watch, watchState } = await chrome.storage.local.get([
+    "watch",
+    "watchState",
+  ]);
+  return {
+    settings: {
+      ...WATCH_DEFAULTS,
+      ...(watch || {}),
+      quiet: { ...WATCH_DEFAULTS.quiet, ...((watch && watch.quiet) || {}) },
+    },
+    state: watchState || {},
+  };
+}
+async function saveState(patch) {
+  const { watchState } = await chrome.storage.local.get("watchState");
+  await chrome.storage.local.set({
+    watchState: { ...(watchState || {}), ...patch },
+  });
+}
+async function watchStatus() {
+  const { settings, state } = await loadWatch();
+  const alarm = await chrome.alarms.get("fastbus-watch");
+  const { site = SITES[0] } = await chrome.storage.local.get("site");
+  return {
+    settings,
+    state: { ...state, running: watching },
+    nextRunAt: alarm ? alarm.scheduledTime : null,
+    site,
+  };
+}
+const clock = /^([01]\d|2[0-3]):[0-5]\d$/;
+async function saveWatch(patch) {
+  const { settings } = await loadWatch();
+  const next = { ...settings };
+  if (patch && typeof patch.enabled === "boolean") next.enabled = patch.enabled;
+  if (patch && Number.isFinite(patch.intervalMinutes))
+    next.intervalMinutes = Math.min(
+      INTERVAL_MAX,
+      Math.max(INTERVAL_MIN, Math.round(patch.intervalMinutes)),
+    );
+  if (patch && Number.isFinite(patch.perRun))
+    next.perRun = Math.min(10, Math.max(1, Math.round(patch.perRun)));
+  if (patch && patch.quiet) {
+    const q = patch.quiet;
+    next.quiet = {
+      enabled: typeof q.enabled === "boolean" ? q.enabled : next.quiet.enabled,
+      from: clock.test(q.from) ? q.from : next.quiet.from,
+      to: clock.test(q.to) ? q.to : next.quiet.to,
+    };
+  }
+  await chrome.storage.local.set({ watch: next });
+  await scheduleWatch(next);
+  return watchStatus();
+}
+async function scheduleWatch(settings) {
+  await chrome.alarms.clear("fastbus-watch");
+  if (settings.enabled)
+    chrome.alarms.create("fastbus-watch", {
+      periodInMinutes: settings.intervalMinutes,
+      delayInMinutes: 1,
+    });
+}
+// O alarme sobrevive ao reinício do navegador; se sumiu, recria.
+loadWatch().then(async ({ settings }) => {
+  if (settings.enabled && !(await chrome.alarms.get("fastbus-watch")))
+    scheduleWatch(settings);
+});
+
+function inQuietHours(quiet, now = new Date()) {
+  if (!quiet.enabled) return false;
+  const minutes = (value) =>
+    Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
+  const current = now.getHours() * 60 + now.getMinutes();
+  const from = minutes(quiet.from);
+  const to = minutes(quiet.to);
+  return from <= to
+    ? current >= from && current < to
+    : current >= from || current < to;
+}
+
+async function watchCall(body) {
+  const { site = SITES[0] } = await chrome.storage.local.get("site");
+  const path = "/api/extension/watch";
+  let response;
+  try {
+    response = await fetch(site + path, {
+      method: "POST",
+      headers: {
+        ...(await signedHeaders("POST", path)),
+        "content-type": "application/json",
+      },
+      body: JSON.stringify(body),
+      cache: "no-store",
+      credentials: "omit",
+    });
+  } catch (_) {
+    return { error: "Sem conexão com o FastBus." };
+  }
+  if (response.status === 401)
+    return { error: "Abra o FastBus neste navegador uma vez para entrar." };
+  if (!response.ok) return { error: "O FastBus não respondeu agora." };
+  return response.json();
+}
+
+async function executeTask(task) {
+  const ref = { monitorId: task.monitorId, cursor: task.cursor };
+  if (task.provider === "ClickBus" && task.clickbus) {
+    const seen = await queued(() =>
+      searchTrips({
+        from: task.clickbus.from,
+        to: task.clickbus.to,
+        date: task.date,
+        benefit: task.benefit !== "any",
+      }),
+    );
+    if (seen.error)
+      return { error: seen.error, status: "ClickBus: " + seen.error };
+    let answer = await watchCall({ task: ref, trips: seen.trips });
+    if (answer.need) {
+      const read = await queued(() => readPages({ ids: answer.need }));
+      answer = await watchCall({
+        task: ref,
+        trips: seen.trips,
+        pages: read.pages || {},
+      });
+    }
+    return answer;
+  }
+  const responses = {};
+  let blocked = false;
+  for (let round = 0; round < 7; round++) {
+    const answer = await watchCall({
+      task: ref,
+      ...(round ? { responses } : {}),
+    });
+    if (answer.done || answer.error) return answer;
+    if (!answer.fetch) return { error: "Resposta inesperada." };
+    // Depois de um bloqueio, o servidor só precisa ver a resposta para registrar a pausa.
+    if (blocked)
+      return {
+        done: true,
+        blocked: true,
+        retryAt: Date.now() + 30 * 60000,
+        status: "Fonte pediu uma pausa.",
+      };
+    const got = await queued(() => fetchRemote({ requests: answer.fetch }));
+    if (got.error || !got.responses)
+      return { error: got.error || "Falha ao consultar." };
+    Object.assign(responses, got.responses);
+    if (got.stopped) blocked = true;
+  }
+  return { error: "Consulta longa demais." };
+}
+
+async function runWatch({ manual = false } = {}) {
+  if (watching) return;
+  watching = true;
+  try {
+    const { settings, state } = await loadWatch();
+    if (!manual) {
+      if (!settings.enabled) return;
+      if (inQuietHours(settings.quiet)) {
+        await saveState({ message: "Em horário de silêncio." });
+        return;
+      }
+      if (state.pausedUntil && state.pausedUntil > Date.now()) return;
+    }
+    await saveState({ running: true, pausedUntil: null });
+    let checked = 0;
+    let found = 0;
+    let message = "";
+    let pausedUntil = null;
+    for (let i = 0; i < settings.perRun; i++) {
+      const plan = await watchCall({});
+      if (plan.error) {
+        message = plan.error;
+        break;
+      }
+      if (plan.idle) {
+        message = checked
+          ? message
+          : "Nenhum alerta ativo. Crie um no painel do FastBus.";
+        break;
+      }
+      const result = await executeTask(plan.task);
+      if (result.error) {
+        message = result.error;
+        break;
+      }
+      checked++;
+      if (result.found) found++;
+      message = `${plan.task.label}: ${result.status}`;
+      if (result.blocked) {
+        pausedUntil = result.retryAt || Date.now() + 30 * 60000;
+        break;
+      }
+      if (i + 1 < settings.perRun) await sleep(5000 + Math.random() * 10000);
+    }
+    await pollInbox();
+    await saveState({
+      running: false,
+      lastRunAt: Date.now(),
+      checked,
+      found,
+      message,
+      pausedUntil,
+    });
+  } finally {
+    watching = false;
+    saveState({ running: false });
+  }
+}

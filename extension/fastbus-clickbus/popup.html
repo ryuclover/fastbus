@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>FastBus</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <img src="icons/icon-32.png" alt="" width="24" height="24" />
+      <h1>FastBus</h1>
+    </header>
+    <section>
+      <label class="switch">
+        <input type="checkbox" id="enabled" />
+        <span>Procurar meus alertas sozinha neste computador</span>
+      </label>
+      <p class="hint" id="about">
+        Usa a sua conexão para consultar os alertas da sua conta e avisa aqui
+        quando aparecer a passagem.
+      </p>
+    </section>
+    <section id="options">
+      <label>
+        Procurar a cada
+        <select id="interval">
+          <option value="15">15 minutos</option>
+          <option value="30">30 minutos</option>
+          <option value="60">1 hora</option>
+          <option value="120">2 horas</option>
+          <option value="240">4 horas</option>
+          <option value="360">6 horas</option>
+          <option value="720">12 horas</option>
+          <option value="1440">24 horas</option>
+          <option value="custom">Outro…</option>
+        </select>
+      </label>
+      <label id="customRow" hidden>
+        Minutos (15 a 1440)
+        <input type="number" id="custom" min="15" max="1440" step="5" />
+      </label>
+      <label>
+        Consultas por rodada
+        <select id="perRun">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="4">4</option>
+          <option value="6">6</option>
+          <option value="10">10</option>
+        </select>
+      </label>
+      <label class="switch">
+        <input type="checkbox" id="quiet" />
+        <span>Não procurar entre</span>
+      </label>
+      <div class="times" id="quietTimes">
+        <input type="time" id="from" /> e <input type="time" id="to" />
+      </div>
+    </section>
+    <section class="status">
+      <p id="last"></p>
+      <p id="next"></p>
+    </section>
+    <footer>
+      <button id="now">Procurar agora</button>
+      <button id="panel" class="secondary">Abrir painel</button>
+    </footer>
+    <script src="popup.js"></script>
+  </body>
+</html>
