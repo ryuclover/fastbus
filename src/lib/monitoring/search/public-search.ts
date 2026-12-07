@@ -5,7 +5,7 @@ import { HttpError } from "../../server/http";
 import { cidadesSugeridas, valorCidade } from "../../cidades-sugeridas";
 import { providerIds, type ProvedorId } from "../../../types/providers";
 import type { SearchTrip } from "../../../types/manual-search";
-import type { AcquisitionOutcome } from "../../scrapers/types";
+import type { AcquisitionOutcome, ScraperResult } from "../../scrapers/types";
 import { today, type MonitorConfig } from "../alerts/schema";
 import { queryProvider } from "../providers/query-provider";
 import type { Query } from "../alerts/types";
@@ -105,6 +105,62 @@ function stateOf(
   if (error === "ID_JOVEM_UNCONFIRMED") return "empty";
   if (error || outcome === "failed") return "failed";
   return hasTrips ? "ok" : "empty";
+}
+
+export function searchConfig(input: PublicSearchInput): MonitorConfig {
+  return {
+    origin: input.origin,
+    destination: input.destination,
+    startDate: input.date,
+    endDate: input.date,
+    maxPrice: 10000,
+    intervalMinutes: 1440,
+    benefit: input.benefit,
+    providers: [input.provider],
+  };
+}
+/** Turns one provider answer into what the public search returns (no cache, no health update). */
+export function publicResultFrom(
+  input: PublicSearchInput,
+  result: ScraperResult,
+  blockedUntil: number,
+  limited: boolean,
+): PublicSearchResult {
+  const trips = result.error
+    ? []
+    : tripsFromResult(
+        result,
+        input.provider,
+        input.date,
+        searchConfig(input),
+        200,
+      );
+  trips.sort((a, b) => a.price - b.price);
+  return {
+    provider: input.provider,
+    date: input.date,
+    state: stateOf(
+      result.outcome,
+      result.error,
+      trips.length > 0,
+      blockedUntil,
+    ),
+    code:
+      result.error ||
+      result.outcome ||
+      (trips.length ? "PROVIDER_OK" : "PROVIDER_EMPTY"),
+    detail: result.detalhes || "",
+    siteUrl: result.siteUrl || "",
+    trips,
+    partial: !!(
+      limited ||
+      result.coverage?.partial ||
+      result.validation?.state === "partial"
+    ),
+    checkedAt: Date.now(),
+    cached: false,
+    retryAt: blockedUntil || undefined,
+  };
 }
 
 type Cached = PublicSearchResult & { freshUntil: number };
@@ -292,48 +348,15 @@ async function refresh(
       retryAt: blockedUntil,
     });
 
-  const config: MonitorConfig = {
-    origin: input.origin,
-    destination: input.destination,
-    startDate: input.date,
-    endDate: input.date,
-    maxPrice: 10000,
-    intervalMinutes: 1440,
-    benefit: input.benefit,
-    providers: [input.provider],
-  };
+  const config = searchConfig(input);
   const response = await query(config, input.provider, input.date);
-  const { result } = response;
-  const trips = result.error
-    ? []
-    : tripsFromResult(result, input.provider, input.date, config, 200);
-  trips.sort((a, b) => a.price - b.price);
-  const state = stateOf(
-    result.outcome,
-    result.error,
-    trips.length > 0,
+  const output = publicResultFrom(
+    input,
+    response.result,
     response.blockedUntil || 0,
+    !!response.limited,
   );
-  const output: PublicSearchResult = {
-    provider: input.provider,
-    date: input.date,
-    state,
-    code:
-      result.error ||
-      result.outcome ||
-      (trips.length ? "PROVIDER_OK" : "PROVIDER_EMPTY"),
-    detail: result.detalhes || "",
-    siteUrl: result.siteUrl || "",
-    trips,
-    partial: !!(
-      response.limited ||
-      result.coverage?.partial ||
-      result.validation?.state === "partial"
-    ),
-    checkedAt: Date.now(),
-    cached: false,
-    retryAt: response.blockedUntil || undefined,
-  };
+  const { state } = output;
   if (state === "failed" || state === "blocked") {
     // Failures are cached briefly so a broken source is not hammered by retries. The cached
     // value is the final answer (with the ClickBus reference, if any); a stale fallback is

@@ -88,21 +88,19 @@ test("what the browser reports is never stored in the shared cache", async () =>
   assert.equal((rows as { n: number }).n, 0);
 });
 
-test("only ClickBus can use the extension, and the caller is rate limited", async () => {
-  await assert.rejects(
-    browserSearch(
-      {
-        ...search("any"),
-        search: { ...search("any").search, provider: "Buser" },
-      },
-      "t4",
-    ),
-    /não usa a extensão/,
-  );
-  for (let i = 0; i < 40; i++) await browserSearch(search("any"), "limited");
+test("the caller is rate limited on the first round of each search only", async () => {
+  for (let i = 0; i < 90; i++) await browserSearch(search("any"), "limited");
   await assert.rejects(
     browserSearch(search("any"), "limited"),
     /Muitas buscas/,
+  );
+  // Follow-up rounds of a search already under way are not counted.
+  assert.ok(
+    "result" in
+      (await browserSearch(
+        { ...search("id100"), pages: { [fixture.tripId]: pageHtml } },
+        "limited",
+      )),
   );
 });
 
@@ -124,4 +122,71 @@ test("the request schema caps the trips list and rejects unknown fields", () => 
       .success,
   );
   assert.ok(!browserSearchSchema.safeParse({ ...base, extra: 1 }).success);
+});
+
+const buserHtml = readFileSync(
+  new URL("./fixtures/buser-rjsp.html", import.meta.url),
+  "utf8",
+);
+const buser = (responses?: BrowserSearchInput["responses"]) =>
+  ({
+    search: {
+      origin: "Rio de Janeiro::RJ",
+      destination: "Sao Paulo::SP",
+      date: "2026-12-20",
+      provider: "Buser",
+      benefit: "any",
+    },
+    trips: [],
+    offset: 0,
+    ...(responses ? { responses } : {}),
+  }) as BrowserSearchInput;
+
+test("any other source runs its own scraper with every HTTP call answered by the browser", async () => {
+  const first = await browserSearch(buser(), "r1");
+  assert.ok("fetch" in first);
+  assert.equal(first.fetch.length, 1);
+  const [request] = first.fetch;
+  assert.equal(request.method, "GET");
+  assert.match(request.url, /^https:\/\/www\.buser\.com\.br\/onibus\//);
+  const second = await browserSearch(
+    buser({
+      [request.key]: { status: 200, contentType: "text/html", body: buserHtml },
+    }),
+    "r1",
+  );
+  assert.ok("result" in second);
+  assert.equal(second.result.provider, "Buser");
+  assert.equal(second.result.state, "ok");
+  assert.equal(second.result.trips.length, 3);
+  assert.equal(second.result.cached, false);
+});
+
+test("a block answered by the browser is reported but never recorded for everyone", async () => {
+  const [request] = (
+    (await browserSearch(buser(), "r2")) as { fetch: { key: string }[] }
+  ).fetch;
+  const answer = await browserSearch(
+    buser({ [request.key]: { status: 429, body: "slow down" } }),
+    "r2",
+  );
+  assert.ok("result" in answer);
+  assert.equal(answer.result.state, "blocked");
+  assert.ok(answer.result.retryAt);
+  const health = await db()
+    .prepare("SELECT COUNT(*) AS n FROM provider_health")
+    .get();
+  assert.equal((health as { n: number }).n, 0);
+  const cache = await db()
+    .prepare("SELECT COUNT(*) AS n FROM public_cache")
+    .get();
+  assert.equal((cache as { n: number }).n, 0);
+});
+
+test("an answer filed under the wrong key is ignored and the request is asked again", async () => {
+  const answer = await browserSearch(
+    buser({ "GET https://example.com/ ": { status: 200, body: buserHtml } }),
+    "r3",
+  );
+  assert.ok("fetch" in answer);
 });

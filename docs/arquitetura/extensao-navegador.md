@@ -1,10 +1,23 @@
 # Extensão "FastBus: buscar com meu navegador"
 
-A ClickBus recusa consultas automáticas vindas do servidor (assinatura e Cloudflare). A extensão opcional
-(Chrome/Edge, Manifest V3) faz a busca pelo navegador e pela conexão de quem a instalou, e só quando essa
-pessoa busca no FastBus.
+A extensão opcional (Chrome/Edge, Manifest V3) faz as consultas pelo navegador e pela conexão de quem a
+instalou, e só quando essa pessoa busca no FastBus. Serve para **todas as fontes que consultam um servidor**:
+ClickBus, Buser, Guanabara, Embarca e Águia Branca. Gontijo e Mobifácil só orientam o usuário (não há
+inventário a consultar), então seguem iguais. Quem tem a extensão não vê o card de convite.
 
-## Fluxo
+Ganho para o servidor: nenhuma chamada às empresas sai do datacenter (menos risco de bloqueio, menos tempo de
+função e nada de pausas por fonte causadas por esse visitante). O servidor continua interpretando as respostas.
+
+## Fontes comuns (Buser, Guanabara, Embarca, Águia Branca)
+
+O servidor roda o **mesmo leitor de sempre**, mas cada chamada HTTP dele é respondida a partir de um mapa de
+respostas (`remote-transport.ts`, plugado em `monitoredFetch`). Se falta uma resposta, o servidor anota a chamada,
+para e devolve `{ fetch: [...] }`. A página pede à extensão (ação `fetch`), junta as respostas e repete, até
+vir o resultado (no máximo 7 rodadas; a Guanabara usa 2 ou 3). Sem pausas artificiais e sem rotação de candidatos
+entre rodadas, para o pedido ser sempre o mesmo. A extensão só baixa URLs `https` dos hosts da lista, só GET/POST,
+sem cookies do usuário, e ajusta `Referer`/`Origin` por regra temporária (declarativeNetRequest).
+
+## ClickBus
 
 1. A página do FastBus detecta a extensão (`src/lib/extension-bridge.ts`) e, para a ClickBus, pede a ela a lista de viagens.
 2. A extensão abre a página oficial de resultados numa aba em segundo plano e **observa** a resposta de
@@ -21,7 +34,8 @@ Se a extensão falhar, a busca segue pelo caminho normal do site.
 
 - O resultado volta só para quem pediu. **Nunca entra no cache compartilhado**, então ninguém consegue publicar preços falsos por aqui.
 - Limite de 40 consultas por 10 minutos por IP, corpo de até 3,5 MB, no máximo 1000 viagens e 600 KB por página.
-- A extensão só tem permissão para `www.clickbus.com.br` e `bff.clickbus.com`, e só aceita pedidos de abas do FastBus
+- Respostas de bloqueio (403/429/503) viram pausa só para quem buscou: nada é gravado em `provider_health`.
+- A extensão só tem permissão para os hosts das cinco fontes e só aceita pedidos de abas do FastBus
   (`fastbus-five.vercel.app`, `localhost:3000` e `localhost:3100`). Não lê cookies, senhas, histórico nem outras abas.
 - Se a ClickBus mostrar desafio, bloqueio ou 403/429/503, a leitura para e o site volta ao caminho normal.
 

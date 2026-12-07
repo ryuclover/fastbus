@@ -2,14 +2,20 @@
   "manifest_version": 3,
   "name": "FastBus: buscar com meu navegador",
   "short_name": "FastBus",
-  "version": "1.0.0",
-  "description": "Deixa o FastBus consultar a ClickBus pela sua própria conexão, só quando você faz uma busca no site.",
+  "version": "1.1.0",
+  "description": "Deixa o FastBus consultar as empresas de ônibus pela sua própria conexão, só quando você faz uma busca no site.",
   "minimum_chrome_version": "111",
   "host_permissions": [
     "https://www.clickbus.com.br/*",
-    "https://bff.clickbus.com/*"
+    "https://bff.clickbus.com/*",
+    "https://www.buser.com.br/*",
+    "https://www.aguiabranca.com.br/*",
+    "https://www.embarca.ai/*",
+    "https://viajeguanabara.com.br/*"
   ],
-  "background": { "service_worker": "background.js" },
+  "background": {
+    "service_worker": "background.js"
+  },
   "content_scripts": [
     {
       "matches": [
@@ -17,19 +23,32 @@
         "http://localhost:3000/*",
         "http://localhost:3100/*"
       ],
-      "js": ["bridge.js"],
+      "js": [
+        "bridge.js"
+      ],
       "run_at": "document_start"
     },
     {
-      "matches": ["https://www.clickbus.com.br/*"],
-      "js": ["capture-main.js"],
+      "matches": [
+        "https://www.clickbus.com.br/*"
+      ],
+      "js": [
+        "capture-main.js"
+      ],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
-      "matches": ["https://www.clickbus.com.br/*"],
-      "js": ["capture-relay.js"],
+      "matches": [
+        "https://www.clickbus.com.br/*"
+      ],
+      "js": [
+        "capture-relay.js"
+      ],
       "run_at": "document_start"
     }
+  ],
+  "permissions": [
+    "declarativeNetRequest"
   ]
 }

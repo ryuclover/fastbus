@@ -3,6 +3,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fetch as undiciFetch, type Dispatcher } from "undici";
 import { providerProxyPool } from "./proxy";
 import { requestSpacing } from "./pacing";
+import { currentRemote, remoteFetch } from "./remote-transport";
 import {
   adaptiveDelay,
   challengeResponse,
@@ -67,17 +68,19 @@ export async function runMonitoredRequest<T>(
       budget.limited = true;
       throw new Error("PROVIDER_REQUEST_BUDGET");
     }
-    await delay(
-      Math.max(
-        0,
-        Math.max(requestSpacing(), budget.delayMs) -
-          (Date.now() - budget.lastAt),
-      ),
-      undefined,
-      {
-        signal: budget.signal,
-      },
-    );
+    // Nothing is sent to a provider in extension mode, so there is no pacing to respect.
+    if (!currentRemote())
+      await delay(
+        Math.max(
+          0,
+          Math.max(requestSpacing(), budget.delayMs) -
+            (Date.now() - budget.lastAt),
+        ),
+        undefined,
+        {
+          signal: budget.signal,
+        },
+      );
     budget.signal.throwIfAborted();
     budget.count++;
     const started = Date.now();
@@ -130,6 +133,9 @@ export async function monitoredFetch(
   const budget = budgets.getStore();
   const { timeoutMs, passthroughStatuses, ...requestOptions } = options;
   const perform = (target = input, targetOptions = requestOptions) => {
+    // Browser-extension mode: answers come from the visitor's own connection, not from here.
+    const remote = currentRemote();
+    if (remote) return remoteFetch(remote, target, targetOptions);
     const signals = [
       targetOptions.signal,
       budget?.signal,

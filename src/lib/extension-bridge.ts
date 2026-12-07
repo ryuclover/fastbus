@@ -42,7 +42,7 @@ function install() {
 }
 
 export function askExtension<T>(
-  action: "ping" | "clickbus-trips" | "clickbus-pages",
+  action: "ping" | "clickbus-trips" | "clickbus-pages" | "fetch",
   payload: unknown,
   timeoutMs: number,
 ): Promise<T> {
@@ -93,25 +93,27 @@ export async function detectExtension(): Promise<boolean> {
   return false;
 }
 
-/** Versão da extensão instalada, ou null enquanto não responde. */
+/** Versão da extensão instalada (ou null) e se a verificação inicial já terminou. */
 export function useExtension() {
   const [current, setCurrent] = useState<string | null>(version);
+  const [checked, setChecked] = useState(!!version);
   useEffect(() => {
     install();
-    listeners.add(setCurrent);
-    askExtension<{ version?: string }>("ping", undefined, 1500)
-      .then((reply) => {
-        if (reply?.version) {
-          version = reply.version;
-          setCurrent(reply.version);
-        }
+    const listener = (value: string | null) => {
+      setCurrent(value);
+      setChecked(true);
+    };
+    listeners.add(listener);
+    detectExtension()
+      .then((found) => {
+        if (found) listener(version);
       })
-      .catch(() => {});
+      .finally(() => setChecked(true));
     return () => {
-      listeners.delete(setCurrent);
+      listeners.delete(listener);
     };
   }, []);
-  return current;
+  return { version: current, checked };
 }
 
 type Search = {
@@ -152,6 +154,56 @@ export async function searchClickBusWithExtension(
     if (read?.error) throw new Error(read.error);
     answer = await request(read?.pages ?? {});
   }
-  if ("need" in answer) throw new Error("EXTENSION_LOOP");
+  if (!("result" in answer)) throw new Error("EXTENSION_LOOP");
   return answer.result;
+}
+
+/** Fontes que a extensão consegue buscar pelo navegador (as demais só orientam o usuário). */
+export const EXTENSION_PROVIDERS = new Set([
+  "ClickBus",
+  "Buser",
+  "Guanabara",
+  "Embarca",
+  "AguiaBranca",
+]);
+type RemoteRequest = { key: string };
+type RemoteResponse = Record<string, unknown>;
+const MAX_ROUNDS = 7;
+
+/** Qualquer fonte da lista: o servidor interpreta, o navegador de quem busca faz as chamadas. */
+export async function searchWithExtension(
+  provider: string,
+  search: Search,
+): Promise<PublicSearchResult> {
+  if (provider === "ClickBus") return searchClickBusWithExtension(search);
+  // A versão 1.0.x só sabia buscar a ClickBus; sem isto o pedido ficaria sem resposta.
+  if (
+    !version ||
+    version.localeCompare("1.1.0", undefined, { numeric: true }) < 0
+  )
+    throw new Error("EXTENSION_OUTDATED");
+  const responses: Record<string, RemoteResponse> = {};
+  let blocked = false;
+  for (let round = 0; round < MAX_ROUNDS; round++) {
+    const answer = await api<
+      | { result: PublicSearchResult }
+      | { fetch: (RemoteRequest & Record<string, unknown>)[] }
+    >("/api/public/browser-search", "POST", {
+      search: { ...search, provider },
+      ...(round ? { responses } : {}),
+    });
+    if ("result" in answer) return answer.result;
+    // Depois de um bloqueio o servidor só precisa ver a resposta para registrar a pausa.
+    if (blocked) throw new Error("EXTENSION_BLOCKED");
+    const got = await askExtension<{
+      responses?: Record<string, RemoteResponse>;
+      stopped?: string | null;
+      error?: string;
+    }>("fetch", { requests: answer.fetch }, 150000);
+    if (got?.error || !got?.responses)
+      throw new Error(got?.error || "EXTENSION_EMPTY");
+    Object.assign(responses, got.responses);
+    if (got.stopped) blocked = true;
+  }
+  throw new Error("EXTENSION_ROUNDS");
 }

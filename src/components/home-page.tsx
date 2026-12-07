@@ -2,8 +2,9 @@
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ExtensionCard } from "@/components/extension-card";
 import {
+  EXTENSION_PROVIDERS,
   detectExtension,
-  searchClickBusWithExtension,
+  searchWithExtension,
 } from "@/lib/extension-bridge";
 import {
   useCallback,
@@ -239,10 +240,10 @@ export default function Home() {
     d: string,
     b: Benefit,
   ): Promise<Slot> {
-    // Com a extensão instalada, a ClickBus é lida pelo navegador de quem busca.
-    if (provider === "ClickBus" && (await detectExtension())) {
+    // Com a extensão instalada, a busca sai pelo navegador de quem busca e poupa o nosso servidor.
+    if (EXTENSION_PROVIDERS.has(provider) && (await detectExtension())) {
       try {
-        return await searchClickBusWithExtension({
+        return await searchWithExtension(provider, {
           origin: o,
           destination: d,
           date: day,

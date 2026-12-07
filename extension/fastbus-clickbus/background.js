@@ -40,6 +40,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     ping: async () => ({ version: chrome.runtime.getManifest().version }),
     "clickbus-trips": (payload) => queued(() => searchTrips(payload)),
     "clickbus-pages": (payload) => queued(() => readPages(payload)),
+    fetch: (payload) => queued(() => fetchRemote(payload)),
   }[message.action];
   if (!handler) return false;
   handler(message.payload)
@@ -135,4 +136,101 @@ async function readPages(payload) {
     }
   }
   return { pages, stopped };
+}
+
+// Busca genérica: o servidor diz quais páginas/APIs das empresas precisa e a extensão as baixa
+// pela conexão de quem busca. Só hosts da lista, só GET/POST, sem cookies do usuário.
+const REMOTE_HOSTS = new Set([
+  "www.buser.com.br",
+  "www.aguiabranca.com.br",
+  "www.embarca.ai",
+  "viajeguanabara.com.br",
+]);
+const FORWARDED = new Set(["accept", "accept-language", "content-type"]);
+const MAX_BODY_CHARS = 2800000;
+const lastByHost = new Map();
+let ruleId = 1000;
+
+async function fetchRemote(payload) {
+  const list = Array.isArray(payload && payload.requests) ? payload.requests.slice(0, 8) : [];
+  const responses = {};
+  let stopped = null;
+  for (const item of list) {
+    let url;
+    try {
+      url = new URL(item && item.url);
+    } catch (_) {
+      return { error: "INVALID_INPUT" };
+    }
+    const method = item.method === "POST" ? "POST" : item.method === "GET" ? "GET" : null;
+    if (
+      typeof item.key !== "string" ||
+      url.protocol !== "https:" ||
+      !REMOTE_HOSTS.has(url.hostname) ||
+      !method ||
+      (item.body !== undefined && (typeof item.body !== "string" || item.body.length > 20000))
+    )
+      return { error: "INVALID_INPUT" };
+    // Espaça as chamadas à mesma empresa, como o servidor já fazia.
+    const gap = (lastByHost.get(url.hostname) || 0) + 1500 + Math.random() * 1500 - Date.now();
+    if (gap > 0) await sleep(gap);
+    const headers = {};
+    for (const [name, value] of Object.entries(item.headers || {}))
+      if (FORWARDED.has(String(name).toLowerCase())) headers[name] = String(value);
+    // Referer e Origin o navegador não deixa definir direto; uma regra temporária faz isso.
+    const id = ++ruleId;
+    const referer = typeof (item.headers || {}).referer === "string" ? item.headers.referer : "";
+    const requestHeaders = [
+      {
+        header: "referer",
+        operation: "set",
+        value: referer.startsWith(`https://${url.hostname}/`) ? referer : `https://${url.hostname}/`,
+      },
+    ];
+    if (method === "POST")
+      requestHeaders.push({ header: "origin", operation: "set", value: `https://${url.hostname}` });
+    await chrome.declarativeNetRequest.updateSessionRules({
+      addRules: [
+        {
+          id,
+          priority: 1,
+          action: { type: "modifyHeaders", requestHeaders },
+          condition: {
+            requestDomains: [url.hostname],
+            tabIds: [chrome.tabs.TAB_ID_NONE],
+            resourceTypes: ["xmlhttprequest"],
+          },
+        },
+      ],
+    });
+    try {
+      const response = await fetch(url.toString(), {
+        method,
+        headers,
+        body: method === "POST" ? item.body : undefined,
+        credentials: "omit",
+        cache: "no-store",
+        signal: AbortSignal.timeout(20000),
+      });
+      const text = await response.text();
+      responses[item.key] = {
+        status: text.length > MAX_BODY_CHARS ? 502 : response.status,
+        contentType: response.headers.get("content-type") || undefined,
+        retryAfter: response.headers.get("retry-after") || undefined,
+        date: response.headers.get("date") || undefined,
+        body: text.length > MAX_BODY_CHARS ? "" : text,
+      };
+      if ([401, 403, 429, 503].includes(response.status)) {
+        stopped = "BLOCKED";
+        break;
+      }
+    } catch (_) {
+      stopped = "NETWORK";
+      break;
+    } finally {
+      lastByHost.set(url.hostname, Date.now());
+      await chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: [id] }).catch(() => {});
+    }
+  }
+  return { responses, stopped };
 }

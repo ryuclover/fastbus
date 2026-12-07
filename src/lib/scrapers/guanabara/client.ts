@@ -7,6 +7,7 @@ import {
   currentMonitoringBudget,
   remainingMonitoringRequests,
 } from "../../monitoring/providers/request-budget";
+import { currentRemote } from "../../monitoring/providers/remote-transport";
 
 /** 400/404/422 mean the origin/destination pair is unknown to Guanabara (not a block). */
 function isUnservedRouteStatus(status: number) {
@@ -220,7 +221,8 @@ export async function fetchGuanabaraDirect(
                 ]),
               ).values(),
             ];
-            const offset = seatCursors.get(siteUrl) || 0;
+            // A fixed start keeps repeated extension rounds asking for the same seat maps.
+            const offset = currentRemote() ? 0 : seatCursors.get(siteUrl) || 0;
             const batch = Array.from(
               {
                 length: Math.min(
@@ -276,13 +278,17 @@ export async function fetchGuanabaraDirect(
                 realSeatsMap.set(rId, { j100, j50 });
               } else unconfirmed = true;
             }
-            seatCursors.delete(siteUrl);
-            seatCursors.set(
-              siteUrl,
-              candidates.length ? (offset + attempted) % candidates.length : 0,
-            );
-            if (seatCursors.size > 100)
-              seatCursors.delete(seatCursors.keys().next().value!);
+            if (!currentRemote()) {
+              seatCursors.delete(siteUrl);
+              seatCursors.set(
+                siteUrl,
+                candidates.length
+                  ? (offset + attempted) % candidates.length
+                  : 0,
+              );
+              if (seatCursors.size > 100)
+                seatCursors.delete(seatCursors.keys().next().value!);
+            }
           } catch {
             unconfirmed = true;
             // Em caso de falha de conexão na API de assentos, segue com dados do card
