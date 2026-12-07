@@ -1241,3 +1241,13 @@ html[data-theme="dark"] .fb-app .fb-primary:hover {
   gap: 8px;
   text-decoration: none;
 }
+
+/* Em telas estreitas o formulário de entrada vem antes da apresentação. */
+@media (max-width: 760px) {
+  .fb-auth-layout .fb-auth {
+    order: -1;
+  }
+  .fb-auth-layout {
+    padding-top: 24px;
+  }
+}

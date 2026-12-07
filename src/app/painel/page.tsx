@@ -42,7 +42,10 @@ import {
 import "../fastbus.css";
 import { api } from "@/lib/api-client";
 import { ensureDeviceSession } from "@/lib/extension-bridge";
-import { BrowserNotifications } from "@/components/browser-notifications";
+import {
+  BrowserNotifications,
+  ExtensionLoginHint,
+} from "@/components/browser-notifications";
 import type { User } from "@/types/account";
 import { supportsMonitoring } from "@/lib/monitoring/providers/capabilities";
 import { AccountRecovery } from "@/components/account-recovery";
@@ -463,6 +466,7 @@ export default function Home() {
               documentos ou dados bancários.
             </p>
             <AccountRecovery />
+            <ExtensionLoginHint />
           </section>
         </main>
       ) : (

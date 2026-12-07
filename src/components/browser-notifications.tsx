@@ -32,3 +32,20 @@ export function BrowserNotifications() {
     </section>
   );
 }
+
+/** Na tela de login: quem ainda não tem a extensão fica sabendo que ela entra sem senha. */
+export function ExtensionLoginHint() {
+  const { version, checked } = useExtension();
+  if (!checked || version) return null;
+  return (
+    <p className="fb-fine">
+      <span>
+        Prefere não usar senha?{" "}
+        <a href="/fastbus-extensao.zip" download>
+          Instale a extensão
+        </a>{" "}
+        e o FastBus entra sozinho neste navegador, com avisos de passagem.
+      </span>
+    </p>
+  );
+}

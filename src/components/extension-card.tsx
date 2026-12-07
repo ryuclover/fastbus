@@ -2,6 +2,9 @@
 import { Download, Puzzle } from "lucide-react";
 import { useExtension } from "@/lib/extension-bridge";
 
+const WHY =
+  "Algumas empresas, como a ClickBus, recusam consultas feitas pelo nosso servidor. Com a extensão (Chrome ou Edge), a busca sai do seu computador, pelo seu IP: você vê horários, preços e vagas de ID Jovem, e o site responde mais rápido. Ela também entra no FastBus por você, sem senha, e avisa no navegador quando aparecer a passagem que você pediu. Só atua no FastBus e nas empresas consultadas, quando você busca, e não lê senhas, histórico nem outras abas.";
+
 /** Convite para instalar a extensão que busca nas empresas pela conexão do próprio visitante. */
 export function ExtensionCard() {
   const { version, checked } = useExtension();
@@ -22,14 +25,11 @@ export function ExtensionCard() {
           <a className="hm-ext-download" href="/fastbus-extensao.zip" download>
             <Download size={16} aria-hidden="true" /> Baixar extensão
           </a>
-          <p>
-            Algumas empresas, como a ClickBus, recusam consultas feitas pelo
-            nosso servidor. Com a extensão (Chrome ou Edge), a busca sai do seu
-            computador, pelo seu IP: você vê horários, preços e vagas de ID
-            Jovem, e o site responde mais rápido. Ela só atua no FastBus e nas
-            empresas consultadas, quando você busca, e não lê senhas, histórico
-            nem outras abas.
-          </p>
+          <p className="hm-ext-wide">{WHY}</p>
+          <details className="hm-ext-why">
+            <summary>Por que instalar?</summary>
+            <p>{WHY}</p>
+          </details>
           <details className="hm-ext-how">
             <summary>Como instalar</summary>
             <ol className="hm-ext-steps">

@@ -939,6 +939,13 @@ html[data-theme="dark"] .hm .hm-alert button {
 .hm .hm-ext-download:hover {
   background: var(--green-d);
 }
+.hm-ext-why {
+  display: block;
+}
+.hm-ext-wide {
+  display: none;
+}
+.hm-ext-why summary,
 .hm-ext-how summary {
   cursor: pointer;
   font-size: 13px;
@@ -954,6 +961,12 @@ html[data-theme="dark"] .hm .hm-alert button {
   font-size: 13px;
 }
 @media (min-width: 1740px) {
+  .hm-ext-wide {
+    display: block;
+  }
+  .hm-ext-why {
+    display: none;
+  }
   .hm-ext {
     position: absolute;
     top: 236px;
