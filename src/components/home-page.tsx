@@ -531,6 +531,7 @@ export default function Home() {
 
       <main>
         <section className="hm-hero" id="buscar">
+          <ExtensionCard />
           <div className="hm-wrap">
             <p className="hm-eyebrow">Compare várias empresas de uma vez</p>
             <h1>
@@ -1019,8 +1020,6 @@ export default function Home() {
             </div>
           </section>
         )}
-
-        <ExtensionCard />
 
         <section className="hm-status" id="provedores">
           <div className="hm-wrap">

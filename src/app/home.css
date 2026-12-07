@@ -884,69 +884,84 @@ html[data-theme="dark"] .hm .hm-alert button {
   color: #fff;
 }
 
-/* Card da extensão "buscar com meu navegador" */
+/* Card da extensão: na lateral esquerda em telas largas, no topo da busca nas demais */
+.hm-hero {
+  position: relative;
+}
 .hm-ext {
-  padding: 8px 0 28px;
+  margin: -24px 0 20px;
 }
 .hm-ext-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 20px;
+  display: grid;
+  gap: 10px;
+  padding: 16px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--panel);
+}
+.hm-ext-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
 }
 .hm-ext-icon {
   display: grid;
   place-items: center;
   flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   background: var(--mint);
   color: var(--green);
 }
-.hm-ext-body {
-  flex: 1;
-  min-width: 0;
+.hm-ext-head h2 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
 }
-.hm-ext-body h2 {
-  margin: 0 0 6px;
-  font-size: 1.05rem;
+.hm-ext-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
 }
-.hm-ext-body p {
-  margin: 0 0 10px;
-  opacity: 0.8;
+.hm .hm-ext-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--green);
+  color: #fff !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+.hm .hm-ext-download:hover {
+  background: var(--green-d);
+}
+.hm-ext-how summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green);
 }
 .hm .hm-ext-steps {
   list-style: decimal;
-  margin: 0 0 10px;
+  margin: 8px 0 0;
   padding-left: 20px;
   display: grid;
   gap: 4px;
+  font-size: 13px;
 }
-.hm-ext-body small {
-  opacity: 0.7;
-}
-.hm .hm-ext-download {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border-radius: 10px;
-  background: var(--green);
-  color: #fff;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.hm .hm-ext-download:hover {
-  filter: brightness(1.1);
-}
-@media (max-width: 700px) {
-  .hm-ext-card {
-    flex-direction: column;
+@media (min-width: 1740px) {
+  .hm-ext {
+    position: absolute;
+    top: 236px;
+    left: calc(50% - 540px - 326px);
+    width: 310px;
+    margin: 0;
+  }
+  .hm-ext .hm-wrap {
+    width: auto;
   }
 }
