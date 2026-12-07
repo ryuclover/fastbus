@@ -58,3 +58,50 @@ test("available seats override nominal quota; explicit unknown availability cann
     null,
   );
 });
+
+test("a 50% ID Jovem quota priced at zero is a placeholder, not a seat that can be bought", async () => {
+  const fixture = JSON.parse(
+    readFileSync(
+      new URL("./fixtures/clickbus/2026-11-18-online.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  const run = (quotas: {
+    vagas100: number;
+    vagas50: number;
+    preco100?: number;
+    preco50?: number;
+  }) =>
+    converterTripsClickBus(
+      [fixture.searchTrip],
+      "Rio de Janeiro",
+      "RJ",
+      "Sao Paulo",
+      "SP",
+      fixture.date,
+      "https://www.clickbus.com.br/",
+      true,
+      async () => quotas,
+    );
+  const placeholder = await run({
+    vagas100: 0,
+    vagas50: 2,
+    preco100: 0,
+    preco50: 0,
+  });
+  assert.equal(placeholder.resultados.length, 0);
+  assert.ok(placeholder.unconfirmed > 0);
+  const real = await run({
+    vagas100: 1,
+    vagas50: 2,
+    preco100: 0,
+    preco50: 67.72,
+  });
+  assert.deepEqual(
+    real.resultados.map((item) => [item.tipoGratuidade, item.valorNumerico]),
+    [
+      ["id_jovem_100", 0],
+      ["id_jovem_50", 67.72],
+    ],
+  );
+});

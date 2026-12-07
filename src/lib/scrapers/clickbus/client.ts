@@ -305,7 +305,10 @@ export async function converterTripsClickBus(
       [50, cotas.vagas50, cotas.preco50],
     ] as const) {
       if (slots <= 0) continue;
-      if (price === undefined) continue;
+      // A página informa preço 0 em vagas de 50%, que não são grátis: é valor ainda não definido,
+      // e essas vagas costumam sumir ao selecionar. Sem preço confirmado, não entram.
+      if (price === undefined || (percentage === 50 && price <= 0)) continue;
+      const finalPrice = price;
       resultados.push({
         empresa: companyName,
         ...tripStops(part),
@@ -313,8 +316,8 @@ export async function converterTripsClickBus(
         horario: horarioPartida,
         chegada: horarioChegada,
         duracao,
-        valor: `R$ ${price.toFixed(2).replace(".", ",")}`,
-        valorNumerico: price,
+        valor: `R$ ${finalPrice.toFixed(2).replace(".", ",")}`,
+        valorNumerico: finalPrice,
         classe: `${nomeClasse} (${percentage}% ID Jovem)`,
         providerTripId: tripId,
         tipoGratuidade: percentage === 100 ? "id_jovem_100" : "id_jovem_50",
@@ -328,7 +331,7 @@ export async function converterTripsClickBus(
     }
     if (
       (cotas.vagas100 > 0 && cotas.preco100 === undefined) ||
-      (cotas.vagas50 > 0 && cotas.preco50 === undefined)
+      (cotas.vagas50 > 0 && !(cotas.preco50 !== undefined && cotas.preco50 > 0))
     )
       unconfirmed++;
   }

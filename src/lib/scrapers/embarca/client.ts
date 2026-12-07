@@ -149,10 +149,11 @@ export function processarTripsEmbarca(
     // Require a numeric quota; eligibility flags are not confirmed seats.
     const cota100Obj = gratuityTypes.find((g: any) => {
       if (typeof g !== "object" || !g) return false;
+      // category_id não identifica o benefício (5 é "Idoso 50%"): vale só o nome da cota.
+      const label =
+        `${g.type ?? ""} ${g.description ?? ""} ${g.name ?? ""}`.toLowerCase();
       const isIdJovem =
-        g.category_id === 5 ||
-        g.subcategory === "young_100" ||
-        (g.name && g.name.toLowerCase().includes("id jovem (100%)"));
+        g.subcategory === "young_100" || label.includes("id jovem (100%)");
       const vagas = g.available_seats_quantity ?? g.available;
       return isIdJovem && typeof vagas === "number" && vagas > 0;
     });
@@ -160,10 +161,11 @@ export function processarTripsEmbarca(
     // Buscar cota de 50% ID Jovem com vagas reais (> 0)
     const cota50Obj = gratuityTypes.find((g: any) => {
       if (typeof g !== "object" || !g) return false;
+      // category_id não identifica o benefício (5 é "Idoso 50%"): vale só o nome da cota.
+      const label =
+        `${g.type ?? ""} ${g.description ?? ""} ${g.name ?? ""}`.toLowerCase();
       const isIdJovem =
-        g.category_id === 6 ||
-        g.subcategory === "young_50" ||
-        (g.name && g.name.toLowerCase().includes("id jovem (50%)"));
+        g.subcategory === "young_50" || label.includes("id jovem (50%)");
       const vagas = g.available_seats_quantity ?? g.available;
       return isIdJovem && typeof vagas === "number" && vagas > 0;
     });
@@ -193,8 +195,9 @@ export function processarTripsEmbarca(
             ? Date.parse(t.arrival_at)
             : undefined,
         duracao,
+        // Sem valor informado, a tarifa da cota de 100% é zero (só taxas, se houver).
         valor: taxa > 0 ? `R$ ${taxa.toFixed(2).replace(".", ",")}` : "R$ 0,00",
-        valorNumerico: taxa,
+        valorNumerico: Number.isFinite(taxa) ? taxa : 0,
         totalMinor: Number.isFinite(taxa) ? Math.round(taxa * 100) : undefined,
         classe: `${nomeClasse} (100% ID Jovem)`,
         tipoGratuidade: "id_jovem_100",
@@ -213,6 +216,8 @@ export function processarTripsEmbarca(
         cota50Obj.available_seats_quantity ?? cota50Obj.available ?? 1;
       const preco50 =
         cota50Obj.total_price != null ? parseFloat(cota50Obj.total_price) : NaN;
+      // Sem valor confirmado para a cota de 50%, não há como saber se a vaga é comprável.
+      if (!(preco50 > 0)) continue;
       resultados.push({
         empresa,
         providerTripId: t.id == null ? undefined : String(t.id),

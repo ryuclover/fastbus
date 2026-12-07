@@ -141,18 +141,44 @@ test("Embarca does not turn eligibility strings or absent commercial prices into
     [
       {
         seat_class: "Convencional",
-        gratuity_types: [{ category_id: 5, available: 2 }],
+        gratuity_types: [
+          { type: "ID Jovem (50%)", available_seats_quantity: 2 },
+        ],
       },
     ],
     true,
   );
-  assert.ok(noPrice.every((item) => !matches(item, config)));
+  assert.deepEqual(noPrice, []);
+  // category_id 5 é "Idoso 50%": nunca vale como ID Jovem, mesmo com vagas e preço.
+  assert.deepEqual(
+    parse(
+      [
+        {
+          seat_class: "Convencional",
+          gratuity_types: [
+            {
+              type: "Idoso 50%",
+              category_id: 5,
+              available_seats_quantity: 7,
+              total_price: "10.13",
+            },
+          ],
+        },
+      ],
+      true,
+    ),
+    [],
+  );
   const real = parse(
     [
       {
         seat_class: "Convencional",
         gratuity_types: [
-          { category_id: 5, available: 2, total_price: "10.13" },
+          {
+            type: "ID Jovem (100%)",
+            available_seats_quantity: 2,
+            total_price: "10.13",
+          },
         ],
       },
     ],
