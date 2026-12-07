@@ -1,6 +1,7 @@
 import { parseMobifacilServices } from "./parser";
 import { canonicalCity, resolveExactSlug, reportedDate } from "../location";
 import { monitoredFetch } from "../../monitoring/providers/request-budget";
+import { currentRemote } from "../../monitoring/providers/remote-transport";
 import { mappedCity } from "../../server/location-mappings";
 import { ResultItem, ScraperResult } from "../types";
 
@@ -10,6 +11,11 @@ function normalizarNome(texto: string): string {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .trim();
+}
+
+/** "RIO DE JANEIRO (NOVO RIO) - RJ" vira "RIO DE JANEIRO - RJ": a validação compara só cidade e UF. */
+function semTerminal(nome: string | undefined): string | undefined {
+  return nome?.replace(/\s*\([^)]*\)/g, "").trim();
 }
 
 function formatarDataBr(dataIso: string): string {
@@ -192,8 +198,8 @@ export async function scrapeMobifacilAoVivo(
         vagasIdJovem: 0,
         poltronasLivres:
           typeof s.poltronasLivres === "number" ? s.poltronasLivres : undefined,
-        origem: s.originName || `${origem} - ${origemUF}`,
-        destino: s.destinationName || `${destino} - ${destinoUF}`,
+        origem: semTerminal(s.originName) || `${origem} - ${origemUF}`,
+        destino: semTerminal(s.destinationName) || `${destino} - ${destinoUF}`,
         data: reportedDate(s.saida, dataIso),
         linkCompra: searchUrl,
       };
@@ -250,7 +256,8 @@ export async function scrapeMobifacilAoVivo(
 /**
  * A Mobifácil fica atrás de um desafio da Cloudflare que bloqueia consultas automáticas em
  * volume. Por padrão o FastBus só orienta (link oficial da rota); a consulta real fica
- * disponível com MOBIFACIL_LIVE=true, para quem roda o worker na própria rede.
+ * disponível com MOBIFACIL_LIVE=true, para quem roda o worker na própria rede, e pela extensão
+ * do navegador, que consulta pela conexão de quem busca.
  */
 export async function scrapeMobifacil(
   origem: string,
@@ -260,7 +267,8 @@ export async function scrapeMobifacil(
   dataIso: string,
   idJovem = false,
 ): Promise<ScraperResult> {
-  if (process.env.MOBIFACIL_LIVE === "true")
+  // Com a extensão, quem busca faz as chamadas pela própria conexão (sem desafio automático).
+  if (process.env.MOBIFACIL_LIVE === "true" || currentRemote())
     return scrapeMobifacilAoVivo(
       origem,
       origemUF,

@@ -180,6 +180,7 @@ const REMOTE_HOSTS = new Set([
   "www.aguiabranca.com.br",
   "www.embarca.ai",
   "viajeguanabara.com.br",
+  "www.mobifacil.com.br",
 ]);
 const FORWARDED = new Set(["accept", "accept-language", "content-type"]);
 const MAX_BODY_CHARS = 2800000;

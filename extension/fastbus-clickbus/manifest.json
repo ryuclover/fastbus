@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "FastBus: buscar com meu navegador",
   "short_name": "FastBus",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Busca passagens pela sua conexão, entra no FastBus sem senha, procura os seus alertas sozinha no intervalo que você escolher e avisa quando aparece.",
   "minimum_chrome_version": "111",
   "host_permissions": [
@@ -12,6 +12,7 @@
     "https://www.aguiabranca.com.br/*",
     "https://www.embarca.ai/*",
     "https://viajeguanabara.com.br/*",
+    "https://www.mobifacil.com.br/*",
     "https://fastbus-five.vercel.app/*",
     "http://localhost:3000/*",
     "http://localhost:3100/*"
@@ -26,28 +27,18 @@
         "http://localhost:3000/*",
         "http://localhost:3100/*"
       ],
-      "js": [
-        "bridge.js"
-      ],
+      "js": ["bridge.js"],
       "run_at": "document_start"
     },
     {
-      "matches": [
-        "https://www.clickbus.com.br/*"
-      ],
-      "js": [
-        "capture-main.js"
-      ],
+      "matches": ["https://www.clickbus.com.br/*"],
+      "js": ["capture-main.js"],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
-      "matches": [
-        "https://www.clickbus.com.br/*"
-      ],
-      "js": [
-        "capture-relay.js"
-      ],
+      "matches": ["https://www.clickbus.com.br/*"],
+      "js": ["capture-relay.js"],
       "run_at": "document_start"
     }
   ],

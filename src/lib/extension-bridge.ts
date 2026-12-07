@@ -173,6 +173,7 @@ export const EXTENSION_PROVIDERS = new Set([
   "Guanabara",
   "Embarca",
   "AguiaBranca",
+  "Mobifacil",
 ]);
 type RemoteRequest = { key: string };
 type RemoteResponse = Record<string, unknown>;
