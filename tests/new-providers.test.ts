@@ -95,3 +95,12 @@ test("marca branca da ClickBus: lê as saídas e separa rota inexistente de dia 
   assert.equal(items[0].arrivalDate, "2026-12-15");
   assert.equal(items[0].classe, "Executivo");
 });
+
+test("Mobifácil: nomes de empresa com entidades HTML viram texto normal", async () => {
+  const { decodificarEntidades } =
+    await import("../src/lib/scrapers/mobifacil/client");
+  assert.equal(
+    decodificarEntidades("Via&ccedil;&atilde;o &Aacute;guia Branca S.A."),
+    "Viação Águia Branca S.A.",
+  );
+});

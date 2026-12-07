@@ -17,6 +17,25 @@ function normalizarNome(texto: string): string {
     .trim();
 }
 
+const MARCAS: Record<string, string> = {
+  acute: "́",
+  grave: "̀",
+  circ: "̂",
+  tilde: "̃",
+  uml: "̈",
+  cedil: "̧",
+};
+/** A Mobifácil entrega nomes com entidades HTML ("Via&ccedil;&atilde;o"): devolve o texto real. */
+export function decodificarEntidades(texto: string | undefined) {
+  return texto
+    ?.replace(
+      /&([a-zA-Z])(acute|grave|circ|tilde|uml|cedil);/g,
+      (_, letra, marca) => (letra + MARCAS[marca]).normalize("NFC"),
+    )
+    .replace(/&amp;/g, "&")
+    .replace(/&nbsp;/g, " ");
+}
+
 /** "RIO DE JANEIRO (NOVO RIO) - RJ" vira "RIO DE JANEIRO - RJ": a validação compara só cidade e UF. */
 function semTerminal(nome: string | undefined): string | undefined {
   return nome?.replace(/\s*\([^)]*\)/g, "").trim();
@@ -185,7 +204,8 @@ export async function scrapeMobifacilAoVivo(
         : undefined;
 
       return {
-        empresa: s.empresa || "Mobifácil (Grupo Comporte)",
+        empresa:
+          decodificarEntidades(s.empresa) || "Mobifácil (Grupo Comporte)",
         horario: horarioSaida,
         chegada: horarioChegada,
         arrivalDate: s.chegada
