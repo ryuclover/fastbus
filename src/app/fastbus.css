@@ -1217,3 +1217,27 @@ html[data-theme="dark"] .fb-app .fb-brand-icon {
 html[data-theme="dark"] .fb-app .fb-primary:hover {
   background: #26906f;
 }
+
+.fb-browser-notify {
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+.fb-browser-notify h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+}
+.fb-browser-notify p {
+  margin: 0;
+}
+.fb-browser-notify a {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}

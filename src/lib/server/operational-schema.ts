@@ -48,4 +48,10 @@ CREATE TABLE IF NOT EXISTS email_deliveries (
  alert_id TEXT PRIMARY KEY REFERENCES alerts(id) ON DELETE CASCADE,user_id TEXT NOT NULL,
  status TEXT NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,next_at INTEGER NOT NULL,sent_at INTEGER
 );
-CREATE INDEX IF NOT EXISTS email_deliveries_pending ON email_deliveries(status,next_at);`;
+CREATE INDEX IF NOT EXISTS email_deliveries_pending ON email_deliveries(status,next_at);
+CREATE TABLE IF NOT EXISTS devices (
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ key_hash TEXT NOT NULL UNIQUE,public_key TEXT NOT NULL,created_at INTEGER NOT NULL,last_seen_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS devices_owner ON devices(user_id);
+CREATE TABLE IF NOT EXISTS device_challenges (nonce TEXT PRIMARY KEY,expires_at INTEGER NOT NULL);`;

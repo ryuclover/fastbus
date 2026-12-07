@@ -1,3 +1,5 @@
+importScripts("device.js");
+
 // Faz a consulta à ClickBus pela conexão de quem instalou, só quando o site FastBus pede.
 // Abre a página oficial de resultados numa aba em segundo plano, observa a lista de viagens que a
 // própria ClickBus carrega e, para ID Jovem, lê as páginas das viagens. Nada é enviado para fora
@@ -36,7 +38,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   // Pedidos do site só valem se vierem de uma aba do FastBus (script de conteúdo do bridge).
   if (!sender.tab || !sender.url) return false;
+  rememberSite(sender.url);
   const handler = {
+    login: (payload) => loginProof(payload && payload.nonce),
     ping: async () => ({ version: chrome.runtime.getManifest().version }),
     "clickbus-trips": (payload) => queued(() => searchTrips(payload)),
     "clickbus-pages": (payload) => queued(() => readPages(payload)),
@@ -234,3 +238,73 @@ async function fetchRemote(payload) {
   }
   return { responses, stopped };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Avisos: de tempos em tempos a extensão pergunta ao FastBus se apareceu a passagem que a pessoa
+// pediu (os alertas da conta deste navegador) e mostra uma notificação do navegador.
+
+const SITES = ["https://fastbus-five.vercel.app", "http://localhost:3000", "http://localhost:3100"];
+const POLL_MINUTES = 15;
+
+function rememberSite(url) {
+  try {
+    const origin = new URL(url).origin;
+    if (SITES.includes(origin)) chrome.storage.local.set({ site: origin });
+  } catch (_) {}
+}
+
+chrome.runtime.onInstalled.addListener((details) => {
+  chrome.alarms.create("fastbus-inbox", { periodInMinutes: POLL_MINUTES, delayInMinutes: 1 });
+  if (details.reason === "install") {
+    // Só avisa de passagens que aparecerem daqui para a frente.
+    chrome.storage.local.set({ cursor: Date.now() });
+    chrome.tabs.create({ url: SITES[0] + "/painel" });
+  }
+});
+chrome.runtime.onStartup.addListener(() => {
+  chrome.alarms.create("fastbus-inbox", { periodInMinutes: POLL_MINUTES, delayInMinutes: 1 });
+});
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === "fastbus-inbox") pollInbox();
+});
+
+async function pollInbox() {
+  const { site = SITES[0], cursor } = await chrome.storage.local.get(["site", "cursor"]);
+  const after = Number.isFinite(cursor) ? cursor : Date.now();
+  const path = `/api/extension/inbox?after=${after}`;
+  let data;
+  try {
+    const response = await fetch(site + path, {
+      headers: await signedHeaders("GET", path),
+      cache: "no-store",
+      credentials: "omit",
+    });
+    // 401: este navegador ainda não entrou no FastBus (a conta nasce ao abrir o site).
+    if (!response.ok) return;
+    data = await response.json();
+  } catch (_) {
+    return;
+  }
+  for (const item of data.notifications || []) {
+    const url = typeof item.url === "string" && item.url.startsWith("https://") ? item.url : site + "/painel";
+    await chrome.storage.local.set({ ["n:" + item.id]: url });
+    chrome.notifications.create(item.id, {
+      type: "basic",
+      iconUrl: "icons/icon-128.png",
+      title: String(item.title || "Passagem encontrada").slice(0, 100),
+      message: String(item.message || "").slice(0, 200),
+      contextMessage: "FastBus",
+      priority: 1,
+      buttons: [{ title: "Ver passagem" }],
+    });
+  }
+  if (Number.isFinite(data.cursor)) await chrome.storage.local.set({ cursor: data.cursor });
+}
+
+async function openNotification(id) {
+  const { site = SITES[0], ...saved } = await chrome.storage.local.get(["site", "n:" + id]);
+  await chrome.tabs.create({ url: saved["n:" + id] || site + "/painel" });
+  chrome.notifications.clear(id);
+}
+chrome.notifications.onClicked.addListener(openNotification);
+chrome.notifications.onButtonClicked.addListener((id) => openNotification(id));

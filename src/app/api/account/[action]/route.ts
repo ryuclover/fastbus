@@ -88,7 +88,10 @@ export async function POST(request: NextRequest, context: Context) {
         .get(user.id)) as {
         password: string;
       };
-      if (!(await verifyPassword(input.password, row.password)))
+      // Contas criadas pela extensão não têm senha: quem está com a sessão é o próprio navegador.
+      if (user.device && action === "password")
+        throw new HttpError(400, "Esta conta não usa senha.");
+      if (!user.device && !(await verifyPassword(input.password, row.password)))
         throw new HttpError(401, "Senha incorreta.");
       if (action === "delete") {
         const sender = (await db()

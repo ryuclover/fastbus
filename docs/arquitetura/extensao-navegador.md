@@ -45,3 +45,26 @@ Se a extensão falhar, a busca segue pelo caminho normal do site.
 - Código em `extension/fastbus-clickbus/`. Para testar à mão: `chrome://extensions` → Modo do desenvolvedor → Carregar sem compactação.
 - O Chrome da Google (137+) ignora `--load-extension`; para testes automatizados use o Chromium do Playwright.
 - Para outro domínio do site, inclua-o em `content_scripts[0].matches` no `manifest.json`.
+
+## Entrar sem senha (a extensão é o login)
+
+Na instalação a extensão cria um par de chaves ECDSA P-256 (`device.js`). A chave privada é **não exportável**:
+fica no IndexedDB da extensão e nunca chega à página do site. O servidor guarda só a chave pública (`devices`).
+
+1. A página pede um desafio (`POST /api/extension/challenge`, uso único, vale 2 minutos).
+2. A extensão assina o desafio (ação `login`) e a página envia a prova a `POST /api/extension/login`.
+3. Sem sessão aberta, o servidor abre a conta deste navegador (criada na primeira vez, sem e-mail nem senha, e só se
+   `FASTBUS_ALLOW_REGISTRATION=true`). Com uma conta já aberta (e-mail e senha), o navegador é **ligado a ela**, para os
+   avisos dos alertas dessa conta chegarem nele; a conta que só existia para o navegador é apagada se estiver vazia.
+
+Contas de navegador não têm senha: o painel esconde "Alterar senha" e a exclusão não pede senha. Perder o perfil do
+navegador (ou reinstalar a extensão) perde o acesso a essa conta; quem quiser portabilidade deve entrar com e-mail
+e senha e abrir o painel com a extensão para ligar o navegador.
+
+## Avisos do navegador
+
+A cada 15 minutos (`chrome.alarms`) a extensão chama `GET /api/extension/inbox?after=<cursor>`, assinando o pedido com
+a chave do dispositivo (válido por 1 minuto, sem cookie), e mostra uma notificação para cada alerta novo da conta.
+O clique abre a oferta. O servidor usa os mesmos alertas que alimentam WhatsApp e e-mail (`alerts`), então o critério
+de "apareceu a passagem" é o mesmo; só entram alertas ainda válidos. A frequência com que os alertas **nascem**
+continua sendo a do monitoramento do servidor.

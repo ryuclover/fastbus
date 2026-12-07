@@ -1,7 +1,7 @@
 // Roda só nas páginas do FastBus. Repassa pedidos da página para a extensão e devolve a resposta.
 // Nada é enviado a lugar nenhum daqui: a página decide o que fazer com o resultado.
 const VERSION = chrome.runtime.getManifest().version;
-const ACTIONS = new Set(["ping", "clickbus-trips", "clickbus-pages", "fetch"]);
+const ACTIONS = new Set(["ping", "clickbus-trips", "clickbus-pages", "fetch", "login"]);
 
 function announce() {
   window.postMessage({ fastbus: "ready", version: VERSION }, window.location.origin);

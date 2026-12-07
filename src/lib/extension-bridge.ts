@@ -42,7 +42,7 @@ function install() {
 }
 
 export function askExtension<T>(
-  action: "ping" | "clickbus-trips" | "clickbus-pages" | "fetch",
+  action: "ping" | "clickbus-trips" | "clickbus-pages" | "fetch" | "login",
   payload: unknown,
   timeoutMs: number,
 ): Promise<T> {
@@ -206,4 +206,37 @@ export async function searchWithExtension(
     if (got.stopped) blocked = true;
   }
   throw new Error("EXTENSION_ROUNDS");
+}
+
+type DeviceProof = {
+  nonce: string;
+  publicKey: { kty: string; crv: string; x: string; y: string };
+  signature: string;
+};
+let sessionAttempt: Promise<boolean> | undefined;
+/**
+ * Ter a extensão vale como estar logado: ela assina um desafio do servidor e o servidor abre a
+ * conta deste navegador (ou liga o navegador à conta que já está aberta). Devolve true se algo
+ * mudou no servidor, para a página recarregar o estado da conta.
+ */
+export function ensureDeviceSession(): Promise<boolean> {
+  sessionAttempt ??= (async () => {
+    if (!(await detectExtension())) return false;
+    const { nonce } = await api<{ nonce: string }>(
+      "/api/extension/challenge",
+      "POST",
+    );
+    const proof = await askExtension<DeviceProof>("login", { nonce }, 10000);
+    const result = await api<{ created: boolean; linked: boolean }>(
+      "/api/extension/login",
+      "POST",
+      proof,
+    );
+    return result.created || result.linked;
+  })().catch(() => false);
+  return sessionAttempt;
+}
+/** Uma tentativa por carregamento da página, para não repetir o desafio sem necessidade. */
+export function resetDeviceSession() {
+  sessionAttempt = undefined;
 }

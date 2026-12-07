@@ -7,10 +7,16 @@ const source = "extension/fastbus-clickbus";
 const target = "public/fastbus-extensao.zip";
 const folder = "fastbus-extensao";
 
-const files = readdirSync(source, { withFileTypes: true })
-  .filter((entry) => entry.isFile())
-  .map((entry) => entry.name)
-  .sort();
+function list(dir = "") {
+  return readdirSync(path.join(source, dir), { withFileTypes: true })
+    .flatMap((entry) =>
+      entry.isDirectory()
+        ? list(path.posix.join(dir, entry.name))
+        : [path.posix.join(dir, entry.name)],
+    )
+    .sort();
+}
+const files = list();
 const local = [];
 const central = [];
 let offset = 0;

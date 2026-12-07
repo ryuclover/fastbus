@@ -41,6 +41,8 @@ import {
 } from "@/components/notification-contact";
 import "../fastbus.css";
 import { api } from "@/lib/api-client";
+import { ensureDeviceSession } from "@/lib/extension-bridge";
+import { BrowserNotifications } from "@/components/browser-notifications";
 import type { User } from "@/types/account";
 import { supportsMonitoring } from "@/lib/monitoring/providers/capabilities";
 import { AccountRecovery } from "@/components/account-recovery";
@@ -144,7 +146,15 @@ export default function Home() {
     setWa(w);
   }, []);
   useEffect(() => {
-    void api<{ user: User | null }>("/api/account/me")
+    // Ter a extensão vale como estar logado: ela abre a conta deste navegador ou liga o
+    // navegador à conta que já está aberta (para os avisos chegarem nele).
+    void (async () => {
+      const first = await api<{ user: User | null }>("/api/account/me");
+      const changed = await ensureDeviceSession();
+      return changed || !first.user
+        ? api<{ user: User | null }>("/api/account/me")
+        : first;
+    })()
       .then((value) => {
         setUser(value.user);
         if (value.user?.mustChangePassword) {
@@ -461,7 +471,8 @@ export default function Home() {
             <div>
               <span className="fb-eyebrow">SEU PAINEL DE VIAGENS</span>
               <h1>
-                Olá, {user.name.split(" ")[0]}. <span>Para onde vamos?</span>
+                {user.device ? "Olá" : `Olá, ${user.name.split(" ")[0]}`}.{" "}
+                <span>Para onde vamos?</span>
               </h1>
               <p className="fb-muted">
                 Sua próxima oportunidade pode aparecer enquanto você faz outras
@@ -1115,7 +1126,9 @@ export default function Home() {
                 <section className="fb-panel fb-account">
                   <h2>Sua conta, seus dados.</h2>
                   <p className="fb-muted">
-                    {user.name} · {user.email}
+                    {user.device
+                      ? "Conta ligada à extensão deste navegador. Não tem e-mail nem senha."
+                      : `${user.name} · ${user.email}`}
                   </p>
                   <div className="fb-privacy">
                     <ShieldCheck size={22} />
@@ -1126,51 +1139,55 @@ export default function Home() {
                       número escolhido por você.
                     </p>
                   </div>
-                  <h3>Alterar senha</h3>
-                  <p className="fb-fine">
-                    A alteração encerra todas as sessões. Você precisará entrar
-                    novamente.
-                  </p>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const data = new FormData(e.currentTarget);
-                      void perform(async () => {
-                        await api("/api/account/password", "POST", {
-                          password: data.get("password"),
-                          newPassword: data.get("newPassword"),
-                        });
-                        clearAccount();
-                        setNotice("Senha alterada. Entre novamente.");
-                      });
-                    }}
-                  >
-                    <label>
-                      Senha atual
-                      <input
-                        name="password"
-                        type="password"
-                        autoComplete="current-password"
-                        maxLength={128}
-                        required
-                      />
-                    </label>
-                    <label>
-                      Nova senha
-                      <input
-                        name="newPassword"
-                        type="password"
-                        autoComplete="new-password"
-                        minLength={1}
-                        maxLength={128}
-                        required
-                      />
-                    </label>
-                    <button className="fb-secondary" disabled={busy}>
-                      Atualizar senha
-                    </button>
-                  </form>
-                  <hr />
+                  {!user.device && (
+                    <>
+                      <h3>Alterar senha</h3>
+                      <p className="fb-fine">
+                        A alteração encerra todas as sessões. Você precisará
+                        entrar novamente.
+                      </p>
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const data = new FormData(e.currentTarget);
+                          void perform(async () => {
+                            await api("/api/account/password", "POST", {
+                              password: data.get("password"),
+                              newPassword: data.get("newPassword"),
+                            });
+                            clearAccount();
+                            setNotice("Senha alterada. Entre novamente.");
+                          });
+                        }}
+                      >
+                        <label>
+                          Senha atual
+                          <input
+                            name="password"
+                            type="password"
+                            autoComplete="current-password"
+                            maxLength={128}
+                            required
+                          />
+                        </label>
+                        <label>
+                          Nova senha
+                          <input
+                            name="newPassword"
+                            type="password"
+                            autoComplete="new-password"
+                            minLength={1}
+                            maxLength={128}
+                            required
+                          />
+                        </label>
+                        <button className="fb-secondary" disabled={busy}>
+                          Atualizar senha
+                        </button>
+                      </form>
+                      <hr />
+                    </>
+                  )}
                   <h3>Excluir minha conta</h3>
                   <p className="fb-muted">
                     Remove seus dados, número de contato, monitoramentos e
@@ -1183,23 +1200,25 @@ export default function Home() {
                       const data = new FormData(e.currentTarget);
                       void perform(async () => {
                         await api("/api/account/delete", "POST", {
-                          password: data.get("password"),
+                          password: String(data.get("password") ?? ""),
                         });
                         clearAccount();
                         setNotice("Conta excluída.");
                       });
                     }}
                   >
-                    <label>
-                      Confirme sua senha
-                      <input
-                        name="password"
-                        type="password"
-                        autoComplete="current-password"
-                        maxLength={128}
-                        required
-                      />
-                    </label>
+                    {!user.device && (
+                      <label>
+                        Confirme sua senha
+                        <input
+                          name="password"
+                          type="password"
+                          autoComplete="current-password"
+                          maxLength={128}
+                          required
+                        />
+                      </label>
+                    )}
                     <label className="fb-checkbox">
                       <input type="checkbox" required />
                       Entendo que a exclusão é permanente.
@@ -1215,6 +1234,7 @@ export default function Home() {
               )}
             </section>
             <aside className="fb-sidebar">
+              <BrowserNotifications />
               <NotificationContact
                 key={user.id}
                 contact={wa}

@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "FastBus: buscar com meu navegador",
   "short_name": "FastBus",
-  "version": "1.1.0",
-  "description": "Deixa o FastBus consultar as empresas de ônibus pela sua própria conexão, só quando você faz uma busca no site.",
+  "version": "1.2.0",
+  "description": "Busca passagens pela sua conexão, entra no FastBus sem senha e avisa quando aparece a passagem que você pediu.",
   "minimum_chrome_version": "111",
   "host_permissions": [
     "https://www.clickbus.com.br/*",
@@ -11,7 +11,10 @@
     "https://www.buser.com.br/*",
     "https://www.aguiabranca.com.br/*",
     "https://www.embarca.ai/*",
-    "https://viajeguanabara.com.br/*"
+    "https://viajeguanabara.com.br/*",
+    "https://fastbus-five.vercel.app/*",
+    "http://localhost:3000/*",
+    "http://localhost:3100/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -49,6 +52,15 @@
     }
   ],
   "permissions": [
-    "declarativeNetRequest"
-  ]
+    "declarativeNetRequest",
+    "alarms",
+    "notifications",
+    "storage"
+  ],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
 }

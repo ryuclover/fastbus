@@ -85,6 +85,7 @@ export async function currentUser(request: NextRequest): Promise<User | null> {
         ...unseal<{
           name: string;
           email: string;
+          device?: boolean;
         }>(row.profile, row.id),
         role: row.role,
         mustChangePassword: !!row.must_change_password,
