@@ -131,9 +131,12 @@ export async function endpoint(fn: () => Promise<NextResponse> | NextResponse) {
         { error: error.issues[0]?.message || "Dados inválidos." },
         400,
       );
+    // O log da plataforma é privado: o motivo curto ajuda a achar a causa de uma falha geral.
     console.error(
       "[FastBus API]",
-      error instanceof Error ? error.name : "Erro interno",
+      error instanceof Error
+        ? `${error.name}: ${error.message.slice(0, 200)}`
+        : "Erro interno",
     );
     return json(
       {

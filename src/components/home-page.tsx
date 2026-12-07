@@ -268,16 +268,29 @@ export default function Home() {
         /* Se a extensão não conseguir, segue pela busca normal do site. */
       }
     }
-    try {
-      return await api<PublicSearchResult>("/api/public/search", "POST", {
-        origin: o,
-        destination: d,
-        date: day,
-        provider,
-        benefit: b,
-      });
-    } catch (e) {
-      return { error: e instanceof Error ? e.message : "Falha na consulta." };
+    const body = {
+      origin: o,
+      destination: d,
+      date: day,
+      provider,
+      benefit: b,
+    };
+    // Uma falha interna passageira do servidor some numa segunda tentativa.
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await api<PublicSearchResult>(
+          "/api/public/search",
+          "POST",
+          body,
+        );
+      } catch (e) {
+        const message = e instanceof Error ? e.message : "Falha na consulta.";
+        if (attempt === 0 && message.startsWith("Não foi possível concluir")) {
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          continue;
+        }
+        return { error: message };
+      }
     }
   }
 
